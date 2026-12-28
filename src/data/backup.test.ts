@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { clearDatabase, createSiteProfile, newItem, newReceipt } from '../test/helpers';
 import firstVersionBackup from '../test/first-version-backup.json';
 import { listSites } from './accounts';
-import { addBackup, countNewSlips, getBackupStatus, makeBackup, markBackedUp } from './backup';
+import { addBackup, countNewSlips, makeBackup } from './backup';
 import { parseBackup } from './backupFormat';
+import { getBackupStatus, markBackedUp } from './backupStatus';
 import { db } from './db';
 import { listReceipts, saveReceipt, setIssued } from './receipts';
 

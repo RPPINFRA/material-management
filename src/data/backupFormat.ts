@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { isValidGstNo } from '../lib/gst';
 import { materialKey } from '../lib/materialKey';
 import { UserError } from './errors';

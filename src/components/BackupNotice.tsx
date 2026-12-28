@@ -1,0 +1,17 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router';
+import { getBackupStatus } from '../data/backupStatus';
+import { formatDateTime } from '../lib/format';
+
+export function BackupNotice() {
+  const status = useLiveQuery(getBackupStatus);
+  if (!status?.hasUnsaved) return null;
+  return (
+    <p role="status" className="rounded-lg bg-note px-3.5 py-3">
+      {status.last
+        ? `Some work is newer than the last backup, made ${formatDateTime(status.last)}. `
+        : 'There is no backup of this device yet. '}
+      Clearing the browser would delete it. <Link to="/admin/backup">Make a backup</Link>
+    </p>
+  );
+}

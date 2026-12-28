@@ -1,5 +1,5 @@
 import { BACKUP_APP, BACKUP_FORMAT, type Backup } from './backupFormat';
-import { db, getMeta, setMeta } from './db';
+import { db, setMeta } from './db';
 import { UserError } from './errors';
 import type { IssueChange, Receipt } from './types';
 
@@ -22,13 +22,6 @@ export async function makeBackup() {
       file: JSON.stringify({ app: BACKUP_APP, format: BACKUP_FORMAT, ...backup }),
     };
   });
-}
-
-export const markBackedUp = (madeAt: string) => setMeta('lastBackupAt', madeAt);
-
-export async function getBackupStatus() {
-  const [last, changedAt] = await Promise.all([getMeta('lastBackupAt'), getMeta('changedAt')]);
-  return { last, hasUnsaved: changedAt !== undefined && (!last || changedAt > last) };
 }
 
 /** How many slips of a backup are new to this device. */
