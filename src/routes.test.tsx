@@ -59,6 +59,24 @@ it('goes from a new device to a site login', async () => {
   await screen.findByRole('heading', { name: 'North yard' });
 }, 20_000);
 
+it('asks for a site before a site login can be made', async () => {
+  await signInAsAdmin();
+  const user = open('/admin/accounts');
+  await screen.findByText(/^Add a site first/);
+  await user.type(screen.getByLabelText('Site name'), 'North yard');
+  await user.click(screen.getByRole('button', { name: 'Add site' }));
+  await screen.findByRole('option', { name: 'North yard' });
+  expect(screen.queryByText(/^Add a site first/)).not.toBeInTheDocument();
+});
+
+it('explains why the login in use cannot be removed', async () => {
+  await signInAsAdmin();
+  const user = open('/admin/accounts');
+  await user.click(await screen.findByRole('button', { name: 'Change Office' }));
+  await screen.findByText(/You are signed in with this login/);
+  expect(screen.queryByRole('button', { name: /Remove login/ })).not.toBeInTheDocument();
+});
+
 it('shows a wrong password as an error', async () => {
   await addUser('Office', PASSWORD, null);
   const user = open('/login');

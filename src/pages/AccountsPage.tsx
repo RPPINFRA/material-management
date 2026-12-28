@@ -74,6 +74,12 @@ export function AccountsPage() {
           >
             {(errorFor) => (
               <>
+                {sites.length === 0 && (
+                  <p className="rounded-lg bg-note px-3.5 py-3">
+                    Add a site first. You can then choose it here, to make a login for the people
+                    who enter its slips.
+                  </p>
+                )}
                 <label className="block text-sm font-semibold">
                   Can open
                   <select className="input" name="siteId" required defaultValue="">
@@ -246,6 +252,11 @@ function UserList({ users, sites }: { users: User[]; sites: Site[] }) {
               />
             )}
           </AccountForm>
+          {selected.key === profile?.key && (
+            <p className="text-soft">
+              You are signed in with this login. To remove it, sign in as another administrator.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2.5">
             {selected.key !== profile?.key && (
               <button
