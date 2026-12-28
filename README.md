@@ -1,1 +1,120 @@
-# RPP-Material-List
+# Material Received List
+
+A web app for recording the material that arrives at each site, the quantity issued from it and the
+stock that is left. It works without internet and can be installed like an app.
+
+Built with TypeScript, React, Vite and Tailwind CSS. There is no server: each device keeps its own
+data in the browser, and backup files carry it between devices.
+
+> **The sign-in is a screen lock, not security.** Everything is stored on the device, so someone
+> with the device and enough skill can read it. Real security needs a server.
+
+## Run it
+
+You need Node.js 22.12 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open the address it prints. The first visit asks you to create an administrator login. Then add a
+site and a login for it, sign out, and sign in with the site login to enter slips.
+
+## Commands
+
+| Command              | What it does                                      |
+| -------------------- | ------------------------------------------------- |
+| `npm run dev`        | Runs the app while you work on it                 |
+| `npm run build`      | Checks the types and builds the site into `dist/` |
+| `npm run preview`    | Serves the built site, with offline support       |
+| `npm test`           | Runs the tests once                               |
+| `npm run test:watch` | Runs the tests again on every change              |
+| `npm run lint`       | Looks for mistakes with ESLint                    |
+| `npm run format`     | Formats the code with Prettier                    |
+| `npm run check`      | Format check, lint, tests and build, as in CI     |
+
+## Where things are
+
+| Folder           | Contents                                                                    |
+| ---------------- | --------------------------------------------------------------------------- |
+| `src/lib`        | Business rules: MRL numbers, material names, GST, money, reports            |
+| `src/data`       | Everything that reads or writes data. Pages never use the database directly |
+| `src/pages`      | One file for each screen                                                    |
+| `src/components` | Parts used by several screens                                               |
+| `src/routes.tsx` | Addresses, and which login can open them                                    |
+
+## Deploy to GitHub Pages
+
+1. Push the project to the `main` branch of its own public repository.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Open **Actions**, choose the last run and select **Re-run all jobs**. After this, every push to
+   `main` deploys by itself once the checks pass.
+
+The site opens at `https://<owner>.github.io/<repository>/`. The workflow asks GitHub for that path
+and passes it to the build as `BASE_PATH`. To build for a path yourself:
+
+```bash
+BASE_PATH=/my-repo npm run build
+```
+
+### Devices that have the first version installed
+
+If this is published under the same `github.io` address as the first version of the app, a device
+that has the first version sees its "Page not found" screen instead of this app. The old version's
+offline worker answers for the whole address. On a computer, one hard reload (Ctrl+Shift+R) fixes
+it for good. For phones, change the first version's `sw.js` to leave this path alone, or publish
+this app under another address. **Do not clear the site data**, because that deletes the slips.
+
+## Move to Cloudflare later
+
+The code in `src/` does not change. This configuration was tested with Cloudflare's local runtime.
+
+1. On every device, save a backup file. Browser data belongs to one web address and does not move.
+2. Add `wrangler.jsonc`:
+
+   ```jsonc
+   {
+     "name": "material-received-list",
+     "compatibility_date": "2026-12-01",
+     "assets": {
+       "directory": "./dist",
+       "not_found_handling": "single-page-application",
+     },
+   }
+   ```
+
+3. Connect the repository in the Cloudflare dashboard, with `npm run build` as the build command and
+   `npx wrangler deploy` as the deploy command. Leave `BASE_PATH` unset.
+4. Remove the `deploy-to-github-pages` job from `.github/workflows/ci.yml`.
+5. Open the new address on every device and add its backup file.
+6. Make the repository private. On a free GitHub plan this also takes the GitHub Pages site offline,
+   so do it last.
+
+Choose the final domain before step 5, so that the data moves only once.
+
+A shared database with real sign-in would be a separate project. `src/data` is the part to change.
+
+## Decisions
+
+- **Same product as the first version, rebuilt.** The numbering, material name, GST and rounding
+  rules give the same results.
+- **No built-in logins.** The first version published its password hashes. Now each device creates
+  its own administrator.
+- **Backups are added, not swapped in.** The first version deleted the device's slips on restore.
+  Now several files can be combined, and the latest change to an issued quantity wins. This relies
+  on the clocks of the devices being right.
+- **Files from the first version work.** It had only one built-in site, so sites are created from
+  the site name typed on each slip.
+- **MRL numbers are unique within a site**, not across all sites. Two devices entering slips for one
+  site can still choose the same number, so use one device per site for entry. A clash is reported
+  when the backup is added.
+- **A slip can have several materials.** The next MRL number is filled in but can be changed, for
+  example for a new financial year.
+- **Slips cannot be edited or deleted**, as in the first version. The history of issued quantities
+  is stored and backed up but has no screen yet.
+- **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.
+- **Dexie** handles browser storage, and **Zod** checks backup files.
