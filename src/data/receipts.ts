@@ -1,4 +1,5 @@
 import { Dexie } from 'dexie';
+import { formatMrlNo } from '../lib/format';
 import { isValidGstNo } from '../lib/gst';
 import { materialKey } from '../lib/materialKey';
 import { roundQty } from '../lib/money';
@@ -92,7 +93,7 @@ export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Prom
     if (await isUsed(siteId, mrlNo)) {
       const free = await suggestMrlNo(siteId);
       throw new UserError(
-        `MRL ${mrlNo} is already entered.${free ? ` The next free number is ${free}.` : ''}`,
+        `${formatMrlNo(mrlNo)} is already entered.${free ? ` The next free number is ${free}.` : ''}`,
         'mrlNo',
       );
     }

@@ -151,7 +151,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
           <Field label="Purchase order number" required maxLength={60} {...slipField('poNo')} />
           <Field label="Purchase order date" type="date" {...slipField('poDate')} />
           <Field label="Supplier name" required maxLength={200} {...slipField('supplier')} />
-          <label className="text-sm font-semibold">
+          <label className="block text-sm font-semibold">
             Dealer
             <select
               className="input"

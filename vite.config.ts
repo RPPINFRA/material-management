@@ -67,6 +67,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Keep small fonts as files, because the policy above does not allow data: fonts.
+  build: { assetsInlineLimit: 0 },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',

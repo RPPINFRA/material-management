@@ -41,8 +41,8 @@ function SignedInLayout({ role }: { role: Profile['role'] }) {
   if (profile?.role !== role) return <RedirectHome />;
   return (
     <>
-      <header className="pipe-bar edge flex flex-wrap items-center gap-x-6 gap-y-1.5 pt-[calc(14px+env(safe-area-inset-top))] pb-9 text-white">
-        <span className="mr-auto text-xl font-extrabold">Material Received List</span>
+      <header className="pipe-bar edge flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-x-6 pt-[calc(14px+env(safe-area-inset-top))] pb-9 text-white">
+        <span className="mr-auto text-lg sm:text-xl font-extrabold">Material Received List</span>
         <span className="text-sm text-[#c9ced7]">{profile.username}</span>
         <button type="button" className="btn border-[#777]" onClick={() => void signOut()}>
           Sign out

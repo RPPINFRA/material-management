@@ -100,7 +100,7 @@ function Filters({ filter, sites, onChange }: FiltersProps) {
         placeholder="Material, supplier, bill, PO or MRL number"
         {...bind('words')}
       />
-      <label className="text-sm font-semibold">
+      <label className="block text-sm font-semibold">
         Site
         <select className="input" {...bind('siteId')}>
           <option value="">All sites</option>

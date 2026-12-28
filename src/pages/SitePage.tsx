@@ -5,7 +5,7 @@ import { Field } from '../components/Field';
 import { messageOf } from '../data/errors';
 import { listReceipts, setIssued } from '../data/receipts';
 import type { SiteProfile } from '../data/types';
-import { formatDate, formatPaise, formatQty, formatRate } from '../lib/format';
+import { formatDate, formatMrlNo, formatPaise, formatQty, formatRate } from '../lib/format';
 import { filterLines, NO_FILTER, toLines, type Line } from '../lib/report';
 import { useSiteProfile } from '../session';
 
@@ -32,7 +32,7 @@ export function SitePage() {
       </div>
       {saved && (
         <p role="status" className="font-semibold text-good">
-          Saved as MRL {saved}
+          Saved as {formatMrlNo(saved)}
         </p>
       )}
       {!receipts && <p>Opening the slips…</p>}
@@ -76,7 +76,7 @@ function Slip({ lines, profile }: { lines: Line[]; profile: SiteProfile }) {
     <section className="table-box" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-0.5 bg-band px-3 py-2.5">
         <h2 id={headingId} className="text-lg">
-          MRL {receipt.mrlNo}
+          {formatMrlNo(receipt.mrlNo)}
         </h2>
         <span>{formatDate(receipt.receivedDate)}</span>
         <span>{receipt.supplier}</span>
@@ -103,7 +103,7 @@ function Slip({ lines, profile }: { lines: Line[]; profile: SiteProfile }) {
               </td>
               <td className="num">
                 <IssuedInput
-                  label={`Issued, ${item.material}, MRL ${receipt.mrlNo}`}
+                  label={`Issued, ${item.material}, ${formatMrlNo(receipt.mrlNo)}`}
                   issued={item.issued}
                   max={item.received}
                   onSave={(expected, quantity) =>
@@ -150,7 +150,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   return (
     <>
       <input
-        className="input mt-0 ml-auto w-22 text-right"
+        className="input mt-0 ml-auto w-17 sm:w-22 text-right"
         type="number"
         inputMode="decimal"
         min="0"

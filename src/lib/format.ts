@@ -28,5 +28,8 @@ export const formatDate = (date: string) => date.split('-').reverse().join('.');
 /** Today in India, as "2026-12-28" */
 export const today = (now = new Date()) => isoDate.format(now);
 
+/** "12" as "MRL 12". Numbers that already start with MRL stay as they are. */
+export const formatMrlNo = (mrlNo: string) => (/^mrl/i.test(mrlNo) ? mrlNo : `MRL ${mrlNo}`);
+
 export const countSlips = (count: number) =>
   `${formatQty(count)} ${count === 1 ? 'slip' : 'slips'}`;

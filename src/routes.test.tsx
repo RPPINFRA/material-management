@@ -104,8 +104,8 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
 
   await type('Supplier GST number', '27aapfu0939f1zv');
   await user.click(screen.getByRole('button', { name: 'Save slip' }));
-  await screen.findByText('Saved as MRL MRL/001');
-  const slip = await screen.findByRole('region', { name: 'MRL MRL/001' });
+  await screen.findByText('Saved as MRL/001');
+  const slip = await screen.findByRole('region', { name: 'MRL/001' });
   expect(within(slip).getAllByRole('row')).toHaveLength(3);
   expect(await db.drafts.count()).toBe(0);
 }, 20_000);

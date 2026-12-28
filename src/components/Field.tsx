@@ -10,7 +10,7 @@ export function Field({ label, error, ...input }: FieldProps) {
   const errorId = useId();
   return (
     <div>
-      <label className="text-sm font-semibold">
+      <label className="block text-sm font-semibold">
         {label}
         <input
           className="input"

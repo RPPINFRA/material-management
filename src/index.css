@@ -76,7 +76,7 @@
     @apply w-full border-collapse tabular-nums;
 
     & :is(th, td) {
-      @apply border-b border-line px-3 py-2.5 text-left whitespace-nowrap;
+      @apply border-b border-line px-2 py-2.5 sm:px-3 text-left whitespace-nowrap;
     }
 
     & thead th {

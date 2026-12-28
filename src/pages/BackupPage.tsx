@@ -106,7 +106,7 @@ export function BackupPage() {
             the files of several devices to see every site together. Files from the older version of
             this app work too.
           </p>
-          <label className="w-full text-sm font-semibold">
+          <label className="block w-full text-sm font-semibold">
             Backup file
             <input
               className="input"

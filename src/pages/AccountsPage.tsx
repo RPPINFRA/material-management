@@ -74,7 +74,7 @@ export function AccountsPage() {
           >
             {(errorFor) => (
               <>
-                <label className="text-sm font-semibold">
+                <label className="block text-sm font-semibold">
                   Can open
                   <select className="input" name="siteId" required defaultValue="">
                     <option value="" disabled>
