@@ -722,7 +722,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
                 }}
                 className={cx(
                   'truncate tabular-nums',
-                  statusReadout.isError ? 'font-medium text-rose-500' : 'text-neutral-600',
+                  statusReadout.isError ? 'font-medium text-red-600' : 'text-neutral-600',
                 )}
               >
                 <span>{statusReadout.primary}</span>
@@ -888,7 +888,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
                                 !disabled &&
                                   isSelectedEndpoint &&
                                   (isPreviewInvalid && !isCommittedEndpoint
-                                    ? 'bg-rose-500 font-medium text-white'
+                                    ? 'bg-red-600 font-medium text-white'
                                     : isPreviewing && !isCommittedEndpoint
                                       ? 'bg-neutral-900/80 font-medium text-white'
                                       : 'bg-neutral-900 font-medium text-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.28)]'),
@@ -896,7 +896,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
                                   !isSelectedEndpoint &&
                                   isStrictlyBetween &&
                                   (isPreviewInvalid
-                                    ? 'font-normal text-rose-600'
+                                    ? 'font-normal text-red-600'
                                     : 'font-normal text-neutral-900 hover:bg-neutral-200/60'),
                                 !disabled &&
                                   !isSelectedEndpoint &&
