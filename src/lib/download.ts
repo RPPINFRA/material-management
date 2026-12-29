@@ -1,4 +1,3 @@
-/** Offers `content` to the person as a file. */
 export function download(name: string, content: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');

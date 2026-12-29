@@ -10,7 +10,6 @@ export const SessionContext = createContext<Session>({ isSetUp: false, profile: 
 
 export const useSession = () => useContext(SessionContext);
 
-/** For pages inside the site routes, where a site login is certain. */
 export function useSiteProfile(): SiteProfile {
   const { profile } = useSession();
   if (profile?.role !== 'site') throw new Error('This page needs a site login.');

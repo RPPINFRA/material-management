@@ -10,7 +10,6 @@ import { listReceipts, saveReceipt, setIssued } from './receipts';
 
 beforeEach(clearDatabase);
 
-/** Makes a device with one site and one slip, and returns its backup. */
 async function backupOfDevice(siteName: string, mrlNo: string) {
   const profile = await createSiteProfile(siteName);
   await saveReceipt(profile, newReceipt({ mrlNo }));

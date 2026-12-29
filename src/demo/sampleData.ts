@@ -2,7 +2,6 @@ import type { IssueChange, Item, Receipt, Site } from '../data/types';
 import { materialKey } from '../lib/materialKey';
 import { roundQty } from '../lib/money';
 
-/** Invented sites, suppliers and slips. The GST numbers are made up but pass the check. */
 const SITES = [
   ['North Yard', 'Salem'],
   ['River Bridge', 'Erode'],
@@ -14,7 +13,6 @@ const SUPPLIERS = [
   ['Example Cement Agency', '29AAAAA0003A1ZV'],
   ['Test Hardware Stores', ''],
 ] as const;
-/** Material, unit, usual rate, usual quantity, supplier */
 const MATERIALS = [
   ['MS Pipe 50 x 3 mm', 'Nos', 1450, 60, 1],
   ['MS Pipe 100 x 4.5 mm', 'Nos', 4280, 40, 1],
@@ -31,7 +29,6 @@ const SLIPS_PER_SITE = 24;
 const DAYS_BETWEEN_SLIPS = 11;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The same "random" numbers every time, so the demo always looks alike. */
 function createRandom(seed: number) {
   let state = seed;
   return () => {
@@ -40,7 +37,6 @@ function createRandom(seed: number) {
   };
 }
 
-/** The Indian financial year of a date: "26-27" for December 2026. */
 function financialYear(date: string): string {
   const year = Number(date.slice(2, 4)) - (Number(date.slice(5, 7)) < 4 ? 1 : 0);
   return `${year}-${year + 1}`;
@@ -81,7 +77,6 @@ export function createSampleData(now: Date) {
         const isShort = random() < 0.12;
         const received = isShort ? Math.floor(billQty * (0.85 + random() * 0.1)) : billQty;
         const itemId = `${id}-item-${itemIndex + 1}`;
-        // Older deliveries are mostly used up.
         const target = Math.floor(received * Math.min(1, (daysAgo / 200) * (0.6 + random())));
         let issued = 0;
         for (let step = 1; issued < target; step++) {
@@ -119,9 +114,9 @@ export function createSampleData(now: Date) {
         mrlKey: mrlNo.toLowerCase(),
         receivedDate,
         place: site.place,
-        billNo: `B-${2000 + receipts.length}`,
+        billNo: `${2000 + receipts.length}`,
         billDate: receivedDate,
-        poNo: `PO-${500 + Math.floor(receipts.length / 2)}`,
+        poNo: `${500 + Math.floor(receipts.length / 2)}`,
         poDate: '',
         supplier,
         registered: supplierGst !== '',

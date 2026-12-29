@@ -5,7 +5,6 @@ import { UserError } from './errors';
 import { MAX_NUMBER } from './receipts';
 import type { IssueChange, Material, Receipt, Site } from './types';
 
-// Without this Zod compiles its checks with eval, which the Content Security Policy forbids.
 z.config({ jitless: true });
 
 export const BACKUP_APP = 'material-received-list';
@@ -85,7 +84,6 @@ const currentFormat = z.object({
   ),
 });
 
-/** The file written by the first version of the app. */
 const firstFormat = z.object({
   made_at: timestamp,
   receipts: z.array(
@@ -134,10 +132,6 @@ const firstFormat = z.object({
   ),
 });
 
-/**
- * The first version had one built-in site, and people typed the real site name on each slip. So
- * the sites are made from the names on the slips.
- */
 function convertFirstFormat(old: z.infer<typeof firstFormat>): unknown {
   const sites = new Map<string, Site>();
   const siteIdFor = (siteName: string) => {
@@ -177,7 +171,6 @@ function convertFirstFormat(old: z.infer<typeof firstFormat>): unknown {
     receipts,
     materials: old.materials.map(({ name }) => ({ key: materialKey(name), name })),
     issueLog: old.issue_log.map((change, index) => ({
-      // Built from the content, so adding the same file twice does not repeat the history.
       id: `${change.item_id}:${change.at}:${index}`,
       itemId: change.item_id,
       oldQty: change.old_qty,
@@ -188,7 +181,6 @@ function convertFirstFormat(old: z.infer<typeof firstFormat>): unknown {
   };
 }
 
-/** Checks what a schema cannot: that the parts of the file belong together. */
 function isConsistent({ sites, receipts, materials, issueLog }: Backup): boolean {
   const items = receipts.flatMap((receipt) => receipt.items);
   const siteIds = new Set(sites.map((site) => site.id));
@@ -212,7 +204,6 @@ function isConsistent({ sites, receipts, materials, issueLog }: Backup): boolean
 
 const header = z.object({ app: z.literal(BACKUP_APP), format: z.number() });
 
-/** Reads a backup file of this app or of its first version. Throws a UserError if it cannot. */
 export function parseBackup(file: string): Backup {
   let data: unknown;
   try {

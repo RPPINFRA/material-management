@@ -1,17 +1,14 @@
 export interface Site {
   id: string;
   name: string;
-  /** Lower-case name. Two sites cannot have the same one. */
   nameKey: string;
   place: string;
 }
 
 export interface User {
-  /** Lower-case user name. */
   key: string;
   username: string;
   password: string;
-  /** The site this login enters slips for. An administrator has none. */
   siteId: string | null;
 }
 
@@ -28,12 +25,10 @@ export interface Item {
   remarks: string;
 }
 
-/** One slip: a delivery from one supplier with the materials on it. */
 export interface Receipt {
   id: string;
   siteId: string;
   mrlNo: string;
-  /** Lower-case MRL number, unique within a site. */
   mrlKey: string;
   receivedDate: string;
   place: string;
@@ -71,7 +66,6 @@ export type NewReceipt = Omit<
   'id' | 'siteId' | 'mrlKey' | 'createdAt' | 'createdBy' | 'items'
 > & { items: NewItem[] };
 
-/** The signed-in person. */
 export type Profile = { key: string; username: string } & (
   { role: 'admin' } | { role: 'site'; site: Site }
 );

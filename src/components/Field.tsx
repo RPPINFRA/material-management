@@ -5,12 +5,11 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string | undefined;
 };
 
-/** A labelled input with an optional error below it. */
 export function Field({ label, error, ...input }: FieldProps) {
   const errorId = useId();
   return (
     <div>
-      <label className="block text-sm font-semibold">
+      <label className="block text-sm font-medium">
         {label}
         <input
           className="input"
@@ -21,7 +20,7 @@ export function Field({ label, error, ...input }: FieldProps) {
         />
       </label>
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-sm font-semibold text-bad">
+        <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-bad">
           {error}
         </p>
       )}

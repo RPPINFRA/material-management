@@ -15,7 +15,6 @@ export function BackupPage() {
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
   const [chosen, setChosen] = useState<{ backup: Backup; newSlips: number }>();
 
-  /** Runs one step at a time and shows how it went. */
   async function run(step: () => Promise<string | undefined>, fallback: string) {
     setBusy(true);
     setResult(undefined);
@@ -54,17 +53,17 @@ export function BackupPage() {
 
   return (
     <>
-      <h1>Backups</h1>
+      <h1 className="mb-2 sm:mb-6">Backups</h1>
       {result && (
         <p
           role={result.ok ? 'status' : 'alert'}
-          className={`font-semibold ${result.ok ? 'text-good' : 'text-bad'}`}
+          className={`font-medium ${result.ok ? 'text-good' : 'text-bad'}`}
         >
           {result.message}
         </p>
       )}
-      <div className="grid items-start gap-8 lg:grid-cols-2">
-        <section className="grid justify-items-start gap-3">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="card grid content-start justify-items-start gap-4">
           <h2>Save a backup</h2>
           <p className="max-w-prose text-soft">
             Puts all sites, slips and issued quantities in one file. Anyone who has the file can
@@ -87,14 +86,14 @@ export function BackupPage() {
             </p>
           )}
         </section>
-        <section className="grid justify-items-start gap-3">
+        <section className="card grid content-start justify-items-start gap-4">
           <h2>Add a backup</h2>
           <p className="max-w-prose text-soft">
             Adds the slips of a backup file to this device. Nothing here is deleted, so you can add
             the files of several devices to see every site together. Files from the older version of
             this app work too.
           </p>
-          <label className="block w-full text-sm font-semibold">
+          <label className="block w-full text-sm font-medium">
             Backup file
             <input
               className="input"
@@ -109,7 +108,7 @@ export function BackupPage() {
             />
           </label>
           {chosen && (
-            <div className="grid w-full justify-items-start gap-3 rounded-lg border-2 border-link p-4">
+            <div className="grid w-full justify-items-start gap-3 rounded-2xl bg-band p-5">
               <p>
                 This backup was made {formatDateTime(chosen.backup.madeAt)} and has{' '}
                 {countSlips(chosen.backup.receipts.length)}. {countSlips(chosen.newSlips)} will be

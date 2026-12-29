@@ -80,7 +80,6 @@ it('finds deliveries with less than the bill says', () => {
 describe('by month', () => {
   const changes = [
     change('a-1', 0, 6, '2026-10-05T05:00:00.000Z'),
-    // Already November in India.
     change('a-1', 6, 4, '2026-10-31T20:00:00.000Z'),
     change('other', 0, 9, '2026-12-01T05:00:00.000Z'),
   ];

@@ -35,7 +35,6 @@ const NUMBER = {
   required: true,
 } as const;
 
-/** Loads the unfinished slip, if any, before showing the form. */
 export function NewSlipPage() {
   const profile = useSiteProfile();
   const { key, site } = profile;
@@ -61,7 +60,6 @@ export function NewSlipPage() {
 interface SlipEditorProps {
   profile: SiteProfile;
   start: SlipForm;
-  /** The next number of the site, or "" before its first slip. */
   suggested: string;
 }
 
@@ -76,7 +74,6 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
 
   useEffect(() => {
     if (form === start || saving) return;
-    // The suggested number is left out, because it can be used by the time the draft is opened.
     const draft = { ...form, mrlNo: form.mrlNo === suggested ? '' : form.mrlNo };
     const timer = setTimeout(() => void saveDraft(profile.key, draft), DRAFT_DELAY_MS);
     return () => clearTimeout(timer);
@@ -114,7 +111,6 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
     try {
       const saved = await saveReceipt(profile, toNewReceipt(form));
       await deleteDraft(profile.key);
-      // Ask the browser not to clear the data when the device runs low on space.
       void navigator.storage?.persist?.();
       await navigate('/site', { state: { saved } });
     } catch (problem) {
@@ -132,11 +128,11 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
   const total = slipTotal(form);
 
   return (
-    <form ref={formRef} className="grid gap-4" onSubmit={(event) => void submit(event)}>
-      <h1>Add received material</h1>
+    <form ref={formRef} className="grid gap-5" onSubmit={(event) => void submit(event)}>
+      <h1 className="mb-2 sm:mb-6">Add received material</h1>
 
       <fieldset className="group-box" disabled={saving}>
-        <legend className="px-1.5 font-bold">Slip</legend>
+        <legend>Slip</legend>
         <div className="fields">
           <Field
             label={suggested ? 'MRL number' : 'MRL number, type the first one'}
@@ -151,7 +147,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
           <Field label="Purchase order number" required maxLength={60} {...slipField('poNo')} />
           <Field label="Purchase order date" type="date" {...slipField('poDate')} />
           <Field label="Supplier name" required maxLength={200} {...slipField('supplier')} />
-          <label className="block text-sm font-semibold">
+          <label className="block text-sm font-medium">
             Dealer
             <select
               className="input"
@@ -183,9 +179,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
       </datalist>
       {form.items.map((item, index) => (
         <fieldset key={item.id} className="group-box" disabled={saving}>
-          <legend className="px-1.5 font-bold">
-            {form.items.length === 1 ? 'Material' : `Material ${index + 1}`}
-          </legend>
+          <legend>{form.items.length === 1 ? 'Material' : `Material ${index + 1}`}</legend>
           <div className="fields">
             <Field
               label="Material description"
@@ -225,32 +219,32 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
         </fieldset>
       ))}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          className="btn"
-          disabled={saving || form.items.length >= MAX_ITEMS}
-          onClick={() => change({ items: [...form.items, emptyItem()] })}
-        >
-          Add another material
-        </button>
-        {total !== undefined && (
-          <p>
-            Slip total with GST <b className="text-lg">₹{formatPaise(total)}</b>
-          </p>
-        )}
-      </div>
+      <button
+        type="button"
+        className="btn justify-self-start"
+        disabled={saving || form.items.length >= MAX_ITEMS}
+        onClick={() => change({ items: [...form.items, emptyItem()] })}
+      >
+        Add another material
+      </button>
 
       {error && !error.field && (
-        <p role="alert" className="font-semibold text-bad">
+        <p role="alert" className="font-medium text-bad">
           {error.message}
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <button className="btn btn-main" disabled={saving}>
+      <div className="glass glass-strong sticky bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[1.9rem] p-2 pl-6">
+        <Link to="/site" className="mr-auto">
+          Back to the slips
+        </Link>
+        {total !== undefined && (
+          <p className="text-soft">
+            Slip total with GST <b className="text-lg text-ink">₹{formatPaise(total)}</b>
+          </p>
+        )}
+        <button className="btn btn-main min-h-12 px-7" disabled={saving}>
           {saving ? 'Saving…' : 'Save slip'}
         </button>
-        <Link to="/site">Back to the slips</Link>
       </div>
     </form>
   );

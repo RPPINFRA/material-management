@@ -3,7 +3,6 @@ import { listUsers } from '../data/accounts';
 import { getMeta, setMeta } from '../data/db';
 import { fillWithSampleData } from './startDemo';
 
-/** Marks the demo and switches between its logins without a password. */
 export function DemoBar() {
   const data = useLiveQuery(async () => {
     const [users, current] = await Promise.all([listUsers(), getMeta('session')]);
@@ -12,15 +11,13 @@ export function DemoBar() {
   return (
     <aside
       aria-label="Demo"
-      className="edge sticky bottom-0 z-20 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-note py-2"
+      className="edge relative z-40 flex items-center justify-center gap-x-3 sm:gap-x-5 bg-ink py-1.5 text-sm text-canvas"
     >
-      <p>
-        <b>Demo</b> with invented data
-      </p>
+      <p>Sample data</p>
       <label className="flex items-center gap-2">
-        See it as
+        <span className="max-sm:sr-only">View as</span>
         <select
-          className="input mt-0 w-auto"
+          className="min-w-0 cursor-pointer rounded-full border border-canvas/35 bg-ink px-3 py-1.5"
           value={data?.current ?? ''}
           onChange={(event) => void setMeta('session', event.target.value)}
         >
@@ -32,8 +29,12 @@ export function DemoBar() {
           ))}
         </select>
       </label>
-      <button type="button" className="btn" onClick={() => void fillWithSampleData()}>
-        Start again
+      <button
+        type="button"
+        className="cursor-pointer rounded-full border border-canvas/35 px-3.5 py-1.5"
+        onClick={() => void fillWithSampleData()}
+      >
+        Reset
       </button>
     </aside>
   );

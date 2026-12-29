@@ -5,7 +5,6 @@ interface FirstStepsProps {
   hasSiteLogin: boolean;
 }
 
-/** Shown in place of a report until the first slip is saved. */
 export function FirstSteps({ hasSite, hasSiteLogin }: FirstStepsProps) {
   const steps = [
     {
@@ -32,16 +31,16 @@ export function FirstSteps({ hasSite, hasSiteLogin }: FirstStepsProps) {
         {steps.map((step, index) => (
           <li
             key={step.title}
-            className={`flex gap-3.5 rounded-lg border p-4 ${index === current ? 'border-link' : 'border-line'}`}
+            className={`card flex gap-4 ${index === current ? '' : 'opacity-65'}`}
           >
             <span
-              className={`grid size-8 shrink-0 place-items-center rounded-full font-bold ${step.done ? 'bg-good text-paper' : 'bg-band'}`}
+              className={`grid size-8 shrink-0 place-items-center rounded-full font-medium ${step.done ? 'bg-stock text-white' : index === current ? 'bg-ink text-canvas' : 'bg-band'}`}
               aria-hidden="true"
             >
               {step.done ? '✓' : index + 1}
             </span>
             <div className="grid justify-items-start gap-1">
-              <h3 className="font-bold">
+              <h3 className="text-lg font-medium">
                 {step.title}
                 {step.done && <span className="font-normal text-good"> Done</span>}
               </h3>

@@ -3,7 +3,6 @@ import { today } from './format';
 import { materialKey } from './materialKey';
 import { gstInPaise, roundQty, valueInPaise } from './money';
 
-/** One material of one slip, with its amounts. Money is in paise. */
 export interface Line {
   receipt: Receipt;
   item: Item;
@@ -47,7 +46,6 @@ export interface Filter {
 
 export const NO_FILTER: Filter = { words: '', siteId: '', from: '', to: '' };
 
-/** Lines that match the site and dates and contain every word. */
 export function filterLines(lines: Line[], { words, siteId, from, to }: Filter): Line[] {
   const wanted = words.toLowerCase().split(/\s+/).filter(Boolean);
   return lines.filter(({ receipt, item, siteName }) => {
@@ -92,7 +90,6 @@ export function sumBySite(lines: Line[]) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** What is left of each material. The same material in two units is counted separately. */
 export function sumByMaterial(lines: Line[]) {
   const groups = Map.groupBy(
     lines,
@@ -117,7 +114,6 @@ export function sumByMaterial(lines: Line[]) {
     .sort((a, b) => b.stockValue - a.stockValue || a.material.localeCompare(b.material));
 }
 
-/** Suppliers, the one with the highest value first. */
 export function sumBySupplier(lines: Line[]) {
   const groups = Map.groupBy(lines, ({ receipt }) => receipt.supplier.trim().toLowerCase());
   return [...groups]
@@ -129,7 +125,6 @@ export function sumBySupplier(lines: Line[]) {
     .sort((a, b) => b.totals.total - a.totals.total);
 }
 
-/** Lines where less arrived than the bill says, the most expensive first. */
 export function findShortages(lines: Line[]) {
   return lines
     .filter(({ item }) => item.received < item.billQty)
@@ -140,7 +135,6 @@ export function findShortages(lines: Line[]) {
     .sort((a, b) => b.value - a.value);
 }
 
-/** Changes of issued quantities with the line they belong to, newest first. */
 export function joinChanges(lines: Line[], changes: IssueChange[]) {
   const byItem = new Map(lines.map((line) => [line.item.id, line]));
   return changes
@@ -158,10 +152,6 @@ function nextMonth(month: string): string {
   return number === 12 ? `${year + 1}-01` : `${year}-${String(number + 1).padStart(2, '0')}`;
 }
 
-/**
- * Value received and issued in each month, in paise, up to the last 12 months with entries.
- * Months without entries in between are included as zero.
- */
 export function sumByMonth(lines: Line[], changes: IssueChange[]) {
   const months = new Map<string, { month: string; received: number; issued: number }>();
   const at = (month: string) => {

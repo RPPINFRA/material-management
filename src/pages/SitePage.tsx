@@ -24,14 +24,14 @@ export function SitePage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2 flex flex-wrap items-end justify-between gap-4 sm:mb-6">
         <h1>{site.name}</h1>
-        <Link className="btn btn-main" to="/site/new">
+        <Link className="btn btn-main min-h-13 px-7 text-lg" to="/site/new">
           Add received material
         </Link>
       </div>
       {saved && (
-        <p role="status" className="font-semibold text-good">
+        <p role="status" className="font-medium text-good">
           Saved as {formatMrlNo(saved)}
         </p>
       )}
@@ -40,7 +40,7 @@ export function SitePage() {
         <p className="text-soft">No material entered yet. Slips show here once you save them.</p>
       )}
       {!!receipts?.length && (
-        <div className="max-w-md">
+        <div className="card max-w-xl py-5 sm:py-6">
           <Field
             label="Search"
             type="search"
@@ -74,11 +74,11 @@ function Slip({ lines, profile }: { lines: Line[]; profile: SiteProfile }) {
   const { receipt } = lines[0]!;
   return (
     <section className="table-box" aria-labelledby={headingId}>
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-0.5 bg-band px-3 py-2.5">
-        <h2 id={headingId} className="text-lg">
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-5 pt-6 pb-2 sm:px-7">
+        <h2 id={headingId} className="text-2xl">
           {formatMrlNo(receipt.mrlNo)}
         </h2>
-        <span>{formatDate(receipt.receivedDate)}</span>
+        <span className="tabular-nums">{formatDate(receipt.receivedDate)}</span>
         <span>{receipt.supplier}</span>
         <span className="text-soft">Bill {receipt.billNo}</span>
         <span className="text-soft">PO {receipt.poNo}</span>
@@ -129,7 +129,6 @@ interface IssuedInputProps {
   onSave: (expected: number, quantity: number) => Promise<void>;
 }
 
-/** Saves when the person leaves the box or presses Enter. Escape undoes the typing. */
 function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   const errorId = useId();
   const [edit, setEdit] = useState<{ text: string; expected: number }>();
@@ -150,7 +149,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   return (
     <>
       <input
-        className="input mt-0 ml-auto w-17 sm:w-22 text-right"
+        className="input mt-0 ml-auto rounded-full w-17 sm:w-22 text-right"
         type="number"
         inputMode="decimal"
         min="0"
@@ -174,7 +173,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
         <p
           id={errorId}
           role="alert"
-          className="mt-1 ml-auto max-w-44 text-sm font-semibold whitespace-normal text-bad"
+          className="mt-1 ml-auto max-w-44 text-sm font-medium whitespace-normal text-bad"
         >
           {error}
         </p>

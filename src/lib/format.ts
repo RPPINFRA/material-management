@@ -22,13 +22,10 @@ export const formatRate = (rupees: number) => money.format(rupees);
 export const formatQty = (value: number) => quantity.format(value);
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 
-/** "2026-12-28" as "28.12.2026" */
 export const formatDate = (date: string) => date.split('-').reverse().join('.');
 
-/** Today in India, as "2026-12-28" */
 export const today = (now = new Date()) => isoDate.format(now);
 
-/** "12" as "MRL 12". Numbers that already start with MRL stay as they are. */
 export const formatMrlNo = (mrlNo: string) => (/^mrl/i.test(mrlNo) ? mrlNo : `MRL ${mrlNo}`);
 
 export const countSlips = (count: number) =>
@@ -36,7 +33,6 @@ export const countSlips = (count: number) =>
 
 const shortMoney = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 
-/** For chart axes: 1,50,000 rupees as "1.5 lakh". */
 export function formatShortPaise(paise: number): string {
   const rupees = paise / 100;
   if (rupees >= 1e7) return `${shortMoney.format(rupees / 1e7)} crore`;
@@ -50,5 +46,4 @@ const monthName = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
 });
 
-/** "2026-12" as "Dec 2026" */
 export const formatMonth = (month: string) => monthName.format(new Date(`${month}-01T00:00:00Z`));

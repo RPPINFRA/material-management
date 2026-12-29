@@ -1,8 +1,9 @@
 import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
+import { BrandMark } from '../components/Brand';
 import { Field } from '../components/Field';
 import { InstallButton } from '../components/InstallButton';
-import { PipeYard } from '../components/PipeYard';
+import { ParticleField } from '../components/ParticleField';
 import { setUpDevice, signIn } from '../data/accounts';
 import { messageOf, UserError } from '../data/errors';
 import { useSession } from '../session';
@@ -41,58 +42,58 @@ function EntrancePage(props: EntrancePageProps) {
   const errorFor = (field: string) => (error?.field === field ? error.message : undefined);
 
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1.25fr_minmax(400px,1fr)] lg:grid-rows-1">
-      <header className="relative min-h-64 overflow-hidden bg-pipe px-6 pt-[calc(26px+env(safe-area-inset-top))] text-white lg:p-14">
-        <p className="text-4xl leading-none font-extrabold tracking-tight text-balance lg:max-w-[8em] lg:text-7xl xl:text-8xl">
+    <div className="relative isolate grid min-h-dvh content-center justify-items-center gap-8 px-4 py-12">
+      <div className="glow fixed inset-0 -z-20" />
+      <ParticleField clearing="center" className="absolute inset-0 -z-10 size-full" />
+      <header className="grid justify-items-center gap-5 text-center">
+        <BrandMark className="size-13" />
+        <p className="text-[clamp(2.6rem,7.6vw,6.2rem)] leading-[0.98] font-medium tracking-[-0.05em] text-balance">
           Material Received List
         </p>
-        <p className="mt-2 max-w-[34ch] lg:mt-4 lg:text-lg">
+        <p className="max-w-[36ch] text-lg text-balance text-soft sm:text-xl">
           Slips and stock for every site, with or without internet.
         </p>
-        <PipeYard className="absolute -bottom-20 left-0 h-56 w-full lg:bottom-0 lg:h-[56%]" />
       </header>
-      <main className="grid content-start justify-items-center px-6 py-8 lg:content-center">
-        <div className="grid w-full max-w-96 gap-4">
-          <h1>{props.title}</h1>
-          {props.intro}
-          <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
-            <Field
-              label="User name"
-              name="username"
-              required
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              error={errorFor('username')}
+      <main className="card grid w-full max-w-104 gap-4">
+        <h1 className="text-2xl tracking-[-0.02em] sm:text-2xl">{props.title}</h1>
+        {props.intro}
+        <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
+          <Field
+            label="User name"
+            name="username"
+            required
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            error={errorFor('username')}
+          />
+          <Field
+            label="Password"
+            name="password"
+            type={passwordShown ? 'text' : 'password'}
+            required
+            autoComplete={props.passwordAutoComplete}
+            error={errorFor('password')}
+          />
+          <label className="flex items-center gap-2.5 text-soft">
+            <input
+              type="checkbox"
+              className="size-5 accent-ink"
+              checked={passwordShown}
+              onChange={(event) => setPasswordShown(event.target.checked)}
             />
-            <Field
-              label="Password"
-              name="password"
-              type={passwordShown ? 'text' : 'password'}
-              required
-              autoComplete={props.passwordAutoComplete}
-              error={errorFor('password')}
-            />
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={passwordShown}
-                onChange={(event) => setPasswordShown(event.target.checked)}
-              />
-              Show password
-            </label>
-            {error && !error.field && (
-              <p role="alert" className="font-semibold text-bad">
-                {error.message}
-              </p>
-            )}
-            <button className="btn btn-main min-h-13 text-lg" disabled={busy}>
-              {busy ? props.busyAction : props.action}
-            </button>
-          </form>
-          <InstallButton />
-        </div>
+            Show password
+          </label>
+          {error && !error.field && (
+            <p role="alert" className="font-medium text-bad">
+              {error.message}
+            </p>
+          )}
+          <button className="btn btn-main min-h-13 text-lg" disabled={busy}>
+            {busy ? props.busyAction : props.action}
+          </button>
+        </form>
+        <InstallButton />
       </main>
     </div>
   );

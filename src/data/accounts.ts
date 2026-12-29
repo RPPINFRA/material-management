@@ -22,7 +22,6 @@ export async function hasUsers(): Promise<boolean> {
   return (await db.users.count()) > 0;
 }
 
-/** Creates the first login of this device, an administrator, and signs in. */
 export async function setUpDevice(username: string, password: string): Promise<void> {
   checkCredentials(username, password);
   const user: User = {
@@ -50,7 +49,6 @@ export async function signOut(): Promise<void> {
   await db.meta.delete('session');
 }
 
-/** The signed-in person, or null. */
 export async function getProfile(): Promise<Profile | null> {
   const key = await getMeta('session');
   const user = key ? await db.users.get(key) : undefined;
@@ -79,7 +77,6 @@ export async function addSite(name: string, place: string): Promise<Site> {
   return site;
 }
 
-/** Adds a login. Without a site it is an administrator. */
 export async function addUser(
   username: string,
   password: string,

@@ -130,4 +130,10 @@ A shared database with real sign-in would be a separate project. `src/data` is t
 - **The dates in the filters are the dates material was received**, on every report. The monthly chart
   counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.
+- **Glass look.** The panels are translucent, the type is Google Sans Flex (open font licence) and
+  the particles on the page react to the mouse. They stand still when nothing moves, and for people
+  who ask their device for less motion. Everything is bundled, so it works offline.
+- **Old database name.** The first version uses `mrl-local` on its address, so this app uses
+  `material-received-list`.
+- **Zod runs without generated code**, because the security policy of the page forbids it.
 - **Dexie** handles browser storage, and **Zod** checks backup files.

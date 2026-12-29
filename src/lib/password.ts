@@ -21,7 +21,6 @@ async function derive(password: string, salt: Uint8Array<ArrayBuffer>, iteration
   return toHex(new Uint8Array(bits));
 }
 
-/** Returns "iterations$salt$hash". */
 export async function hashPassword(password: string, iterations = ITERATIONS): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return `${iterations}$${toHex(salt)}$${await derive(password, salt, iterations)}`;

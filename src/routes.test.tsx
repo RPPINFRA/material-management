@@ -21,7 +21,6 @@ function open(path: string) {
   return userEvent.setup();
 }
 
-/** Creates a site with a login and signs in with it. */
 async function signInAsSite(name: string) {
   const profile = await createSiteProfile(name);
   await addUser(name, PASSWORD, profile.site.id);

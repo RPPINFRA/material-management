@@ -5,7 +5,6 @@ interface ShowMoreProps {
   onMore: (shown: number) => void;
 }
 
-/** The button under a long table. It is hidden once everything is shown. */
 export function ShowMore({ shown, total, step, onMore }: ShowMoreProps) {
   if (total <= shown) return null;
   return (

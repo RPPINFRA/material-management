@@ -13,10 +13,6 @@ export interface ReportData {
   changes: IssueChange[];
 }
 
-/**
- * The frame of every report: loads the data, shows the filters and passes on what matches. The
- * filters are in the address, so they stay when someone moves between reports or reloads.
- */
 export function ReportPage({
   title,
   intro,
@@ -57,7 +53,7 @@ export function ReportPage({
 
   return (
     <>
-      <h1>{title}</h1>
+      <h1 className="mb-2 sm:mb-6">{title}</h1>
       {intro}
       {lines.length === 0 ? (
         <FirstSteps
@@ -91,14 +87,17 @@ function Filters({ filter, sites, onChange }: FiltersProps) {
       onChange({ ...filter, [name]: event.target.value }),
   });
   return (
-    <search className="fields items-end">
-      <Field
-        label="Search"
-        type="search"
-        placeholder="Material, supplier, bill, PO or MRL number"
-        {...bind('words')}
-      />
-      <label className="block text-sm font-semibold">
+    <search className="card grid grid-cols-2 items-end gap-x-3 gap-y-4 py-5 sm:py-6 lg:grid-cols-[2fr_1.2fr_1fr_1fr]">
+      <div className="col-span-2 lg:col-span-1">
+        {' '}
+        <Field
+          label="Search"
+          type="search"
+          placeholder="Material, supplier, bill, PO or MRL number"
+          {...bind('words')}
+        />
+      </div>
+      <label className="col-span-2 block text-sm font-medium lg:col-span-1">
         Site
         <select className="input" {...bind('siteId')}>
           <option value="">All sites</option>
@@ -112,7 +111,11 @@ function Filters({ filter, sites, onChange }: FiltersProps) {
       <Field label="Received from" type="date" max={filter.to || undefined} {...bind('from')} />
       <Field label="Received to" type="date" min={filter.from || undefined} {...bind('to')} />
       {Object.values(filter).some(Boolean) && (
-        <button type="button" className="btn" onClick={() => onChange(NO_FILTER)}>
+        <button
+          type="button"
+          className="btn col-span-full justify-self-start"
+          onClick={() => onChange(NO_FILTER)}
+        >
           Clear filters
         </button>
       )}

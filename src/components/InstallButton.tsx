@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 
-/** Chromium only, so it is missing from the TypeScript DOM types. */
 interface InstallPromptEvent extends Event {
   prompt(): Promise<unknown>;
 }
 
-/** Shown only when the browser offers to install the app. */
 export function InstallButton() {
   const [offer, setOffer] = useState<InstallPromptEvent>();
 

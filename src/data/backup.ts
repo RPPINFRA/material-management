@@ -5,7 +5,6 @@ import type { IssueChange, Receipt } from './types';
 
 const backupTables = [db.sites, db.receipts, db.materials, db.issueLog];
 
-/** Everything on this device except the logins, as the text of a backup file. */
 export async function makeBackup() {
   return db.transaction('r', backupTables, async () => {
     const [sites, receipts, materials, issueLog] = await Promise.all([
@@ -24,7 +23,6 @@ export async function makeBackup() {
   });
 }
 
-/** How many slips of a backup are new to this device. */
 export async function countNewSlips(backup: Backup): Promise<number> {
   const known = await db.receipts.bulkGet(backup.receipts.map((receipt) => receipt.id));
   return known.filter((receipt) => receipt === undefined).length;
@@ -33,13 +31,8 @@ export async function countNewSlips(backup: Backup): Promise<number> {
 const byTime = (a: IssueChange, b: IssueChange) =>
   a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
 
-/**
- * Adds a backup to what is on this device. Nothing is deleted, and adding the same file again
- * changes nothing. When both sides have a slip, the latest change of each issued quantity wins.
- */
 export async function addBackup(backup: Backup): Promise<void> {
   await db.transaction('rw', [...backupTables, db.meta], async () => {
-    // Two devices may each have created the same site, so sites are matched by name as well.
     const siteIds = new Map<string, string>();
     for (const site of backup.sites) {
       const known =

@@ -28,7 +28,7 @@ function StockTable({ lines }: { lines: Line[] }) {
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"
-            className="size-5"
+            className="size-5 accent-ink"
             checked={withEmpty}
             onChange={(event) => setWithEmpty(event.target.checked)}
           />

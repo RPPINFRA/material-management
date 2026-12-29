@@ -4,16 +4,8 @@ import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
-/**
- * The path the site is served from, for example "/my-repo/" on a GitHub Pages project page.
- * The deploy workflow sets it. Nothing in src/ knows which host is used.
- */
 const base = `/${process.env.BASE_PATH ?? ''}/`.replace(/\/+/g, '/');
 
-/**
- * Limits the built page to its own files. It is a meta tag because GitHub Pages cannot send
- * headers, and it is left out of the dev server, which needs inline scripts.
- */
 const contentSecurityPolicy: Plugin = {
   name: 'content-security-policy',
   apply: 'build',
@@ -51,9 +43,8 @@ export default defineConfig({
         description: 'Received material, issued quantities and stock for each site.',
         lang: 'en-IN',
         display: 'standalone',
-        background_color: '#111214',
-        theme_color: '#111214',
-        // Relative, so they follow the base path.
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -67,7 +58,6 @@ export default defineConfig({
       },
     }),
   ],
-  // Keep small fonts as files, because the policy above does not allow data: fonts.
   build: { assetsInlineLimit: 0 },
   test: {
     environment: 'jsdom',

@@ -6,7 +6,6 @@ import './index.css';
 
 async function start() {
   let extra: ReactNode = <UpdateNotice />;
-  // Only "npm run demo" uses this mode. The normal build leaves this part out.
   if (import.meta.env.MODE === 'demo') {
     const [{ startDemo }, { DemoBar }] = await Promise.all([
       import('./demo/startDemo'),
@@ -17,8 +16,8 @@ async function start() {
   }
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
       {extra}
+      <App />
     </StrictMode>,
   );
 }

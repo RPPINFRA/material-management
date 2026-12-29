@@ -7,9 +7,7 @@ interface Draft {
 }
 
 interface MetaValues {
-  /** Key of the signed-in user. */
   session: string;
-  /** When slips, sites or issued quantities last changed on this device. */
   changedAt: string;
   lastBackupAt: string;
 }
@@ -24,8 +22,6 @@ class AppDatabase extends Dexie {
   declare meta: Table<{ key: string; value: string }, string>;
 
   constructor() {
-    // The older app on the same origin uses "mrl-local", so this name must stay different. The demo
-    // has a database of its own, so sample slips never mix with real ones.
     super(
       import.meta.env.MODE === 'demo' ? 'material-received-list-demo' : 'material-received-list',
     );

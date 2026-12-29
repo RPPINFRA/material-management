@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Navigate, Outlet, ScrollRestoration, type RouteObject } from 'react-router';
-import { getProfile, hasUsers, signOut } from './data/accounts';
+import { AppShell } from './components/AppShell';
+import { getProfile, hasUsers } from './data/accounts';
 import type { Profile } from './data/types';
 import { AccountsPage } from './pages/admin/AccountsPage';
-import { AdminNav } from './pages/admin/AdminNav';
 import { IssuesPage } from './pages/admin/IssuesPage';
 import { OverviewPage } from './pages/admin/OverviewPage';
 import { SlipsPage } from './pages/admin/SlipsPage';
@@ -18,7 +18,6 @@ const HOME = { admin: '/admin', site: '/site' } as const;
 
 const Opening = () => <p className="p-6">Opening…</p>;
 
-/** Loads who is signed in before showing any page. */
 function Root() {
   const session = useLiveQuery(async () => {
     const [isSetUp, profile] = await Promise.all([hasUsers(), getProfile()]);
@@ -39,25 +38,9 @@ function RedirectHome() {
   return <Navigate to={isSetUp ? '/login' : '/setup'} replace />;
 }
 
-/** The header around every page for one role. Anyone else is sent to their own first page. */
 function SignedInLayout({ role }: { role: Profile['role'] }) {
   const { profile } = useSession();
-  if (profile?.role !== role) return <RedirectHome />;
-  return (
-    <>
-      <header className="pipe-bar edge flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-x-6 pt-[calc(14px+env(safe-area-inset-top))] pb-9 text-white">
-        <span className="mr-auto text-lg sm:text-xl font-extrabold">Material Received List</span>
-        <span className="text-sm text-[#c9ced7]">{profile.username}</span>
-        <button type="button" className="btn border-[#777]" onClick={() => void signOut()}>
-          Sign out
-        </button>
-      </header>
-      {role === 'admin' && <AdminNav />}
-      <main className="edge grid gap-4 py-7">
-        <Outlet />
-      </main>
-    </>
-  );
+  return profile?.role === role ? <AppShell profile={profile} /> : <RedirectHome />;
 }
 
 export const routes: RouteObject[] = [
@@ -87,7 +70,6 @@ export const routes: RouteObject[] = [
           { path: 'issues', element: <IssuesPage /> },
           { path: 'accounts', element: <AccountsPage /> },
           {
-            // Loaded on demand, because checking backup files needs a large library.
             path: 'backup',
             lazy: async () => ({
               Component: (await import('./pages/admin/BackupPage')).BackupPage,

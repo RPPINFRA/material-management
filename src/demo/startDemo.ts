@@ -4,10 +4,8 @@ import type { User } from '../data/types';
 import { hashPassword } from '../lib/password';
 import { createSampleData } from './sampleData';
 
-/** The password of every login in the demo. It protects nothing. */
 const DEMO_PASSWORD = 'demo-only';
 
-/** Puts the demo back to its start: sample slips, signed in as administrator. */
 export async function fillWithSampleData(): Promise<void> {
   const sample = createSampleData(new Date());
   const password = await hashPassword(DEMO_PASSWORD);

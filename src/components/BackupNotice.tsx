@@ -7,11 +7,14 @@ export function BackupNotice() {
   const status = useLiveQuery(getBackupStatus);
   if (!status?.hasUnsaved) return null;
   return (
-    <p role="status" className="rounded-lg bg-note px-3.5 py-3">
-      {status.last
-        ? `Some work is newer than the last backup, made ${formatDateTime(status.last)}. `
-        : 'There is no backup of this device yet. '}
-      Clearing the browser would delete it. <Link to="/admin/backup">Make a backup</Link>
+    <p role="status" className="glass flex items-baseline gap-3 rounded-3xl px-5 py-3.5">
+      <span className="size-2.5 shrink-0 rounded-full bg-issued" aria-hidden="true" />
+      <span>
+        {status.last
+          ? `Some work is newer than the last backup, made ${formatDateTime(status.last)}. `
+          : 'There is no backup of this device yet. '}
+        Clearing the browser would delete it. <Link to="/admin/backup">Make a backup</Link>
+      </span>
     </p>
   );
 }

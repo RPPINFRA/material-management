@@ -3,7 +3,6 @@ import { today } from '../lib/format';
 import { cleanGstNo } from '../lib/gst';
 import { gstInPaise, valueInPaise } from '../lib/money';
 
-/** What the form holds while someone types. Numbers stay as text until the slip is saved. */
 export type ItemForm = Record<
   'id' | 'material' | 'unit' | 'billQty' | 'received' | 'rate' | 'gst' | 'tcNo' | 'remarks',
   string
@@ -71,7 +70,6 @@ export const toNewReceipt = (form: SlipForm): NewReceipt => ({
   })),
 });
 
-/** The total with GST in paise, or undefined until every material has its numbers. */
 export function slipTotal(form: SlipForm): number | undefined {
   let total = 0;
   for (const { received, rate, gst } of toNewReceipt(form).items) {

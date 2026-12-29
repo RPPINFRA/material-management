@@ -14,7 +14,6 @@ export const MAX_NUMBER = 1_000_000_000;
 const byNewest = (a: Receipt, b: Receipt) =>
   b.receivedDate.localeCompare(a.receivedDate) || b.createdAt.localeCompare(a.createdAt);
 
-/** Slips of one site, or of all sites, newest first. */
 export async function listReceipts(siteId?: string): Promise<Receipt[]> {
   const receipts =
     siteId === undefined
@@ -26,7 +25,6 @@ export async function listReceipts(siteId?: string): Promise<Receipt[]> {
 const isUsed = async (siteId: string, mrlNo: string) =>
   (await db.receipts.where({ siteId, mrlKey: mrlNo.toLowerCase() }).count()) > 0;
 
-/** The next free MRL number of a site, or "" when the site has no slip to count on from. */
 export async function suggestMrlNo(siteId: string): Promise<string> {
   const latest = await db.receipts
     .where('[siteId+createdAt]')
@@ -83,7 +81,6 @@ function checkReceipt(input: NewReceipt) {
   input.items.forEach(checkItem);
 }
 
-/** Saves a slip for the site of the signed-in person and returns its MRL number. */
 export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Promise<string> {
   checkReceipt(input);
   const siteId = profile.site.id;
@@ -102,7 +99,6 @@ export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Prom
     const items: Item[] = [];
     for (const [index, item] of input.items.entries()) {
       const key = materialKey(item.material);
-      // A material keeps the spelling it was first entered with.
       const material = materials.get(key) ??
         (await db.materials.get(key)) ?? {
           key,
@@ -147,10 +143,6 @@ export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Prom
   });
 }
 
-/**
- * Sets the total quantity issued of one material. `expected` is the quantity the person saw, so
- * a change made meanwhile in another window is not overwritten.
- */
 export async function setIssued(
   profile: SiteProfile,
   receiptId: string,
@@ -191,7 +183,6 @@ export async function setIssued(
   });
 }
 
-/** Every change of an issued quantity, for all sites. */
 export const listIssueChanges = () => db.issueLog.toArray();
 
 export const getDraft = async (userKey: string) => (await db.drafts.get(userKey))?.form;

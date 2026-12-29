@@ -25,8 +25,8 @@ export function AccountsPage() {
 
   return (
     <>
-      <h1>Sites and logins</h1>
-      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <h1 className="mb-2 sm:mb-6">Sites and logins</h1>
+      <div className="grid items-start gap-x-5 gap-y-10 lg:grid-cols-2">
         <section className="grid gap-4">
           <h2>Sites</h2>
           {sites.length > 0 && <SiteList sites={sites} />}
@@ -71,12 +71,12 @@ export function AccountsPage() {
             {(errorFor) => (
               <>
                 {sites.length === 0 && (
-                  <p className="rounded-lg bg-note px-3.5 py-3">
+                  <p className="rounded-2xl bg-band px-4 py-3">
                     Add a site first. You can then choose it here, to make a login for the people
                     who enter its slips.
                   </p>
                 )}
-                <label className="block text-sm font-semibold">
+                <label className="block text-sm font-medium">
                   Can open
                   <select className="input" name="siteId" required defaultValue="">
                     <option value="" disabled>
@@ -117,7 +117,6 @@ export function AccountsPage() {
 interface AccountFormProps {
   legend: string;
   action: string;
-  /** Returns the message to show when it is done. */
   onSubmit: (text: (name: string) => string) => Promise<string>;
   children: (errorFor: (field: string) => string | undefined) => ReactNode;
 }
@@ -148,17 +147,17 @@ function AccountForm({ legend, action, onSubmit, children }: AccountFormProps) {
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <fieldset className="group-box grid gap-3.5" disabled={busy}>
-        <legend className="px-1.5 font-bold">{legend}</legend>
+      <fieldset className="group-box grid gap-4" disabled={busy}>
+        <legend>{legend}</legend>
         {children((field) => (error?.field === field ? error.message : undefined))}
         {error && !error.field && (
-          <p role="alert" className="font-semibold text-bad">
+          <p role="alert" className="font-medium text-bad">
             {error.message}
           </p>
         )}
         <button className="btn btn-main justify-self-start">{action}</button>
         {done && (
-          <p role="status" className="font-semibold text-good">
+          <p role="status" className="font-medium text-good">
             {done}
           </p>
         )}
