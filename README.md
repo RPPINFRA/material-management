@@ -1,4 +1,4 @@
-# Material Received List
+# RPP Infra Projects Limited: Material Management
 
 A web app for recording the material that arrives at each site, the quantity issued from it and the
 stock that is left. It works without internet and can be installed like an app.
@@ -131,7 +131,10 @@ A shared database with real sign-in would be a separate project. `src/data` is t
   counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.
 - **Glass look.** The panels are translucent and the type is Google Sans Flex (open font licence).
-  Everything is bundled, so it works offline.
+  Everything is bundled, so it works offline. Moving parts stand still for people who ask their device
+  for less motion.
+- **Logo.** The three rolling rings were drawn for this app. To use another logo, change
+  `src/components/Brand.tsx` and the files in `public/icons`.
 - **Old database name.** The first version uses `mrl-local` on its address, so this app uses
   `material-received-list`.
 - **Zod runs without generated code**, because the security policy of the page forbids it.

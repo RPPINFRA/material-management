@@ -1,8 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { signOut } from '../data/accounts';
 import type { Profile } from '../data/types';
-import { BrandMark } from './Brand';
-import { SteelRing } from './SteelRing';
+import { BrandMark, BrandName } from './Brand';
 
 const REPORTS = [
   ['/admin', 'Overview'],
@@ -19,25 +18,26 @@ export function AppShell({ profile }: { profile: Profile }) {
   return (
     <div className="relative isolate min-h-dvh">
       <div className="glow fixed inset-0 -z-20" />
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <SteelRing className="absolute -top-72 -right-56 w-[46rem] opacity-55 max-sm:-top-52 max-sm:-right-52 max-sm:w-[30rem]" />
-      </div>
       <div className="edge sticky top-0 z-30 pt-[calc(12px+env(safe-area-inset-top))]">
-        <header className="glass glass-strong mx-auto grid max-w-[92rem] grid-cols-[1fr_auto] items-center gap-x-6 rounded-[1.9rem] py-2 pr-2 pl-5 xl:grid-cols-[1fr_auto_1fr]">
-          <span className="flex items-center gap-2.5 font-medium tracking-[-0.01em]">
+        <header className="glass glass-strong mx-auto grid max-w-[92rem] grid-cols-[1fr_auto] items-center gap-x-2 rounded-[1.9rem] py-2 pr-2 pl-4 xl:grid-cols-[1fr_auto_1fr]">
+          <span className="flex items-center gap-2.5 sm:gap-3">
             <BrandMark />
-            Material Received List
+            <BrandName />
           </span>
           {profile.role === 'admin' && <AdminNav />}
           <div className="col-start-2 row-start-1 flex items-center justify-end gap-4 xl:col-start-3">
             <span className="hidden text-sm text-soft sm:inline">{profile.username}</span>
-            <button type="button" className="btn" onClick={() => void signOut()}>
+            <button
+              type="button"
+              className="btn max-sm:px-3.5 max-sm:text-sm"
+              onClick={() => void signOut()}
+            >
               Sign out
             </button>
           </div>
         </header>
       </div>
-      <main className="edge mx-auto grid max-w-[98rem] gap-5 pt-14 pb-24 sm:pt-24">
+      <main className="edge mx-auto grid max-w-[98rem] gap-5 pt-7 pb-24 sm:pt-9">
         <Outlet />
       </main>
     </div>

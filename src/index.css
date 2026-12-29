@@ -5,17 +5,17 @@
 @theme {
   --font-sans: 'Google Sans Flex Variable', 'Anek Tamil Variable', system-ui, sans-serif;
 
-  --color-canvas: light-dark(#f5f6f8, #0a0b0e);
+  --color-canvas: light-dark(#eef4ff, #070a14);
   --color-paper: light-dark(#ffffff, #17191f);
-  --color-band: light-dark(rgb(18 24 40 / 0.045), rgb(255 255 255 / 0.06));
+  --color-band: light-dark(rgb(24 60 150 / 0.06), rgb(255 255 255 / 0.07));
   --color-ink: light-dark(#121317, #f2f4f8);
-  --color-soft: light-dark(#5b6170, #a6acba);
+  --color-soft: light-dark(#4d5670, #aab4cc);
   --color-line: light-dark(rgb(18 24 40 / 0.1), rgb(255 255 255 / 0.11));
   --color-edge: light-dark(#878e9c, #6d7484);
-  --color-link: light-dark(#2b50bd, #a3bbff);
-  --color-received: light-dark(#2b50bd, #6b8ff0);
-  --color-issued: light-dark(#b5722b, #c58438);
-  --color-stock: light-dark(#068672, #2fa08c);
+  --color-link: light-dark(#0b57e0, #86b6ff);
+  --color-received: light-dark(#0b63f6, #3d8bff);
+  --color-issued: light-dark(#ee6c00, #ee7410);
+  --color-stock: light-dark(#00996b, #12b07f);
   --color-bad: light-dark(#b3201a, #ff8d85);
   --color-good: light-dark(#0b6b4f, #7fd6b4);
 
@@ -25,11 +25,13 @@
 @layer base {
   :root {
     color-scheme: light dark;
-    --glass: light-dark(rgb(255 255 255 / 0.56), rgb(34 37 46 / 0.46));
-    --glass-strong: light-dark(rgb(255 255 255 / 0.68), rgb(22 24 31 / 0.7));
-    --glass-shine: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.14));
-    --glass-rim: light-dark(rgb(20 28 48 / 0.075), rgb(255 255 255 / 0.08));
-    --glass-shadow: light-dark(rgb(24 34 66 / 0.14), rgb(0 0 0 / 0.6));
+    --glass: light-dark(rgb(255 255 255 / 0.5), rgb(30 40 72 / 0.42));
+    --glass-strong: light-dark(rgb(255 255 255 / 0.6), rgb(18 24 46 / 0.62));
+    --glass-shine: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.22));
+    --glass-rim: light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.13));
+    --glass-low: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.05));
+    --glass-glow: light-dark(rgb(255 255 255 / 0.5), rgb(120 160 255 / 0.05));
+    --glass-shadow: light-dark(rgb(20 60 160 / 0.26), rgb(0 0 0 / 0.65));
   }
 
   body {
@@ -38,11 +40,11 @@
   }
 
   h1 {
-    @apply text-[2.6rem] leading-none font-normal tracking-[-0.045em] sm:text-7xl;
+    @apply text-4xl leading-none font-semibold tracking-[-0.035em] sm:text-[3.4rem];
   }
 
   h2 {
-    @apply text-xl font-medium tracking-[-0.015em];
+    @apply text-xl font-semibold tracking-[-0.02em];
   }
 
   b {
@@ -67,11 +69,13 @@
   background: var(--glass);
   border: 1px solid var(--glass-rim);
   box-shadow:
-    inset 0 1px 0 var(--glass-shine),
+    inset 1.5px 1.5px 0.5px -0.5px var(--glass-shine),
+    inset -1.5px -1.5px 0.5px -0.5px var(--glass-low),
+    inset 0 0 26px var(--glass-glow),
     0 1px 2px rgb(20 28 48 / 0.03),
     0 18px 40px -28px var(--glass-shadow),
     0 48px 90px -56px var(--glass-shadow);
-  backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.9);
 }
 
 @utility card {
@@ -88,7 +92,7 @@
   }
 
   .btn-main {
-    @apply border-transparent bg-ink text-canvas hover:border-transparent hover:bg-ink/80;
+    @apply border-transparent bg-[#0b5cf0] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-12px_rgb(11_92_240/0.8)] hover:border-transparent hover:bg-[#0a4fd0];
   }
 
   .input {
@@ -204,32 +208,183 @@
   .glow {
     background:
       radial-gradient(
-        60rem 40rem at 100% 0%,
-        light-dark(rgb(150 172 224 / 0.34), rgb(70 98 180 / 0.24)),
-        transparent 72%
+        48rem 34rem at 96% -4%,
+        light-dark(rgb(64 140 255 / 0.62), rgb(32 90 230 / 0.5)),
+        transparent 70%
       ),
       radial-gradient(
-        56rem 44rem at 0% 100%,
-        light-dark(rgb(226 205 178 / 0.4), rgb(140 98 50 / 0.13)),
-        transparent 72%
+        40rem 34rem at 46% 22%,
+        light-dark(rgb(150 120 255 / 0.3), rgb(110 70 230 / 0.26)),
+        transparent 70%
       ),
-      linear-gradient(165deg, light-dark(#fbfbfd, #0d0f14), light-dark(#eff1f5, #08090c));
+      radial-gradient(
+        44rem 38rem at -4% 58%,
+        light-dark(rgb(38 208 206 / 0.42), rgb(0 150 160 / 0.28)),
+        transparent 70%
+      ),
+      radial-gradient(
+        46rem 34rem at 88% 104%,
+        light-dark(rgb(255 160 90 / 0.5), rgb(220 100 30 / 0.26)),
+        transparent 70%
+      );
+  }
+
+  .scene {
+    background:
+      radial-gradient(60rem 26rem at 72% 104%, rgb(255 150 70 / 0.55), transparent 72%),
+      radial-gradient(50rem 38rem at 100% 0%, rgb(110 205 255 / 0.75), transparent 70%),
+      radial-gradient(46rem 40rem at 0% 0%, rgb(70 60 235 / 0.65), transparent 70%),
+      linear-gradient(160deg, #0a3fd8, #1273ff 58%, #3f9bff);
+  }
+
+  .pipe-yard {
+    --size: clamp(5.2rem, min(12vw, 18.5vh), 12rem);
+    overflow: hidden;
+    height: calc(var(--size) * 2.75);
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 45%, rgb(3 12 48 / 0.5));
+      content: '';
+    }
+  }
+
+  .pipe-row {
+    position: absolute;
+    bottom: calc(var(--row) * var(--size) * 0.866);
+    left: calc(var(--row) * var(--size) * 0.5);
+    display: flex;
+  }
+
+  .pipe {
+    position: relative;
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: conic-gradient(
+      from 205deg,
+      #7d8aa5,
+      #dfe6f1 9%,
+      #ffffff 15%,
+      #aab6cb 24%,
+      #4a566f 38%,
+      #8e9bb4 47%,
+      #eef2f9 54%,
+      #7c89a4 66%,
+      #2c3549 82%,
+      #5b6780 93%,
+      #7d8aa5
+    );
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.35),
+      0 10px 24px -8px rgb(2 14 60 / 0.55);
+
+    &::before {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 116%, #3f8bff, #0f3aa6 38%, #061645 72%, #020a26);
+      box-shadow:
+        inset 0 10px 22px rgb(0 4 24 / 0.85),
+        0 0 0 1.5px rgb(255 255 255 / 0.4);
+      content: '';
+    }
+
+    &::after {
+      position: absolute;
+      inset: 4.5%;
+      rotate: var(--turn, 0deg);
+      border-radius: 50%;
+      background: repeating-conic-gradient(#ff8a1f 0 15deg, transparent 15deg 90deg);
+      mask: radial-gradient(closest-side, transparent 86.5%, #000 87.5% 98.5%, transparent 100%);
+      content: '';
+    }
+  }
+
+  .pipe-small {
+    position: absolute;
+    bottom: 15%;
+    left: 27%;
+    z-index: 1;
+    width: 46%;
+    height: 46%;
+
+    &::after {
+      background: repeating-conic-gradient(#35d6ff 0 15deg, transparent 15deg 90deg);
+    }
   }
 }
 
-@utility steel-ring {
-  background: conic-gradient(
-    from 215deg,
-    light-dark(#ffffff, #5d6474),
-    light-dark(#c3cad8, #23272f) 14%,
-    light-dark(#8f9ab0, #14161b) 27%,
-    light-dark(#eef1f6, #7a8396) 36%,
-    light-dark(#aab4c8, #2b303a) 52%,
-    light-dark(#6f7c97, #101216) 68%,
-    light-dark(#dfe4ee, #525a6a) 82%,
-    light-dark(#ffffff, #5d6474)
-  );
-  mask: radial-gradient(closest-side, transparent 74.6%, #000 75%, #000 99.4%, transparent 100%);
+@media (prefers-reduced-motion: no-preference) {
+  .pipe-row {
+    animation: pipes-arrive 2.1s calc(var(--row) * 130ms) cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+  }
+
+  .pipe::after {
+    animation:
+      pipes-roll 2.3s cubic-bezier(0.16, 0.84, 0.3, 1) backwards,
+      turn 38s 2.3s linear infinite;
+  }
+
+  @media (width < 64rem) {
+    .pipe::after {
+      animation: pipes-roll 2.3s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+    }
+  }
+
+  [data-busy='true'] .pipe::after {
+    animation: turn 1.5s linear infinite;
+  }
+
+  .logo-orbit {
+    transform-origin: 20px 21.07px;
+    animation: orbit 7.5s cubic-bezier(0.66, 0, 0.22, 1) infinite;
+  }
+
+  .logo-ring {
+    animation: turn 2.6s linear infinite;
+  }
+}
+
+@keyframes pipes-arrive {
+  from {
+    transform: translateX(70vw);
+  }
+}
+
+@keyframes pipes-roll {
+  from {
+    transform: rotate(620deg);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes orbit {
+  0%,
+  12% {
+    transform: rotate(0deg);
+  }
+
+  33%,
+  45% {
+    transform: rotate(120deg);
+  }
+
+  66%,
+  78% {
+    transform: rotate(240deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

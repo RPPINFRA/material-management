@@ -3,8 +3,13 @@ import { Link, useLocation } from 'react-router';
 import { BackupNotice } from '../../components/BackupNotice';
 import { MonthChart } from '../../components/MonthChart';
 import { ShareBar } from '../../components/ShareBar';
-import { Rupees } from '../../components/Rupees';
-import { countSlips, formatMrlNo, formatPaise, formatQty } from '../../lib/format';
+import {
+  countSlips,
+  formatMrlNo,
+  formatPaise,
+  formatQty,
+  formatWholeRupees,
+} from '../../lib/format';
 import {
   findShortages,
   sumByMaterial,
@@ -25,7 +30,7 @@ export function OverviewPage() {
         <div className="grid gap-5">
           <Totals lines={lines} />
           <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
-            <Section title="Value by month, without GST">
+            <Section title="Value by month">
               <MonthChart months={sumByMonth(lines, changes)} />
             </Section>
             <Shortages lines={lines} />
@@ -35,6 +40,9 @@ export function OverviewPage() {
             <TopStock lines={lines} />
             <TopSuppliers lines={lines} />
           </div>
+          <p className="text-center text-sm text-soft">
+            Values are without GST unless they say so.
+          </p>
         </div>
       )}
     </ReportPage>
@@ -67,52 +75,59 @@ function Totals({ lines }: { lines: Line[] }) {
     { label: 'Stock in hand', paise: totals.stockValue, color: 'bg-stock' },
   ];
   return (
-    <dl className="card grid gap-x-12 gap-y-9 sm:p-10 lg:grid-cols-[1fr_auto]">
-      <div>
-        <dt className="text-soft">Material received, without GST</dt>
-        <dd className="mt-3 text-[clamp(2.5rem,7vw,6.4rem)] leading-none font-normal tracking-[-0.045em]">
-          <Rupees paise={totals.value} />
-        </dd>
-      </div>
-      <div className="grid content-end gap-y-5 max-lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] lg:border-l lg:border-line lg:pl-12">
+    <div className="grid gap-5 lg:grid-cols-[1.9fr_1fr]">
+      <dl className="card grid content-between gap-8 sm:p-9">
         <div>
-          <dt className="text-soft">Total with GST</dt>
-          <dd className="text-3xl font-normal tracking-[-0.03em]">
-            <Rupees paise={totals.total} />
+          <dt className="text-lg text-soft">Material received</dt>
+          <dd className="mt-2 text-[clamp(2.6rem,6.2vw,5.4rem)] leading-none font-semibold tracking-[-0.035em]">
+            ₹{formatWholeRupees(totals.value)}
           </dd>
         </div>
-        <div>
-          <dt className="text-soft">GST on {countSlips(totals.slips)}</dt>
-          <dd className="text-3xl font-normal tracking-[-0.03em]">
-            <Rupees paise={totals.gst} />
-          </dd>
+        <div className="grid gap-5">
+          <div className="flex h-4 gap-1" aria-hidden="true">
+            {parts.map(({ label, paise, color }) => (
+              <span
+                key={label}
+                className={`rounded-full ${color}`}
+                style={{ width: `${percent(paise)}%` }}
+              />
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-x-14 gap-y-4">
+            {parts.map(({ label, paise, color }) => (
+              <div key={label}>
+                <dt className="flex items-center gap-2 text-soft">
+                  <span className={`size-2.5 rounded-full ${color}`} />
+                  {label}, {Math.round(percent(paise))}%
+                </dt>
+                <dd className="mt-0.5 text-2xl font-semibold tracking-[-0.02em]">
+                  ₹{formatWholeRupees(paise)}
+                </dd>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="grid gap-5 lg:col-span-2">
-        <div className="flex h-2 gap-0.5" aria-hidden="true">
-          {parts.map(({ label, paise, color }) => (
-            <span
-              key={label}
-              className={`rounded-xs first:rounded-l-full last:rounded-r-full ${color}`}
-              style={{ width: `${percent(paise)}%` }}
-            />
-          ))}
+      </dl>
+      <dl className="card grid content-between gap-6 sm:p-9">
+        <div className="text-lg text-soft">Billed on {countSlips(totals.slips)}</div>
+        <div className="grid gap-3.5 tabular-nums">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-soft">Material</dt>
+            <dd>₹{formatPaise(totals.value)}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-soft">GST</dt>
+            <dd>₹{formatPaise(totals.gst)}</dd>
+          </div>
+          <div className="mt-1 border-t border-line pt-4">
+            <dt className="text-soft">Total with GST</dt>
+            <dd className="mt-0.5 text-3xl font-semibold tracking-[-0.02em] [font-variant-numeric:normal]">
+              ₹{formatPaise(totals.total)}
+            </dd>
+          </div>
         </div>
-        <div className="flex flex-wrap justify-between gap-x-12 gap-y-4">
-          {parts.map(({ label, paise, color }) => (
-            <div key={label}>
-              <dt className="flex items-center gap-2 text-soft">
-                <span className={`size-2 rounded-full ${color}`} />
-                {label}, {Math.round(percent(paise))}%
-              </dt>
-              <dd className="text-2xl font-normal tracking-[-0.025em]">
-                <Rupees paise={paise} />
-              </dd>
-            </div>
-          ))}
-        </div>
-      </div>
-    </dl>
+      </dl>
+    </div>
   );
 }
 
@@ -127,8 +142,12 @@ function Shortages({ lines }: { lines: Line[] }) {
         <>
           <p>
             Material worth <b>₹{formatPaise(total)}</b> was billed but did not arrive.
-            {shortages.length > TOP && ` The ${TOP} largest of ${shortages.length}:`}
           </p>
+          {shortages.length > TOP && (
+            <p className="-mt-3 text-sm text-soft">
+              The {TOP} largest of {shortages.length}
+            </p>
+          )}
           <ul className="grid divide-y divide-line">
             {shortages.slice(0, TOP).map(({ line, missing, value }) => (
               <li key={line.item.id} className="grid grid-cols-[1fr_auto] gap-x-4 py-3">

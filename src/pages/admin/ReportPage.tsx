@@ -52,7 +52,7 @@ export function ReportPage({
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-5 sm:mb-8">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-4">
         <h1>{title}</h1>
         {intro}
       </div>

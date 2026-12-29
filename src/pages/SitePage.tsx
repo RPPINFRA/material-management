@@ -23,7 +23,7 @@ export function SitePage() {
 
   return (
     <>
-      <div className="mb-2 flex flex-wrap items-end justify-between gap-4 sm:mb-6">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-4">
         <h1>{site.name}</h1>
         <Link className="btn btn-main min-h-13 px-7 text-lg" to="/site/new">
           Add received material

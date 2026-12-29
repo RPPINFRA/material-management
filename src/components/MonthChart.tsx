@@ -63,7 +63,7 @@ export function MonthChart({ months }: { months: Month[] }) {
                 {SERIES.map(({ key, color }) => (
                   <span
                     key={key}
-                    className={`w-[30%] max-w-4 rounded-t-sm transition-opacity group-hover/plot:opacity-35 group-hover:opacity-100! ${color}`}
+                    className={`w-[30%] max-w-4 rounded-t-md transition-opacity group-hover/plot:opacity-35 group-hover:opacity-100! ${color}`}
                     style={{ height: `${Math.max(0, month[key] / top) * 100}%` }}
                   />
                 ))}

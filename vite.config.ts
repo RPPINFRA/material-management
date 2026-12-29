@@ -38,13 +38,13 @@ export default defineConfig({
       registerType: 'prompt',
       workbox: { globPatterns: ['**/*.{js,css,html,woff2,svg,png}'] },
       manifest: {
-        name: 'Material Received List',
-        short_name: 'MRL',
+        name: 'RPP Infra Projects Limited Material Management',
+        short_name: 'RPP Materials',
         description: 'Received material, issued quantities and stock for each site.',
         lang: 'en-IN',
         display: 'standalone',
         background_color: '#ffffff',
-        theme_color: '#ffffff',
+        theme_color: '#0b5cf0',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

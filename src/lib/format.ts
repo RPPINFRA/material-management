@@ -17,6 +17,9 @@ const dateTime = new Intl.DateTimeFormat('en-IN', {
   timeStyle: 'short',
 });
 
+const wholeRupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+
+export const formatWholeRupees = (paise: number) => wholeRupees.format(paise / 100);
 export const formatPaise = (paise: number) => money.format(paise / 100);
 export const formatRate = (rupees: number) => money.format(rupees);
 export const formatQty = (value: number) => quantity.format(value);

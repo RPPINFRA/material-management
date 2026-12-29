@@ -25,7 +25,7 @@ export function AccountsPage() {
 
   return (
     <>
-      <h1 className="mb-2 sm:mb-6">Sites and logins</h1>
+      <h1 className="mb-1">Sites and logins</h1>
       <div className="grid items-start gap-x-5 gap-y-10 lg:grid-cols-2">
         <section className="grid gap-4">
           <h2>Sites</h2>

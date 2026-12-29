@@ -53,7 +53,7 @@ export function BackupPage() {
 
   return (
     <>
-      <h1 className="mb-2 sm:mb-6">Backups</h1>
+      <h1 className="mb-1">Backups</h1>
       {result && (
         <p
           role={result.ok ? 'status' : 'alert'}

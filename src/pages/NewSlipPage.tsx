@@ -129,7 +129,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
 
   return (
     <form ref={formRef} className="grid gap-5" onSubmit={(event) => void submit(event)}>
-      <h1 className="mb-2 sm:mb-6">Add received material</h1>
+      <h1 className="mb-1">Add received material</h1>
 
       <fieldset className="group-box" disabled={saving}>
         <legend>Slip</legend>
