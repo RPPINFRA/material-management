@@ -17,7 +17,7 @@ const MATERIALS = [
   ['MS Pipe 50 x 3 mm', 'mts', 1450, 60, 1],
   ['MS Pipe 100 x 4.5 mm', 'mts', 4280, 40, 1],
   ['GI Pipe 25 mm', 'mts', 890, 80, 1],
-  ['Gate valve 50 mm', 'unit', 1850, 12, 1],
+  ['Gate valve 50 mm', 'nos', 1850, 12, 1],
   ['TMT Bar 12 mm', 'Kg', 62.5, 2400, 0],
   ['TMT Bar 16 mm', 'Kg', 61.75, 3200, 0],
   ['MS Plate 10 mm', 'Kg', 68.4, 1800, 0],

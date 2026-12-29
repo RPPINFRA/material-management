@@ -22,7 +22,22 @@ export type SlipForm = Record<
   string
 > & { registered: boolean; items: ItemForm[] };
 
-export const UNITS = ['MT', 'Kg', 'mts', 'unit'];
+export const UNITS = [
+  'MT',
+  'Kg',
+  'mts',
+  'unit',
+  'nos',
+  'bag',
+  'coil',
+  'ltr',
+  'pac',
+  'cum',
+  'cft',
+  'set',
+  'sqft',
+  'pair',
+];
 export const GST_RATES = ['5', '12', '18'];
 
 export const emptyItem = (): ItemForm => ({

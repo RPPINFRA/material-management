@@ -254,6 +254,16 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
       return () => observer.disconnect();
     }, [options]);
 
+    useEffect(() => {
+      if (!open || highlighted < 0) return;
+      const item = document.getElementById(`${listboxId}-option-${highlighted}`);
+      const list = item?.parentElement;
+      if (!item || !list) return;
+      const top = item.offsetTop - list.offsetTop;
+      const bottom = top + item.offsetHeight - list.clientHeight;
+      list.scrollTop = Math.min(top, Math.max(bottom, list.scrollTop));
+    }, [highlighted, listboxId, open]);
+
     const emitChange = useCallback(
       (next: string) => {
         if (!isControlled) setInternal(next);
@@ -321,6 +331,16 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
       (event: KeyboardEvent<HTMLButtonElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || disabled) return;
+        if (/^[a-z0-9]$/i.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          const from = open ? highlighted + 1 : 0;
+          const starts = (option: SelectFieldOption) =>
+            !option.disabled && option.label.toLowerCase().startsWith(event.key.toLowerCase());
+          const next = options.findIndex((option, index) => index >= from && starts(option));
+          if (!open) openList();
+          const index = next >= 0 ? next : options.findIndex(starts);
+          if (index >= 0) setHighlighted(index);
+          return;
+        }
 
         if (
           event.key === 'ArrowDown' ||
@@ -604,8 +624,10 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
               id={listboxId}
               role="listbox"
               aria-label={label}
-              onMouseLeave={() => setHighlighted(-1)}
-              className="flex [scrollbar-width:none] flex-col gap-0.5 overflow-hidden [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              onMouseLeave={(event) => {
+                if (event.movementX || event.movementY) setHighlighted(-1);
+              }}
+              className="flex max-h-[15.5rem] [scrollbar-width:thin] flex-col gap-0.5 overflow-y-auto overscroll-contain"
             >
               {options.map((option, index) => {
                 const isSelected = option.value === current;
@@ -618,13 +640,14 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={option.disabled || undefined}
-                    onMouseEnter={() => {
-                      if (!option.disabled) setHighlighted(index);
+                    onMouseMove={(event) => {
+                      const isMoving = event.movementX !== 0 || event.movementY !== 0;
+                      if (isMoving && !option.disabled) setHighlighted(index);
                     }}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => selectAt(index)}
                     className={cn(
-                      'relative flex h-[36px] cursor-pointer items-center justify-between gap-2 rounded-[9px] px-3 text-body tracking-[-0.01em] transition-colors duration-150',
+                      'relative flex h-[36px] shrink-0 cursor-pointer items-center justify-between gap-2 rounded-[9px] px-3 text-body tracking-[-0.01em] transition-colors duration-150',
                       option.disabled && 'cursor-not-allowed opacity-35',
                       isSelected
                         ? 'font-medium text-neutral-950'

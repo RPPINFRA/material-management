@@ -51,9 +51,10 @@ export function NewSlipPage() {
     void Promise.all([getDraft(key), suggestMrlNo(site.id)]).then(([draft, suggested]) => {
       if (!current) return;
       const form = { ...emptySlip(site.place), ...(draft as Partial<SlipForm> | undefined) };
-      const items = form.items.map((item) =>
-        UNITS.includes(item.unit) ? item : { ...item, unit: '' },
-      );
+      const items = form.items.map((item) => ({
+        ...item,
+        unit: UNITS.find((unit) => unit.toLowerCase() === item.unit.toLowerCase()) ?? '',
+      }));
       setStart({ form: { ...form, items, mrlNo: form.mrlNo || suggested }, suggested });
     });
     return () => {
