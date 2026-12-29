@@ -36,16 +36,16 @@ export function ThermalReceiptCard({
   className,
 }: ThermalReceiptCardProps) {
   return (
-    <div className={cn('paper w-full max-w-xs py-2 figures', className)}>
+    <div className={cn('receipt paper w-full max-w-xs py-2 figures', className)}>
       <div
         className="relative px-5 py-6 text-neutral-800 shadow-[0_18px_40px_-18px_rgba(24,24,27,0.28),0_2px_8px_-2px_rgba(24,24,27,0.08)]"
         style={{ backgroundColor: PAPER }}
       >
         <TornEdge side="top" />
         <div className="text-center">
-          <p className="text-[13px] font-bold tracking-[0.14em] uppercase">{title}</p>
+          <p className="text-body font-bold tracking-[0.14em] uppercase">{title}</p>
           {subtitle && <p className="mt-1 text-xs leading-snug text-neutral-600">{subtitle}</p>}
-          {meta && <p className="mt-2 text-[11px] text-neutral-500">{meta}</p>}
+          {meta && <p className="mt-2 text-fine text-neutral-500">{meta}</p>}
         </div>
         <Divider />
         <div className="space-y-2 text-xs">
@@ -54,7 +54,7 @@ export function ThermalReceiptCard({
               <span className="min-w-0">
                 <span className="block break-words">{item.name}</span>
                 {item.detail && (
-                  <span className="block text-[11px] text-neutral-500">{item.detail}</span>
+                  <span className="block text-fine text-neutral-500">{item.detail}</span>
                 )}
               </span>
               <span className="shrink-0 tabular-nums">{item.price}</span>
@@ -77,7 +77,7 @@ export function ThermalReceiptCard({
           ))}
         </dl>
         {footer && (
-          <p className="mt-5 text-center text-[11px] leading-snug text-neutral-500">{footer}</p>
+          <p className="mt-5 text-center text-fine leading-snug text-neutral-500">{footer}</p>
         )}
         <TornEdge side="bottom" />
       </div>

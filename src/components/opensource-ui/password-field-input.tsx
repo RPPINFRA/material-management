@@ -243,7 +243,7 @@ export const PasswordFieldInput = forwardRef<HTMLInputElement, PasswordFieldInpu
         <div className="mb-1.5 flex items-baseline justify-between gap-2">
           <label
             htmlFor={inputId}
-            className="block text-[13px] font-medium tracking-[-0.01em] text-neutral-800"
+            className="block text-body font-medium tracking-[-0.01em] text-neutral-800"
           >
             {label}
             {required ? (
@@ -262,7 +262,7 @@ export const PasswordFieldInput = forwardRef<HTMLInputElement, PasswordFieldInpu
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }}
                 transition={{ duration: 0.18, ease: EASE_OUT }}
                 className={cn(
-                  'text-[11px] font-medium',
+                  'text-fine font-medium',
                   strength.score === 3
                     ? 'text-emerald-600'
                     : strength.score === 2

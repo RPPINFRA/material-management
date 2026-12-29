@@ -62,7 +62,7 @@ export function BackupPage() {
       {result && (
         <p
           role={result.ok ? 'status' : 'alert'}
-          className={`w-fit rounded-[12px] px-4 py-2.5 text-[13px] font-medium ${result.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}
+          className={`w-fit rounded-[12px] px-4 py-2.5 text-body font-medium ${result.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}
         >
           {result.message}
         </p>

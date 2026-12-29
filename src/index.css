@@ -4,23 +4,29 @@
 
 @theme {
   --font-sans: 'Google Sans Flex Variable', 'Anek Tamil Variable', system-ui, sans-serif;
+  --text-fine: 0.78rem;
+  --text-fine--line-height: 1.4;
+  --text-xs: 0.835rem;
+  --text-xs--line-height: 1.45;
+  --text-body: 0.925rem;
+  --text-body--line-height: 1.45;
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  --color-neutral-50: light-dark(#f8fafc, rgb(148 163 184 / 0.07));
-  --color-neutral-100: light-dark(#f1f4f8, rgb(148 163 184 / 0.13));
-  --color-neutral-200: light-dark(#e2e8f0, rgb(148 163 184 / 0.2));
-  --color-neutral-300: light-dark(#d4d4d4, #474d55);
-  --color-neutral-400: light-dark(#a3a3a3, #808893);
-  --color-neutral-500: light-dark(#6b6b6b, #a0a7b2);
-  --color-neutral-600: light-dark(#525252, #b8bec8);
-  --color-neutral-700: light-dark(#404040, #ced3da);
-  --color-neutral-800: light-dark(#262626, #e2e5ea);
-  --color-neutral-900: light-dark(#171717, #f0f2f5);
-  --color-neutral-950: light-dark(#0a0a0a, #fafbfc);
-  --color-white: light-dark(#ffffff, #33425b);
-  --color-page: light-dark(#f4f6fa, #0f172a);
-  --color-field: light-dark(#f1f4f8, rgb(148 163 184 / 0.12));
-  --color-field-hover: light-dark(#e8edf3, rgb(148 163 184 / 0.18));
-  --color-field-deep: light-dark(#d8dfe8, rgb(148 163 184 / 0.28));
+  --color-neutral-50: light-dark(#f3f6fa, rgb(170 180 200 / 0.055));
+  --color-neutral-100: light-dark(#edf1f7, rgb(170 180 200 / 0.1));
+  --color-neutral-200: light-dark(#dfe6ef, rgb(170 180 200 / 0.17));
+  --color-neutral-300: light-dark(#b9c4d3, rgb(170 180 200 / 0.3));
+  --color-neutral-400: light-dark(#5f6b7e, #959ba8);
+  --color-neutral-500: light-dark(#556274, #a9afbb);
+  --color-neutral-600: light-dark(#49566a, #bcc1cb);
+  --color-neutral-700: light-dark(#3a465b, #cdd1d9);
+  --color-neutral-800: light-dark(#2a364a, #dcdfe5);
+  --color-neutral-900: light-dark(#1e293b, #e8eaef);
+  --color-neutral-950: light-dark(#182234, #f1f2f5);
+  --color-white: light-dark(#fdfdfe, #363b46);
+  --color-page: light-dark(#e9eef5, #111318);
+  --color-field: light-dark(#edf1f7, rgb(170 180 200 / 0.1));
+  --color-field-hover: light-dark(#e5ebf3, rgb(170 180 200 / 0.15));
+  --color-field-deep: light-dark(#d3dce8, rgb(170 180 200 / 0.25));
   --color-emerald-50: light-dark(#ecfdf5, #0c2c21);
   --color-emerald-600: light-dark(#009966, #4fd1a1);
   --color-emerald-700: light-dark(#007a55, #7be0b4);
@@ -30,12 +36,15 @@
   --color-amber-50: light-dark(#fff8dc, #2f2408);
   --color-amber-800: light-dark(#8a4b00, #ffd166);
   --color-amber-950: light-dark(#461901, #ffe6ad);
-  --color-red-50: light-dark(#fdeaeb, rgb(229 9 20 / 0.18));
-  --color-red-500: #e50914;
-  --color-red-600: #e50914;
-  --color-red-700: light-dark(#e50914, #ff6b72);
-  --color-surface: light-dark(#ffffff, rgb(148 163 184 / 0.08));
-  --color-track: light-dark(rgb(255 255 255 / 0.62), rgb(148 163 184 / 0.1));
+  --color-red-50: light-dark(#fdeaeb, rgb(229 9 20 / 0.2));
+  --color-alarm: #e50914;
+  --color-red-500: light-dark(#e50914, #ff7a7f);
+  --color-red-600: light-dark(#e50914, #ff7a7f);
+  --color-red-700: light-dark(#e50914, #ff7a7f);
+  --color-low: light-dark(#fff1c9, #3a2c0a);
+  --color-low-text: light-dark(#7d4300, #ffd166);
+  --color-surface: light-dark(#fbfcfe, rgb(170 180 200 / 0.075));
+  --color-track: light-dark(rgb(251 252 254 / 0.62), rgb(170 180 200 / 0.09));
   --color-received: light-dark(#0288d1, #1fa8ea);
   --color-issued: #ffa000;
   --color-stock: #29a87a;
@@ -49,18 +58,22 @@
 @layer base {
   :root {
     --backdrop:
-      radial-gradient(at 0% 0%, light-dark(rgb(219 234 254 / 0.7), transparent) 0, transparent 50%),
+      radial-gradient(
+        at 0% 0%,
+        light-dark(rgb(201 220 250 / 0.8), rgb(70 90 140 / 0.16)) 0,
+        transparent 52%
+      ),
       radial-gradient(
         at 100% 0%,
-        light-dark(rgb(224 231 255 / 0.6), transparent) 0,
-        transparent 45%
+        light-dark(rgb(212 219 247 / 0.7), transparent) 0,
+        transparent 46%
       ),
       radial-gradient(
         at 100% 100%,
-        light-dark(rgb(209 250 229 / 0.5), transparent) 0,
-        transparent 50%
+        light-dark(rgb(196 235 215 / 0.6), transparent) 0,
+        transparent 52%
       ),
-      linear-gradient(135deg, light-dark(#f4f6fa, #0f172a), light-dark(#f4f6fa, #1e293b));
+      linear-gradient(135deg, light-dark(#e9eef5, #101217), light-dark(#e9eef5, #1a1d23));
     --sheen: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.07));
     overflow-x: clip;
     color-scheme: light dark;
@@ -118,7 +131,7 @@
 @layer components {
   .surface {
     @apply rounded-[1.4rem] p-4 md:p-6;
-    border: 1px solid light-dark(rgb(15 23 42 / 0.07), rgb(148 163 184 / 0.13));
+    border: 1px solid light-dark(rgb(30 41 59 / 0.08), rgb(170 180 200 / 0.12));
     background: var(--color-surface);
     box-shadow:
       0 10px 30px -5px rgb(15 23 42 / 0.05),
@@ -126,8 +139,8 @@
   }
 
   .on-page {
-    --color-field: light-dark(#ffffff, rgb(148 163 184 / 0.12));
-    --color-field-hover: light-dark(#ffffff, rgb(148 163 184 / 0.18));
+    --color-field: light-dark(#fbfcfe, rgb(170 180 200 / 0.1));
+    --color-field-hover: light-dark(#fdfdfe, rgb(170 180 200 / 0.15));
   }
 
   .btn {
@@ -143,10 +156,10 @@
   }
 
   .table {
-    @apply w-full border-collapse text-left text-[13px] whitespace-nowrap;
+    @apply w-full border-collapse text-left text-body whitespace-nowrap;
 
     & thead tr {
-      @apply bg-neutral-50/80 text-[11px] font-medium tracking-wider text-neutral-500 uppercase;
+      @apply bg-neutral-50/80 text-fine font-medium tracking-wider text-neutral-500 uppercase;
     }
 
     & :is(th, td) {
@@ -166,12 +179,18 @@
     }
 
     & .num {
-      @apply figures text-right text-[13px];
+      @apply figures text-right text-body;
     }
   }
 
   .paper {
-    color: #262626;
+    color: #2a2a2a;
+  }
+
+  .flag {
+    border-radius: 0.5rem;
+    background: light-dark(transparent, var(--color-alarm));
+    color: light-dark(var(--color-alarm), #ffffff);
   }
 
   .mesh {
@@ -191,8 +210,8 @@
       position: absolute;
       inset: 0;
       z-index: -1;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 -.03'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-color: light-dark(transparent, rgb(10 12 18 / 0.2));
       content: '';
     }
   }
@@ -244,6 +263,28 @@
 
   .fill-stock {
     background-image: linear-gradient(to right, #145c43, #29a87a 50%, #91ddb5);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    .receipt {
+      filter: brightness(0.86);
+    }
+
+    .flag {
+      padding: 0.1rem 0.5rem;
+    }
+  }
+}
+
+:root[data-theme='dark'] {
+  .receipt {
+    filter: brightness(0.86);
+  }
+
+  .flag {
+    padding: 0.1rem 0.5rem;
   }
 }
 

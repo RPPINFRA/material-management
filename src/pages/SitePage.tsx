@@ -28,7 +28,7 @@ export function SitePage() {
       {saved && (
         <p
           role="status"
-          className="w-fit rounded-[12px] bg-emerald-50 px-4 py-2.5 text-[13px] font-medium text-emerald-800"
+          className="w-fit rounded-[12px] bg-emerald-50 px-4 py-2.5 text-body font-medium text-emerald-800"
         >
           Saved as {formatMrlNo(saved)}
         </p>
@@ -100,7 +100,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   return (
     <>
       <input
-        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 figures text-[13px] outline-none hover:bg-field-hover focus:bg-white focus:shadow-[0_0_0_1.5px_var(--color-neutral-900)] aria-invalid:bg-red-50"
+        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 figures text-body outline-none hover:bg-field-hover focus:bg-white focus:shadow-[0_0_0_1.5px_var(--color-neutral-900)] aria-invalid:bg-red-50"
         type="number"
         inputMode="decimal"
         min="0"

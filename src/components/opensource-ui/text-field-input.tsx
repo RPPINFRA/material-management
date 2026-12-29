@@ -246,7 +246,7 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
       >
         <label
           htmlFor={inputId}
-          className="mb-1.5 block text-[13px] font-medium tracking-[-0.01em] text-neutral-800"
+          className="mb-1.5 block text-body font-medium tracking-[-0.01em] text-neutral-800"
         >
           {label}
           {required ? (

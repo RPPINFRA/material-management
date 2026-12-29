@@ -179,9 +179,9 @@ function SlipLines({
         return (
           <li key={item.id} className="rounded-[12px] bg-white p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13px] font-medium">{item.material}</span>
+              <span className="text-body font-medium">{item.material}</span>
               {missing > 0 && (
-                <span className="text-xs font-medium text-red-600">
+                <span className="flag text-xs font-semibold">
                   {formatQty(missing)} {item.unit} less than billed
                 </span>
               )}
@@ -189,19 +189,19 @@ function SlipLines({
             <dl className="mt-3 grid grid-cols-3 gap-3 text-xs">
               <div>
                 <dt className="text-neutral-500">Received</dt>
-                <dd className="mt-1 figures text-[13px]">
+                <dd className="mt-1 figures text-body">
                   {formatQty(item.received)} {item.unit}
                 </dd>
               </div>
               <div>
                 <dt className="text-neutral-500">Issued</dt>
-                <dd className="mt-1 figures text-[13px]">
+                <dd className="mt-1 figures text-body">
                   {renderIssued ? renderIssued(line) : formatQty(item.issued)}
                 </dd>
               </div>
               <div>
                 <dt className="text-neutral-500">Stock</dt>
-                <dd className="mt-1 figures text-[13px] font-semibold">{formatQty(stock)}</dd>
+                <dd className="mt-1 figures text-body font-semibold">{formatQty(stock)}</dd>
               </div>
             </dl>
           </li>

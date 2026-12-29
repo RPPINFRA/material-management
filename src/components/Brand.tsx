@@ -88,7 +88,7 @@ export function BrandMark({ className = 'size-9' }: { className?: string }) {
 export function BrandName() {
   return (
     <span className="grid leading-tight">
-      <span className="text-[13px] font-semibold tracking-tight whitespace-nowrap md:text-[15px]">
+      <span className="text-body font-semibold tracking-tight whitespace-nowrap md:text-[15px]">
         RPP Infra Projects Limited
       </span>
       <span className="text-xs text-neutral-500">Material Management</span>

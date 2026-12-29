@@ -767,7 +767,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
               >
                 <div
                   role="row"
-                  className="mb-1.5 grid grid-cols-7 text-center text-[11px] font-normal text-neutral-400"
+                  className="mb-1.5 grid grid-cols-7 text-center text-fine font-normal text-neutral-400"
                 >
                   {weekdays.map((day) => (
                     <span key={day} role="columnheader" className="py-1">
@@ -882,13 +882,13 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
                               onFocus={() => setFocusedKey(key)}
                               onKeyDown={(e) => handleDayKeyDown(e, cell)}
                               className={cx(
-                                'relative z-10 flex h-[33px] w-[33px] cursor-pointer items-center justify-center rounded-[9px] text-[13px] tabular-nums transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-neutral-900/25 focus-visible:ring-offset-1 focus-visible:outline-none',
+                                'relative z-10 flex h-[33px] w-[33px] cursor-pointer items-center justify-center rounded-[9px] text-body tabular-nums transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-neutral-900/25 focus-visible:ring-offset-1 focus-visible:outline-none',
                                 disabled &&
                                   'cursor-not-allowed text-neutral-300 line-through decoration-neutral-300/70',
                                 !disabled &&
                                   isSelectedEndpoint &&
                                   (isPreviewInvalid && !isCommittedEndpoint
-                                    ? 'bg-red-600 font-medium text-white'
+                                    ? 'bg-alarm font-medium text-white'
                                     : isPreviewing && !isCommittedEndpoint
                                       ? 'bg-neutral-900/80 font-medium text-white'
                                       : 'bg-neutral-900 font-medium text-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.28)]'),
@@ -955,7 +955,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
                       disabled={isMonthDisabled}
                       onClick={() => jumpToMonth(view.year, monthIdx)}
                       className={cx(
-                        'relative flex cursor-pointer items-center justify-center rounded-[10px] text-[13px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30',
+                        'relative flex cursor-pointer items-center justify-center rounded-[10px] text-body transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30',
                         isCurrentView
                           ? 'bg-neutral-900 font-medium text-white'
                           : isCurrentRealMonth

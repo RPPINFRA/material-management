@@ -1,0 +1,57 @@
+:root[data-look='before'] {
+  --color-neutral-50: light-dark(#f8fafc, rgb(148 163 184 / 0.07));
+  --color-neutral-100: light-dark(#f1f4f8, rgb(148 163 184 / 0.13));
+  --color-neutral-200: light-dark(#e2e8f0, rgb(148 163 184 / 0.2));
+  --color-neutral-300: light-dark(#d4d4d4, #474d55);
+  --color-neutral-400: light-dark(#a3a3a3, #808893);
+  --color-neutral-500: light-dark(#6b6b6b, #a0a7b2);
+  --color-neutral-600: light-dark(#525252, #b8bec8);
+  --color-neutral-700: light-dark(#404040, #ced3da);
+  --color-neutral-800: light-dark(#262626, #e2e5ea);
+  --color-neutral-900: light-dark(#171717, #f0f2f5);
+  --color-neutral-950: light-dark(#0a0a0a, #fafbfc);
+  --color-white: light-dark(#ffffff, #33425b);
+  --color-page: light-dark(#f4f6fa, #0f172a);
+  --color-field: light-dark(#f1f4f8, rgb(148 163 184 / 0.12));
+  --color-field-hover: light-dark(#e8edf3, rgb(148 163 184 / 0.18));
+  --color-field-deep: light-dark(#d8dfe8, rgb(148 163 184 / 0.28));
+  --color-red-50: light-dark(#fdeaeb, rgb(229 9 20 / 0.18));
+  --color-red-500: #e50914;
+  --color-red-600: #e50914;
+  --color-red-700: light-dark(#e50914, #ff6b72);
+  --color-surface: light-dark(#ffffff, rgb(148 163 184 / 0.08));
+  --color-track: light-dark(rgb(255 255 255 / 0.62), rgb(148 163 184 / 0.1));
+  --backdrop:
+    radial-gradient(at 0% 0%, light-dark(rgb(219 234 254 / 0.7), transparent) 0, transparent 50%),
+    radial-gradient(at 100% 0%, light-dark(rgb(224 231 255 / 0.6), transparent) 0, transparent 45%),
+    radial-gradient(
+      at 100% 100%,
+      light-dark(rgb(209 250 229 / 0.5), transparent) 0,
+      transparent 50%
+    ),
+    linear-gradient(135deg, light-dark(#f4f6fa, #0f172a), light-dark(#f4f6fa, #1e293b));
+  --color-low: #e50914;
+  --color-low-text: #ffffff;
+  --text-fine: 11px;
+  --text-xs: 0.75rem;
+  --text-body: 13px;
+
+  .on-page {
+    --color-field: light-dark(#ffffff, rgb(148 163 184 / 0.12));
+    --color-field-hover: light-dark(#ffffff, rgb(148 163 184 / 0.18));
+  }
+
+  .receipt {
+    filter: none;
+  }
+
+  .flag {
+    background: transparent;
+    padding: 0;
+    color: #e50914;
+  }
+
+  .mesh::after {
+    background-color: transparent;
+  }
+}

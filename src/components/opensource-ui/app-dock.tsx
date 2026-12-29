@@ -374,7 +374,7 @@ function DockAction({
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={reducedMotion ? undefined : { opacity: 0, y: 3, x: '-50%' }}
             transition={{ duration: 0.15, ease: EASE_OUT }}
-            className="pointer-events-none absolute -top-9 left-1/2 lg:hidden z-30 block w-fit rounded-[7px] bg-neutral-950 px-2.5 py-1 text-[11px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.32)]"
+            className="pointer-events-none absolute -top-9 left-1/2 lg:hidden z-30 block w-fit rounded-[7px] bg-neutral-950 px-2.5 py-1 text-fine leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.32)]"
           >
             {item.title}
           </motion.span>
@@ -416,7 +416,7 @@ function DockAction({
             aria-hidden
             className="inline-flex overflow-hidden lg:w-auto! lg:opacity-100!"
           >
-            <span className="pl-2 text-[13px] leading-5 font-medium tracking-[-0.015em] whitespace-nowrap text-current">
+            <span className="pl-2 text-body leading-5 font-medium tracking-[-0.015em] whitespace-nowrap text-current">
               {item.title}
             </span>
           </motion.span>

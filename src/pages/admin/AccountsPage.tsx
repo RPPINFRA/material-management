@@ -73,7 +73,7 @@ export function AccountsPage() {
             {(errorFor) => (
               <>
                 {sites.length === 0 && (
-                  <p className="rounded-[12px] bg-amber-50 px-4 py-2.5 text-[13px] text-amber-950">
+                  <p className="rounded-[12px] bg-amber-50 px-4 py-2.5 text-body text-amber-950">
                     Add a site first. You can then choose it here, to make a login for the people
                     who enter its slips.
                   </p>

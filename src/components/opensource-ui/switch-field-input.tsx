@@ -199,7 +199,7 @@ export const SwitchFieldInput = forwardRef<HTMLButtonElement, SwitchFieldInputPr
               id={labelId}
               htmlFor={switchId}
               className={cn(
-                'block text-[13.5px] leading-snug font-medium tracking-[-0.01em] text-neutral-900',
+                'block text-body leading-snug font-medium tracking-[-0.01em] text-neutral-900',
                 disabled ? 'cursor-not-allowed' : 'cursor-pointer',
               )}
             >

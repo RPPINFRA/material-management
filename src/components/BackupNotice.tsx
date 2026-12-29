@@ -9,7 +9,7 @@ export function BackupNotice() {
   return (
     <p
       role="status"
-      className="flex items-baseline gap-2.5 rounded-[12px] bg-amber-50 px-4 py-2.5 text-[13px] text-amber-950"
+      className="flex items-baseline gap-2.5 rounded-[12px] bg-amber-50 px-4 py-2.5 text-body text-amber-950"
     >
       <span className="size-2 shrink-0 rounded-full bg-issued" aria-hidden="true" />
       <span>

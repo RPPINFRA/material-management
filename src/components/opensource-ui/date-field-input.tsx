@@ -451,7 +451,7 @@ export const DateFieldInput = forwardRef<HTMLButtonElement, DateFieldInputProps>
 
         <label
           htmlFor={fieldId}
-          className="mb-1.5 block text-[13px] font-medium tracking-[-0.01em] text-neutral-800"
+          className="mb-1.5 block text-body font-medium tracking-[-0.01em] text-neutral-800"
         >
           {label}
           {required ? (
@@ -651,7 +651,7 @@ export const DateFieldInput = forwardRef<HTMLButtonElement, DateFieldInputProps>
                       duration: reducedMotion ? 0 : 0.2,
                       ease: EASE_OUT,
                     }}
-                    className="col-start-1 row-start-1 text-[13.5px] font-semibold tracking-[-0.015em] text-neutral-900"
+                    className="col-start-1 row-start-1 text-body font-semibold tracking-[-0.015em] text-neutral-900"
                   >
                     {monthLabel}
                   </motion.p>
@@ -692,7 +692,7 @@ export const DateFieldInput = forwardRef<HTMLButtonElement, DateFieldInputProps>
               {WEEKDAYS.map((day) => (
                 <span
                   key={day}
-                  className="py-1 text-center text-[10px] font-medium tracking-[0.04em] text-neutral-400 uppercase"
+                  className="py-1 text-center text-fine font-medium tracking-[0.04em] text-neutral-400 uppercase"
                 >
                   {day}
                 </span>
@@ -734,7 +734,7 @@ export const DateFieldInput = forwardRef<HTMLButtonElement, DateFieldInputProps>
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => selectDay(day)}
                       className={cn(
-                        'relative flex h-9 cursor-pointer items-center justify-center rounded-[9px] text-[13px] tabular-nums transition-colors duration-150 outline-none',
+                        'relative flex h-9 cursor-pointer items-center justify-center rounded-[9px] text-body tabular-nums transition-colors duration-150 outline-none',
                         !inMonth && 'text-neutral-300',
                         inMonth &&
                           !isSelected &&

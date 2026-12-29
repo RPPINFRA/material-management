@@ -43,7 +43,7 @@ export function SegmentTabs<T extends string>({
               />
             )}
             <span className="relative">{option.value}</span>
-            <span className="relative figures text-[10px] text-neutral-500">{option.count}</span>
+            <span className="relative figures text-fine text-neutral-500">{option.count}</span>
           </button>
         );
       })}

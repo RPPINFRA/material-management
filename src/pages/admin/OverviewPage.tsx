@@ -140,8 +140,8 @@ function Shortages({ lines }: { lines: Line[] }) {
       <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
         {shortages.slice(0, TOP).map(({ line, missing, value }) => (
           <li key={line.item.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3">
-            <span className="text-[13px] font-medium">{line.item.material}</span>
-            <span className="text-right figures text-xs font-medium text-red-600">
+            <span className="text-body font-medium">{line.item.material}</span>
+            <span className="flag figures justify-self-end text-xs font-semibold">
               −{formatQty(missing)} {line.item.unit}
             </span>
             <span className="text-xs text-neutral-500">
@@ -175,7 +175,7 @@ function TopStock({ lines }: { lines: Line[] }) {
         {materials.slice(0, TOP).map((material) => (
           <li key={material.key} className="grid gap-2 py-3">
             <div className="flex justify-between gap-4">
-              <span className="text-[13px] font-medium">{material.material}</span>
+              <span className="text-body font-medium">{material.material}</span>
               <span className="figures text-xs">
                 {formatQty(material.stock)} {material.unit}
               </span>

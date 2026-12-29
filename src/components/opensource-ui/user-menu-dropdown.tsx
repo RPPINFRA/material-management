@@ -553,10 +553,10 @@ export const UserMenuDropdown = forwardRef<HTMLDivElement, UserMenuDropdownProps
           </span>
 
           <span className="min-w-0 text-left max-md:hidden">
-            <span className="block truncate text-[13.5px] leading-tight font-medium tracking-[-0.01em] text-neutral-800 transition-colors duration-150 group-hover:text-neutral-950">
+            <span className="block truncate text-body leading-tight font-medium tracking-[-0.01em] text-neutral-800 transition-colors duration-150 group-hover:text-neutral-950">
               {userName}
             </span>
-            <span className="mt-0.5 block truncate text-[11px] leading-tight text-neutral-400">
+            <span className="mt-0.5 block truncate text-fine leading-tight text-neutral-400">
               {userEmail}
             </span>
           </span>
@@ -631,7 +631,7 @@ export const UserMenuDropdown = forwardRef<HTMLDivElement, UserMenuDropdownProps
                   onFocus={() => !item.disabled && setActiveKey(rowKey)}
                   onClick={() => handleItemSelect(item)}
                   className={cn(
-                    'relative flex h-[34px] w-full cursor-pointer items-center justify-between gap-4 rounded-[9px] px-2.5 text-left text-[13px] font-normal tracking-[-0.01em] transition-colors duration-150 outline-none',
+                    'relative flex h-[34px] w-full cursor-pointer items-center justify-between gap-4 rounded-[9px] px-2.5 text-left text-body font-normal tracking-[-0.01em] transition-colors duration-150 outline-none',
                     'disabled:pointer-events-none disabled:opacity-35',
                     item.danger
                       ? isHighlighted

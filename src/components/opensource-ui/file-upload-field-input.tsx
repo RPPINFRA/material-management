@@ -521,7 +521,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
         {label ? (
           <label
             htmlFor={inputId}
-            className="mb-1.5 block w-fit cursor-pointer text-[13px] font-medium tracking-[-0.01em] text-neutral-800"
+            className="mb-1.5 block w-fit cursor-pointer text-body font-medium tracking-[-0.01em] text-neutral-800"
           >
             {label}
             {required ? (
@@ -662,7 +662,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                   text={dragging ? 'Release to upload' : dropLabel}
                   reducedMotion={reducedMotion}
                   className={cn(
-                    'text-[13.5px] font-medium tracking-[-0.015em] transition-colors duration-200',
+                    'text-body font-medium tracking-[-0.015em] transition-colors duration-200',
                     showError ? 'text-red-700' : 'text-neutral-900',
                   )}
                 />
@@ -762,7 +762,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                         transition={{ duration: 0.16 }}
                         className="absolute inset-0 z-10 flex items-center justify-center bg-white/75 backdrop-blur-sm"
                       >
-                        <span className="text-[13px] font-medium text-neutral-900">
+                        <span className="text-body font-medium text-neutral-900">
                           Release to replace
                         </span>
                       </motion.div>
@@ -804,13 +804,13 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                       delay={0.32}
                       className="h-4 w-4 shrink-0 text-emerald-600"
                     />
-                    <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-neutral-900">
+                    <span className="truncate text-body font-medium tracking-[-0.01em] text-neutral-900">
                       {primaryEntry.file.name}
                     </span>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2.5">
-                    <span className="figures text-[11px] text-neutral-400 tabular-nums">
+                    <span className="figures text-fine text-neutral-400 tabular-nums">
                       {formatFileSize(primaryEntry.file.size)}
                     </span>
                     {!disabled ? (
@@ -891,10 +891,10 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                         )}
 
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-medium tracking-[-0.01em] text-neutral-900">
+                          <p className="truncate text-body font-medium tracking-[-0.01em] text-neutral-900">
                             {entry.file.name}
                           </p>
-                          <p className="mt-0.5 figures text-[11px] text-neutral-400 tabular-nums">
+                          <p className="mt-0.5 figures text-fine text-neutral-400 tabular-nums">
                             {formatFileSize(entry.file.size)}
                           </p>
                         </div>
@@ -939,7 +939,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                       <PlusDuotoneIcon className="h-4 w-4" />
                       <span>{dragging ? 'Release to add' : 'Add another'}</span>
                     </span>
-                    <span className="figures text-[11px] text-neutral-400 tabular-nums">
+                    <span className="figures text-fine text-neutral-400 tabular-nums">
                       {entries.length}/{safeMaxFiles}
                     </span>
                   </div>

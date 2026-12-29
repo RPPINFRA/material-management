@@ -422,7 +422,7 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
 
         <label
           htmlFor={fieldId}
-          className="mb-1.5 block text-[13px] font-medium tracking-[-0.01em] text-neutral-800"
+          className="mb-1.5 block text-body font-medium tracking-[-0.01em] text-neutral-800"
         >
           {label}
           {required ? (
@@ -624,7 +624,7 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => selectAt(index)}
                     className={cn(
-                      'relative flex h-[36px] cursor-pointer items-center justify-between gap-2 rounded-[9px] px-3 text-[13.5px] tracking-[-0.01em] transition-colors duration-150',
+                      'relative flex h-[36px] cursor-pointer items-center justify-between gap-2 rounded-[9px] px-3 text-body tracking-[-0.01em] transition-colors duration-150',
                       option.disabled && 'cursor-not-allowed opacity-35',
                       isSelected
                         ? 'font-medium text-neutral-950'
