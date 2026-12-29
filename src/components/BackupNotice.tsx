@@ -7,8 +7,11 @@ export function BackupNotice() {
   const status = useLiveQuery(getBackupStatus);
   if (!status?.hasUnsaved) return null;
   return (
-    <p role="status" className="glass flex items-baseline gap-3 rounded-3xl px-5 py-3.5">
-      <span className="size-2.5 shrink-0 rounded-full bg-issued" aria-hidden="true" />
+    <p
+      role="status"
+      className="glass flex max-w-md items-baseline gap-3 rounded-3xl px-5 py-3 text-sm"
+    >
+      <span className="size-2 shrink-0 rounded-full bg-issued" aria-hidden="true" />
       <span>
         {status.last
           ? `Some work is newer than the last backup, made ${formatDateTime(status.last)}. `

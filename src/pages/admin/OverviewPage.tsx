@@ -67,52 +67,50 @@ function Totals({ lines }: { lines: Line[] }) {
     { label: 'Stock in hand', paise: totals.stockValue, color: 'bg-stock' },
   ];
   return (
-    <dl className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-      <div className="card grid content-between gap-8 lg:row-span-2">
+    <dl className="card grid gap-x-12 gap-y-9 sm:p-10 lg:grid-cols-[1fr_auto]">
+      <div>
+        <dt className="text-soft">Material received, without GST</dt>
+        <dd className="mt-3 text-[clamp(2.5rem,7vw,6.4rem)] leading-none font-normal tracking-[-0.045em]">
+          <Rupees paise={totals.value} />
+        </dd>
+      </div>
+      <div className="grid content-end gap-y-5 max-lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] lg:border-l lg:border-line lg:pl-12">
         <div>
-          <dt className="text-soft">Material received, without GST</dt>
-          <dd className="mt-1 text-[clamp(2.3rem,6vw,5.2rem)] leading-none font-medium tracking-[-0.035em]">
-            <Rupees paise={totals.value} />
+          <dt className="text-soft">Total with GST</dt>
+          <dd className="text-3xl font-normal tracking-[-0.03em]">
+            <Rupees paise={totals.total} />
           </dd>
         </div>
-        <div className="grid gap-4">
-          <div className="flex h-3.5 gap-0.5" aria-hidden="true">
-            {parts.map(({ label, paise, color }) => (
-              <span
-                key={label}
-                className={`rounded-sm first:rounded-l-full last:rounded-r-full ${color}`}
-                style={{ width: `${percent(paise)}%` }}
-              />
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-12 gap-y-4">
-            {parts.map(({ label, paise, color }) => (
-              <div key={label}>
-                <dt className="flex items-center gap-2 text-soft">
-                  <span className={`size-2.5 rounded-full ${color}`} />
-                  {label}, {Math.round(percent(paise))}%
-                </dt>
-                <dd className="text-2xl font-medium tracking-[-0.02em]">
-                  <Rupees paise={paise} />
-                </dd>
-              </div>
-            ))}
-          </div>
+        <div>
+          <dt className="text-soft">GST on {countSlips(totals.slips)}</dt>
+          <dd className="text-3xl font-normal tracking-[-0.03em]">
+            <Rupees paise={totals.gst} />
+          </dd>
         </div>
       </div>
-      <div className="card">
-        <dt className="text-soft">Total with GST</dt>
-        <dd className="mt-1 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
-          <Rupees paise={totals.total} />
-        </dd>
-        <dd className="mt-3 text-soft">{countSlips(totals.slips)}</dd>
-      </div>
-      <div className="card">
-        <dt className="text-soft">GST</dt>
-        <dd className="mt-1 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
-          <Rupees paise={totals.gst} />
-        </dd>
-        <dd className="mt-3 text-soft">on received material</dd>
+      <div className="grid gap-5 lg:col-span-2">
+        <div className="flex h-2 gap-0.5" aria-hidden="true">
+          {parts.map(({ label, paise, color }) => (
+            <span
+              key={label}
+              className={`rounded-xs first:rounded-l-full last:rounded-r-full ${color}`}
+              style={{ width: `${percent(paise)}%` }}
+            />
+          ))}
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-12 gap-y-4">
+          {parts.map(({ label, paise, color }) => (
+            <div key={label}>
+              <dt className="flex items-center gap-2 text-soft">
+                <span className={`size-2 rounded-full ${color}`} />
+                {label}, {Math.round(percent(paise))}%
+              </dt>
+              <dd className="text-2xl font-normal tracking-[-0.025em]">
+                <Rupees paise={paise} />
+              </dd>
+            </div>
+          ))}
+        </div>
       </div>
     </dl>
   );

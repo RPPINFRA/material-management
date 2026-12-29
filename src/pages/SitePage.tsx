@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Field } from '../components/Field';
 import { messageOf } from '../data/errors';
 import { listReceipts, setIssued } from '../data/receipts';
 import type { SiteProfile } from '../data/types';
@@ -40,15 +39,18 @@ export function SitePage() {
         <p className="text-soft">No material entered yet. Slips show here once you save them.</p>
       )}
       {!!receipts?.length && (
-        <div className="card max-w-xl py-5 sm:py-6">
-          <Field
-            label="Search"
-            type="search"
-            placeholder="Material, supplier, bill, PO or MRL number"
-            value={words}
-            onChange={(event) => setWords(event.target.value)}
-          />
-        </div>
+        <search className="glass max-w-xl rounded-3xl p-1.5">
+          <label className="segment">
+            <span>Search</span>
+            <input
+              autoComplete="off"
+              type="search"
+              placeholder="Material, supplier, bill, PO or MRL number"
+              value={words}
+              onChange={(event) => setWords(event.target.value)}
+            />
+          </label>
+        </search>
       )}
       {!!receipts?.length && slips.length === 0 && (
         <p className="text-soft">No slip matches this search.</p>

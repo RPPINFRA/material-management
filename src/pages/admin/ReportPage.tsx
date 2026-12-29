@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { ChangeEvent, ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { Field } from '../../components/Field';
 import { listSites, listUsers } from '../../data/accounts';
 import { listIssueChanges, listReceipts } from '../../data/receipts';
 import type { IssueChange, Site } from '../../data/types';
@@ -53,8 +52,10 @@ export function ReportPage({
 
   return (
     <>
-      <h1 className="mb-2 sm:mb-6">{title}</h1>
-      {intro}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-5 sm:mb-8">
+        <h1>{title}</h1>
+        {intro}
+      </div>
       {lines.length === 0 ? (
         <FirstSteps
           hasSite={sites.length > 0}
@@ -87,19 +88,19 @@ function Filters({ filter, sites, onChange }: FiltersProps) {
       onChange({ ...filter, [name]: event.target.value }),
   });
   return (
-    <search className="card grid grid-cols-2 items-end gap-x-3 gap-y-4 py-5 sm:py-6 lg:grid-cols-[2fr_1.2fr_1fr_1fr]">
-      <div className="col-span-2 lg:col-span-1">
-        {' '}
-        <Field
-          label="Search"
+    <search className="glass grid grid-cols-2 items-stretch gap-1 rounded-3xl p-1.5 lg:flex">
+      <label className="segment col-span-2 lg:flex-2">
+        <span>Search</span>
+        <input
           type="search"
+          autoComplete="off"
           placeholder="Material, supplier, bill, PO or MRL number"
           {...bind('words')}
         />
-      </div>
-      <label className="col-span-2 block text-sm font-medium lg:col-span-1">
-        Site
-        <select className="input" {...bind('siteId')}>
+      </label>
+      <label className="segment col-span-2 lg:flex-1">
+        <span>Site</span>
+        <select {...bind('siteId')}>
           <option value="">All sites</option>
           {sites.map((site) => (
             <option key={site.id} value={site.id}>
@@ -108,12 +109,18 @@ function Filters({ filter, sites, onChange }: FiltersProps) {
           ))}
         </select>
       </label>
-      <Field label="Received from" type="date" max={filter.to || undefined} {...bind('from')} />
-      <Field label="Received to" type="date" min={filter.from || undefined} {...bind('to')} />
+      <label className="segment lg:flex-1">
+        <span>Received from</span>
+        <input type="date" max={filter.to || undefined} {...bind('from')} />
+      </label>
+      <label className="segment lg:flex-1">
+        <span>Received to</span>
+        <input type="date" min={filter.from || undefined} {...bind('to')} />
+      </label>
       {Object.values(filter).some(Boolean) && (
         <button
           type="button"
-          className="btn col-span-full justify-self-start"
+          className="btn col-span-2 rounded-2xl"
           onClick={() => onChange(NO_FILTER)}
         >
           Clear filters

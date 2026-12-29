@@ -51,7 +51,7 @@ export function MonthChart({ months }: { months: Month[] }) {
               style={{ bottom: `${(tick / top) * 100}%` }}
             />
           ))}
-          <div className="absolute inset-0 flex">
+          <div className="group/plot absolute inset-0 flex">
             {months.map((month, index) => (
               <div
                 key={month.month}
@@ -63,7 +63,7 @@ export function MonthChart({ months }: { months: Month[] }) {
                 {SERIES.map(({ key, color }) => (
                   <span
                     key={key}
-                    className={`w-2/5 max-w-6 rounded-t-md ${color}`}
+                    className={`w-[30%] max-w-4 rounded-t-sm transition-opacity group-hover/plot:opacity-35 group-hover:opacity-100! ${color}`}
                     style={{ height: `${Math.max(0, month[key] / top) * 100}%` }}
                   />
                 ))}

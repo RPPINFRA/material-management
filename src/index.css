@@ -5,17 +5,17 @@
 @theme {
   --font-sans: 'Google Sans Flex Variable', 'Anek Tamil Variable', system-ui, sans-serif;
 
-  --color-canvas: light-dark(#fafbff, #0b0c10);
+  --color-canvas: light-dark(#f5f6f8, #0a0b0e);
   --color-paper: light-dark(#ffffff, #17191f);
   --color-band: light-dark(rgb(18 24 40 / 0.045), rgb(255 255 255 / 0.06));
   --color-ink: light-dark(#121317, #f2f4f8);
   --color-soft: light-dark(#5b6170, #a6acba);
   --color-line: light-dark(rgb(18 24 40 / 0.1), rgb(255 255 255 / 0.11));
   --color-edge: light-dark(#878e9c, #6d7484);
-  --color-link: light-dark(#1d56d8, #8ab4ff);
-  --color-received: light-dark(#2563eb, #4b8bf5);
-  --color-issued: #d9730d;
-  --color-stock: light-dark(#0a8f7a, #14a38b);
+  --color-link: light-dark(#2b50bd, #a3bbff);
+  --color-received: light-dark(#2b50bd, #6b8ff0);
+  --color-issued: light-dark(#b5722b, #c58438);
+  --color-stock: light-dark(#068672, #2fa08c);
   --color-bad: light-dark(#b3201a, #ff8d85);
   --color-good: light-dark(#0b6b4f, #7fd6b4);
 
@@ -25,11 +25,11 @@
 @layer base {
   :root {
     color-scheme: light dark;
-    --glass: light-dark(rgb(255 255 255 / 0.54), rgb(32 36 46 / 0.5));
+    --glass: light-dark(rgb(255 255 255 / 0.56), rgb(34 37 46 / 0.46));
     --glass-strong: light-dark(rgb(255 255 255 / 0.68), rgb(22 24 31 / 0.7));
-    --glass-shine: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12));
-    --glass-rim: light-dark(rgb(24 36 70 / 0.09), rgb(255 255 255 / 0.09));
-    --glass-shadow: light-dark(rgb(28 48 105 / 0.16), rgb(0 0 0 / 0.55));
+    --glass-shine: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.14));
+    --glass-rim: light-dark(rgb(20 28 48 / 0.075), rgb(255 255 255 / 0.08));
+    --glass-shadow: light-dark(rgb(24 34 66 / 0.14), rgb(0 0 0 / 0.6));
   }
 
   body {
@@ -38,7 +38,7 @@
   }
 
   h1 {
-    @apply text-4xl font-medium tracking-[-0.035em] sm:text-6xl;
+    @apply text-[2.6rem] leading-none font-normal tracking-[-0.045em] sm:text-7xl;
   }
 
   h2 {
@@ -58,7 +58,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #4b8bf5;
+    outline: 3px solid #6b8ff0;
     outline-offset: 2px;
   }
 }
@@ -68,8 +68,10 @@
   border: 1px solid var(--glass-rim);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    0 24px 60px -32px var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(1.6);
+    0 1px 2px rgb(20 28 48 / 0.03),
+    0 18px 40px -28px var(--glass-shadow),
+    0 48px 90px -56px var(--glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.5);
 }
 
 @utility card {
@@ -102,6 +104,33 @@
 
   select.input option {
     @apply bg-paper text-ink;
+  }
+
+  .segment {
+    @apply relative flex flex-col justify-center rounded-2xl px-4 py-2 transition-colors focus-within:bg-paper/70 hover:bg-band;
+
+    & > span {
+      @apply text-xs text-soft;
+    }
+
+    & :is(input, select) {
+      @apply w-full appearance-none bg-transparent text-base outline-none placeholder:text-soft;
+    }
+
+    & select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808796' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+      background-position: right 0.25rem center;
+      background-repeat: no-repeat;
+    }
+
+    & select option {
+      @apply bg-paper text-ink;
+    }
+  }
+
+  .segment:focus-within {
+    outline: 2px solid #6b8ff0;
+    outline-offset: -2px;
   }
 
   .fields {
@@ -174,11 +203,33 @@
 
   .glow {
     background:
-      radial-gradient(44rem 34rem at 92% 0%, rgb(75 139 245 / 0.34), transparent 70%),
-      radial-gradient(34rem 28rem at 58% 34%, rgb(122 108 245 / 0.13), transparent 70%),
-      radial-gradient(40rem 32rem at 0% 62%, rgb(20 163 139 / 0.2), transparent 70%),
-      radial-gradient(40rem 30rem at 82% 106%, rgb(240 140 50 / 0.2), transparent 70%);
+      radial-gradient(
+        60rem 40rem at 100% 0%,
+        light-dark(rgb(150 172 224 / 0.34), rgb(70 98 180 / 0.24)),
+        transparent 72%
+      ),
+      radial-gradient(
+        56rem 44rem at 0% 100%,
+        light-dark(rgb(226 205 178 / 0.4), rgb(140 98 50 / 0.13)),
+        transparent 72%
+      ),
+      linear-gradient(165deg, light-dark(#fbfbfd, #0d0f14), light-dark(#eff1f5, #08090c));
   }
+}
+
+@utility steel-ring {
+  background: conic-gradient(
+    from 215deg,
+    light-dark(#ffffff, #5d6474),
+    light-dark(#c3cad8, #23272f) 14%,
+    light-dark(#8f9ab0, #14161b) 27%,
+    light-dark(#eef1f6, #7a8396) 36%,
+    light-dark(#aab4c8, #2b303a) 52%,
+    light-dark(#6f7c97, #101216) 68%,
+    light-dark(#dfe4ee, #525a6a) 82%,
+    light-dark(#ffffff, #5d6474)
+  );
+  mask: radial-gradient(closest-side, transparent 74.6%, #000 75%, #000 99.4%, transparent 100%);
 }
 
 @media (prefers-reduced-transparency: reduce) {
