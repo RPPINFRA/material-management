@@ -2,7 +2,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import type { TourRole } from './progress';
-import { STOPS, type Stop } from './stops';
+import { useIsWide } from '../useIsWide';
+import { getStops, type Stop } from './stops';
 
 const PADDING = 8;
 const GAP = 18;
@@ -57,6 +58,13 @@ function placeCard(box: Box, cardWidth: number, cardHeight: number) {
       top: fit(box.top + box.height / 2 - cardHeight / 2, cardHeight, innerHeight),
     };
   }
+  const beside = box.left - GAP - cardWidth;
+  if (box.height > innerHeight / 3 && beside > MARGIN) {
+    return {
+      left: beside,
+      top: fit(box.top + box.height / 2 - cardHeight / 2, cardHeight, innerHeight),
+    };
+  }
   const left = fit(box.left + box.width / 2 - cardWidth / 2, cardWidth, innerWidth);
   const below = box.top + box.height + GAP;
   if (below + cardHeight + MARGIN < innerHeight) return { left, top: below };
@@ -65,18 +73,20 @@ function placeCard(box: Box, cardWidth: number, cardHeight: number) {
 
 interface GuideProps {
   role: TourRole;
+  hasSlips: boolean;
   lastAction: string;
   onFinish: (isDone: boolean) => void;
 }
 
-export function Guide({ role, lastAction, onFinish }: GuideProps) {
+export function Guide({ role, hasSlips, lastAction, onFinish }: GuideProps) {
   const isStill = Boolean(useReducedMotion());
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const cardRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const direction = useRef(1);
-  const stops = STOPS[role];
+  const isWide = useIsWide();
+  const [stops] = useState(() => getStops(role, hasSlips, isWide));
   const [index, setIndex] = useState(0);
   const [found, setFound] = useState<Found>();
   const [box, setBox] = useState<Box>();
@@ -108,7 +118,7 @@ export function Guide({ role, lastAction, onFinish }: GuideProps) {
       const element = main ?? second;
       if (element) {
         clearInterval(timer);
-        element.scrollIntoView({ block: 'center', behavior: isStill ? 'auto' : 'smooth' });
+        element.scrollIntoView({ block: 'center' });
         setFound({ index, element, text: main ? stop.text : (fallback?.text ?? stop.text) });
       } else if (passed > GIVE_UP_AFTER_MS) {
         clearInterval(timer);
@@ -117,7 +127,7 @@ export function Guide({ role, lastAction, onFinish }: GuideProps) {
     };
     const timer = setInterval(look, 60);
     return () => clearInterval(timer);
-  }, [go, index, isStill, stop]);
+  }, [go, index, stop]);
 
   useEffect(() => {
     if (!found) return;

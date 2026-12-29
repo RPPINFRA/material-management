@@ -9,7 +9,7 @@ const listeners = new Set<() => void>();
 let requested: TourPart | null = null;
 let version = 0;
 
-const keyOf = (part: TourPart, role: TourRole) => `${PREFIX}-${part}-${role}`;
+const keyOf = (part: TourPart, userKey: string) => `${PREFIX}-${part}-${userKey}`;
 
 function notify() {
   version++;
@@ -21,8 +21,8 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function hasSeen(part: TourPart, role: TourRole): boolean {
-  const key = keyOf(part, role);
+export function hasSeen(part: TourPart, userKey: string): boolean {
+  const key = keyOf(part, userKey);
   if (seenHere.has(key)) return true;
   try {
     return localStorage.getItem(key) !== null;
@@ -31,9 +31,9 @@ export function hasSeen(part: TourPart, role: TourRole): boolean {
   }
 }
 
-export function markSeen(role: TourRole, ...parts: TourPart[]) {
+export function markSeen(userKey: string, ...parts: TourPart[]) {
   for (const part of parts) {
-    const key = keyOf(part, role);
+    const key = keyOf(part, userKey);
     seenHere.add(key);
     try {
       localStorage.setItem(key, 'seen');

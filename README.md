@@ -32,7 +32,7 @@ site and a login for it, sign out, and sign in with the site login to enter slip
 npm run demo
 ```
 
-Open the address it prints. It shows three invented sites with 72 slips, and a bar at the bottom
+Open the address it prints. It shows three invented sites with 72 slips and a new user, Ravi, whose site has none, and a bar at the bottom
 switches between the administrator and the site logins. The demo has its own database, so it never
 touches real slips, and it is not part of the published site.
 
@@ -138,8 +138,9 @@ A shared database with real sign-in would be a separate project. `src/data` is t
   the Stock page. The limit counts the stock of all sites together.
 - **Backup files are now format 3**, because of the corrections. Older files can still be added.
   Devices with an older version of the app must update before they can read the new files.
-- **The tour** opens once for each kind of login on a device and can be repeated from the profile
-  menu. It uses its own sample figures and never writes to the slips.
+- **The tour** opens by itself the first time an added site login signs in on a device, because these
+  are the people who enter slips. An administrator can open their own tour from the profile menu. It
+  uses its own sample figures and never writes to the slips.
 - **The dates in the filters are the dates material was received**, on every report. The monthly chart
   counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.

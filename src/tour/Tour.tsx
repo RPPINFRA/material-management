@@ -4,37 +4,53 @@ import { useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { listSites } from '../data/accounts';
+import { listReceipts } from '../data/receipts';
+import type { Profile } from '../data/types';
 import { useSession } from '../session';
 import { Guide } from './Guide';
 import { hasSeen, markSeen, requestTour, useTourRequest, type TourPart } from './progress';
 import { Story } from './Story';
 
 export function Tour() {
-  const { isSetUp, profile } = useSession();
+  const { profile } = useSession();
+  return profile && <ProfileTour key={profile.key} profile={profile} />;
+}
+
+function ProfileTour({ profile }: { profile: Profile }) {
+  const { key, role } = profile;
+  const siteId = profile.role === 'site' ? profile.site.id : undefined;
   const navigate = useNavigate();
   const requested = useTourRequest();
-  const siteCount = useLiveQuery(async () => (await listSites()).length);
-  const role = profile?.role ?? 'admin';
+  const counts = useLiveQuery(async () => {
+    const [sites, receipts] = await Promise.all([listSites(), listReceipts(siteId)]);
+    return { sites: sites.length, slips: receipts.filter(({ cancelled }) => !cancelled).length };
+  }, [siteId]);
 
   let part: TourPart | null = requested;
-  if (!part && !hasSeen('story', role) && (profile || !isSetUp)) part = 'story';
-  if (!part && profile && !hasSeen('guide', role)) part = 'guide';
-  if (part === 'guide' && !profile) part = null;
+  if (!part && role === 'site') {
+    if (!hasSeen('story', key)) part = 'story';
+    else if (!hasSeen('guide', key)) part = 'guide';
+  }
 
-  const skip = useCallback(() => markSeen(role, 'story', 'guide'), [role]);
+  const skip = useCallback(() => markSeen(key, 'story', 'guide'), [key]);
   const finishStory = useCallback(() => {
-    markSeen(role, 'story');
-    if (profile) requestTour('guide');
-  }, [profile, role]);
-  const isWithoutSites = role === 'admin' && siteCount === 0;
-  const finishGuide = useCallback(
-    (isDone: boolean) => {
-      markSeen(role, 'story', 'guide');
-      const home = role === 'site' ? '/site' : '/admin';
-      if (isDone) void navigate(isWithoutSites ? '/admin/accounts' : home);
-    },
-    [isWithoutSites, navigate, role],
-  );
+    markSeen(key, 'story');
+    requestTour('guide');
+  }, [key]);
+
+  const hasSlips = (counts?.slips ?? 0) > 0;
+  const ending =
+    role === 'site'
+      ? hasSlips
+        ? { action: 'Start using it', path: '/site' }
+        : { action: 'Enter the first slip', path: '/site/new' }
+      : counts?.sites === 0
+        ? { action: 'Add the first site', path: '/admin/accounts' }
+        : { action: 'Start using it', path: '/admin' };
+  const finishGuide = (isDone: boolean) => {
+    skip();
+    if (isDone) void navigate(ending.path);
+  };
 
   useEffect(() => {
     const root = document.getElementById('root');
@@ -53,19 +69,14 @@ export function Tour() {
   return createPortal(
     <AnimatePresence mode="wait">
       {part === 'story' && (
-        <Story
-          key="story"
-          role={role}
-          lastAction={profile ? 'Show me around' : 'Set up this device'}
-          onFinish={finishStory}
-          onSkip={skip}
-        />
+        <Story key="story" profile={profile} onFinish={finishStory} onSkip={skip} />
       )}
-      {part === 'guide' && (
+      {part === 'guide' && counts && (
         <Guide
-          key={`guide ${role}`}
+          key="guide"
           role={role}
-          lastAction={isWithoutSites ? 'Add the first site' : 'Start using it'}
+          hasSlips={hasSlips}
+          lastAction={ending.action}
           onFinish={finishGuide}
         />
       )}

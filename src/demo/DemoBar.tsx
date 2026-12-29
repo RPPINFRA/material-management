@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { listUsers } from '../data/accounts';
 import { getMeta, setMeta } from '../data/db';
 import { setTheme, useTheme } from '../theme';
+import { forgetTour } from '../tour/progress';
 import { fillWithSampleData } from './startDemo';
 
 const MODES = ['Light', 'Dark'] as const;
@@ -59,7 +60,7 @@ export function DemoBar() {
             {data && !data.current && <option value="">Signed out</option>}
             {data?.users.map((user) => (
               <option key={user.key} value={user.key}>
-                {user.username}
+                {user.username === 'Ravi' ? 'Ravi, a new user' : user.username}
               </option>
             ))}
           </select>
@@ -67,7 +68,10 @@ export function DemoBar() {
         <button
           type="button"
           className="cursor-pointer rounded-full border border-white/30 px-3 py-1.5"
-          onClick={() => void fillWithSampleData()}
+          onClick={() => {
+            forgetTour();
+            void fillWithSampleData();
+          }}
         >
           Reset data
         </button>

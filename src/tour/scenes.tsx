@@ -390,3 +390,55 @@ export function Handover({ isSent }: { isSent: boolean }) {
     </div>
   );
 }
+
+export function Repair({ isFixed }: { isFixed: boolean }) {
+  const isStill = Boolean(useReducedMotion());
+  return (
+    <div className="tour-fit relative w-72 pb-24 sm:w-80">
+      <ThermalReceiptCard
+        className="max-w-none"
+        title="MRL/002/26-27"
+        subtitle="Example Cement Agency"
+        items={[
+          {
+            key: 'cement',
+            name: 'Cement OPC 53',
+            detail: `${isFixed ? 15 : 51} MT × ₹7,700.00`,
+            price: formatPaise(valueInPaise(isFixed ? 15 : 51, 7700)),
+          },
+        ]}
+        totals={[
+          {
+            label: 'GST',
+            value: formatPaise(gstInPaise(valueInPaise(isFixed ? 15 : 51, 7700), GST)),
+          },
+          {
+            label: 'TOTAL ₹',
+            value: formatPaise(
+              valueInPaise(isFixed ? 15 : 51, 7700) +
+                gstInPaise(valueInPaise(isFixed ? 15 : 51, 7700), GST),
+            ),
+            isStrong: true,
+          },
+        ]}
+        footer="Bill 311, PO 88"
+      />
+      <AnimatePresence>
+        {isFixed && (
+          <motion.div
+            initial={isStill ? false : { opacity: 0, y: -50, rotate: 0 }}
+            animate={{ opacity: 1, y: 0, rotate: -3 }}
+            exit={{ opacity: 0, y: -40 }}
+            transition={SPRING}
+            className="absolute inset-x-[-6%] bottom-0 rounded-2xl bg-[#ffc21f] p-4 text-sm text-[#3a2000] shadow-[0_30px_50px_-20px_rgba(0,0,0,0.6)]"
+          >
+            <span className="block font-semibold">Corrected by you, just now</span>
+            <span className="mt-1 block">
+              Received quantity: <s className="opacity-60">51</s> <b>15</b>
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

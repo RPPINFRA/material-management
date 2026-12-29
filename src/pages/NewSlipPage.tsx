@@ -195,15 +195,19 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
             Slip
           </legend>
           <div className={`${FIELDS} clear-both`}>
-            <Field
-              label={suggested || original ? 'MRL number' : 'MRL number, type the first one'}
-              required
-              maxLength={40}
-              {...slipField('mrlNo')}
-            />
+            <div data-tour="mrl">
+              <Field
+                label={suggested || original ? 'MRL number' : 'MRL number, type the first one'}
+                required
+                maxLength={40}
+                {...slipField('mrlNo')}
+              />
+            </div>
             <Field label="Received date" type="date" required {...slipField('receivedDate')} />
             <Field label="Place" maxLength={200} {...slipField('place')} />
-            <Field label="Bill number" required maxLength={60} {...slipField('billNo')} />
+            <div data-tour="bill">
+              <Field label="Bill number" required maxLength={60} {...slipField('billNo')} />
+            </div>
             <Field label="Bill date" type="date" {...slipField('billDate')} />
             <Field label="Purchase order number" required maxLength={60} {...slipField('poNo')} />
             <Field label="Purchase order date" type="date" {...slipField('poDate')} />
@@ -250,14 +254,16 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
               {form.items.length === 1 ? 'Material' : `Material ${index + 1}`}
             </legend>
             <div className={`${FIELDS} clear-both`}>
-              <Field
-                label="Material description"
-                required
-                maxLength={300}
-                list={materialListId}
-                {...itemField(item, index, 'material')}
-                onChange={(event) => changeMaterial(item, event.target.value)}
-              />
+              <div {...(index === 0 && { 'data-tour': 'material' })}>
+                <Field
+                  label="Material description"
+                  required
+                  maxLength={300}
+                  list={materialListId}
+                  {...itemField(item, index, 'material')}
+                  onChange={(event) => changeMaterial(item, event.target.value)}
+                />
+              </div>
               <SelectFieldInput
                 label="Unit"
                 required
@@ -276,12 +282,14 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
               />
               <Field label="Rate ₹" {...NUMBER} {...itemField(item, index, 'rate')} />
               <Field label="Bill quantity" {...NUMBER} {...itemField(item, index, 'billQty')} />
-              <Field
-                label="Received quantity"
-                {...NUMBER}
-                min="0.001"
-                {...itemField(item, index, 'received')}
-              />
+              <div {...(index === 0 && { 'data-tour': 'received' })}>
+                <Field
+                  label="Received quantity"
+                  {...NUMBER}
+                  min="0.001"
+                  {...itemField(item, index, 'received')}
+                />
+              </div>
               {form.registered && (
                 <GstField
                   name={`items.${index}.gst`}
@@ -319,7 +327,9 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
       </div>
 
       <div className="grid justify-items-center gap-5 xl:sticky xl:top-8">
-        <DraftReceipt form={form} siteName={profile.site.name} />
+        <div data-tour="receipt" className="w-full max-w-xs">
+          <DraftReceipt form={form} siteName={profile.site.name} />
+        </div>
         {original && (
           <Field
             label="Why is it corrected? (optional)"
@@ -348,7 +358,7 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
           </p>
         )}
         <div className="grid w-full max-w-xs gap-3 text-center">
-          <button className="btn btn-main" disabled={saving}>
+          <button className="btn btn-main" data-tour="save" disabled={saving}>
             {saving ? 'Saving…' : original ? 'Save correction' : 'Save slip'}
           </button>
           <Link className="link text-sm" to="/site">

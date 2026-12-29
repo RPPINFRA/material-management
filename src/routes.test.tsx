@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -6,7 +6,7 @@ import { addUser } from './data/accounts';
 import { db, setMeta } from './data/db';
 import { getDraft, listReceipts, saveReceipt, setIssued } from './data/receipts';
 import { routes } from './routes';
-import { forgetTour, hasSeen, markSeen } from './tour/progress';
+import { forgetTour, hasSeen, markSeen, requestTour } from './tour/progress';
 import firstVersionBackup from './test/first-version-backup.json';
 import { clearDatabase, createSiteProfile, newItem, newReceipt } from './test/helpers';
 
@@ -14,8 +14,7 @@ const PASSWORD = 'a good password';
 
 beforeEach(async () => {
   await clearDatabase();
-  markSeen('admin', 'story', 'guide');
-  markSeen('site', 'story', 'guide');
+  for (const user of ['north', 'ravi']) markSeen(user, 'story', 'guide');
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
 
@@ -44,21 +43,28 @@ async function choose(user: ReturnType<typeof userEvent.setup>, label: string, o
   await user.click(await screen.findByRole('option', { name: option }));
 }
 
-it('shows the tour on a new device, until it was seen', async () => {
+it('shows the tour to an added user once, and to an administrator only on request', async () => {
   forgetTour();
-  const user = open('/setup');
+  await signInAsSite('North');
+  const user = open('/site');
   const tour = await screen.findByRole('dialog', { name: 'App tour' });
+  expect(tour).toHaveTextContent('Welcome to North, North.');
   await user.click(screen.getByRole('button', { name: 'Start the tour' }));
   fireEvent.change(await screen.findByRole('slider', { name: /^Pipes you counted/ }), {
     target: { value: '90' },
   });
   expect(await screen.findByText(/^10 missing, worth ₹14,500/)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: /^Keep safe/ }));
-  await user.click(await screen.findByRole('button', { name: 'Set up this device' }));
+  await user.click(screen.getByRole('button', { name: 'Skip' }));
   await waitFor(() => expect(tour).not.toBeInTheDocument());
-  expect(screen.getByRole('button', { name: 'Create administrator' })).toBeInTheDocument();
-  expect(hasSeen('story', 'admin')).toBe(true);
-  expect(hasSeen('guide', 'admin')).toBe(false);
+  expect([hasSeen('story', 'north'), hasSeen('guide', 'north')]).toEqual([true, true]);
+  expect(hasSeen('story', 'ravi')).toBe(false);
+
+  await signInAsAdmin();
+  await screen.findByRole('heading', { name: 'Three steps to the first slip' });
+  expect(screen.queryByRole('dialog', { name: 'App tour' })).not.toBeInTheDocument();
+  act(() => requestTour());
+  expect(await screen.findByRole('dialog', { name: 'App tour' })).toHaveTextContent('All sites');
+  act(() => markSeen('office', 'story', 'guide'));
 });
 
 it('goes from a new device to a site login', async () => {

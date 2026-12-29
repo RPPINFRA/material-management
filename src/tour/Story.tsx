@@ -1,9 +1,9 @@
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BrandMark, BrandName } from '../components/Brand';
+import type { Profile } from '../data/types';
 import { formatWholeRupees } from '../lib/format';
 import { useIsWide } from '../useIsWide';
-import type { TourRole } from './progress';
 import {
   AllSites,
   BILLED,
@@ -12,6 +12,7 @@ import {
   FINDINGS,
   Handover,
   Posters,
+  Repair,
   Slider,
   TOUR_SITES,
   Yard,
@@ -31,8 +32,7 @@ interface Scene {
 }
 
 interface StoryProps {
-  role: TourRole;
-  lastAction: string;
+  profile: Profile;
   onFinish: () => void;
   onSkip: () => void;
 }
@@ -56,7 +56,8 @@ const Pill = ({
   </button>
 );
 
-export function Story({ role, lastAction, onFinish, onSkip }: StoryProps) {
+export function Story({ profile, onFinish, onSkip }: StoryProps) {
+  const { role, username } = profile;
   const isStill = Boolean(useReducedMotion());
   const isWide = useIsWide();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -66,6 +67,7 @@ export function Story({ role, lastAction, onFinish, onSkip }: StoryProps) {
   const [sites, setSites] = useState(['north']);
   const [query, setQuery] = useState(FINDINGS[0].query);
   const [isSent, setIsSent] = useState(false);
+  const [isFixed, setIsFixed] = useState(false);
 
   const missing = BILLED - received;
   const left = received - issued;
@@ -76,8 +78,14 @@ export function Story({ role, lastAction, onFinish, onSkip }: StoryProps) {
       name: 'Welcome',
       look: '',
       ink: 'text-neutral-900',
-      title: 'What arrived. What was used. What is left.',
-      text: 'This app keeps every delivery of every site in one place. Take one minute and try it with your own hands.',
+      title:
+        profile.role === 'site'
+          ? `Welcome to ${profile.site.name}, ${username}.`
+          : 'What arrived. What was used. What is left.',
+      text:
+        role === 'site'
+          ? 'You write down what arrives and what is used, and the app does the counting. Take one minute and try it. Nothing here is saved.'
+          : 'This app keeps every delivery of every site in one place. Take one minute and try it with your own hands.',
       stage: <Posters />,
     },
     {
@@ -100,7 +108,7 @@ export function Story({ role, lastAction, onFinish, onSkip }: StoryProps) {
           />
           <p role="status" className="min-h-12 text-base">
             {missing > 0
-              ? `${missing} missing, worth ₹${formatWholeRupees(missing * RATE_PAISE)}. The Overview shows it in red.`
+              ? `${missing} missing, worth ₹${formatWholeRupees(missing * RATE_PAISE)}. ${role === 'site' ? 'You caught it, and the office sees it in red.' : 'The Overview shows it in red.'}`
               : 'All 100 are here. Drag it down to see what happens when some are missing.'}
           </p>
         </>
@@ -159,7 +167,23 @@ export function Story({ role, lastAction, onFinish, onSkip }: StoryProps) {
             stage: <AllSites chosen={sites} />,
           },
         ]
-      : []),
+      : [
+          {
+            name: 'Correct',
+            look: 'mesh-stock',
+            ink: 'text-[#fff]',
+            title: 'A mistake is easy to put right.',
+            text: 'Someone typed 51 instead of 15. It happens to everyone.',
+            control: (
+              <div>
+                <Pill isOn onClick={() => setIsFixed(!isFixed)}>
+                  {isFixed ? 'Show the mistake again' : 'Correct it to 15'}
+                </Pill>
+              </div>
+            ),
+            stage: <Repair isFixed={isFixed} />,
+          },
+        ]),
     {
       name: 'Find',
       look: 'mesh-received',
@@ -350,7 +374,7 @@ export function Story({ role, lastAction, onFinish, onSkip }: StoryProps) {
                 onClick={() => (isLast ? onFinish() : setStep(step + 1))}
                 className={`h-14 cursor-pointer rounded-full px-8 text-base font-semibold transition-transform hover:scale-[1.03] active:scale-[0.98] max-sm:flex-1 ${scene.ink === 'text-[#fff]' ? 'bg-[#fff] text-[#111827]' : 'bg-[#1e1605] text-[#fff]'} ${step === 0 ? 'bg-neutral-950! text-white!' : ''}`}
               >
-                {step === 0 ? 'Start the tour' : isLast ? lastAction : 'Next'}
+                {step === 0 ? 'Start the tour' : isLast ? 'Show me around' : 'Next'}
               </button>
             </div>
           </footer>

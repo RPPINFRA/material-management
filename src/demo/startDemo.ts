@@ -1,10 +1,11 @@
 import { hasUsers } from '../data/accounts';
 import { db, setMeta } from '../data/db';
-import type { User } from '../data/types';
+import type { Site, User } from '../data/types';
 import { hashPassword } from '../lib/password';
 import { createSampleData } from './sampleData';
 
 const DEMO_PASSWORD = 'demo-only';
+const NEW_SITE: Site = { id: 'site-new', name: 'Lake Side', nameKey: 'lake side', place: 'Salem' };
 
 export async function fillWithSampleData(): Promise<void> {
   const sample = createSampleData(new Date());
@@ -17,10 +18,11 @@ export async function fillWithSampleData(): Promise<void> {
       password,
       siteId: site.id,
     })),
+    { key: 'ravi', username: 'Ravi', password, siteId: NEW_SITE.id },
   ];
   await db.transaction('rw', db.tables, async () => {
     await Promise.all(db.tables.map((table) => table.clear()));
-    await db.sites.bulkAdd(sample.sites);
+    await db.sites.bulkAdd([...sample.sites, NEW_SITE]);
     await db.users.bulkAdd(users);
     await db.receipts.bulkAdd(sample.receipts);
     await db.materials.bulkAdd(sample.materials);
