@@ -36,7 +36,7 @@ export function ThermalReceiptCard({
   className,
 }: ThermalReceiptCardProps) {
   return (
-    <div className={cn('w-full max-w-xs py-2 figures', className)}>
+    <div className={cn('paper w-full max-w-xs py-2 figures', className)}>
       <div
         className="relative px-5 py-6 text-neutral-800 shadow-[0_18px_40px_-18px_rgba(24,24,27,0.28),0_2px_8px_-2px_rgba(24,24,27,0.08)]"
         style={{ backgroundColor: PAPER }}
@@ -93,7 +93,10 @@ function TornEdge({ side }: { side: 'top' | 'bottom' }) {
   const isTop = side === 'top';
   return (
     <div
-      className={cn('pointer-events-none absolute inset-x-0 h-2', isTop ? '-top-2' : '-bottom-2')}
+      className={cn(
+        'pointer-events-none absolute inset-x-0 h-2',
+        isTop ? '-top-[7px]' : '-bottom-[7px]',
+      )}
       style={{
         backgroundImage: `radial-gradient(circle at 8px ${isTop ? '0' : '8px'}, transparent 6px, ${PAPER} 6.5px)`,
         backgroundSize: '16px 8px',

@@ -132,8 +132,8 @@ A shared database with real sign-in would be a separate project. `src/data` is t
 - **The dates in the filters are the dates material was received**, on every report. The monthly chart
   counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.
-- **Interface.** Built with components from OpenSourceUI, adapted to slips and stock. It is light
-  only, like the library. Fonts are bundled, so it works offline. Moving parts stand still for people
+- **Interface.** Built with components from OpenSourceUI, adapted to slips and stock. It
+  follows the device's light or dark mode, and the user menu can change it. Fonts are bundled, so it works offline. Moving parts stand still for people
   who ask their device for less motion.
 - **Logo.** The three rolling rings were drawn for this app. To use another logo, change
   `src/components/Brand.tsx` and the files in `public/icons`.

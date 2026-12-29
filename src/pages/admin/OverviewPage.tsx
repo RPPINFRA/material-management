@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react';
+import { useId } from 'react';
 import { Link, useLocation } from 'react-router';
 import { BackupNotice } from '../../components/BackupNotice';
 import { Card } from '../../components/Card';
@@ -27,12 +27,12 @@ const TOP_SUPPLIERS = 4;
 
 export function OverviewPage() {
   return (
-    <ReportPage intro={<BackupNotice />}>
+    <ReportPage title="Overview" intro={<BackupNotice />}>
       {({ lines, changes }) => (
         <>
           <div className="grid items-start gap-x-14 gap-y-10 grid-cols-[minmax(0,1fr)] pt-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="grid min-w-0 gap-12">
-              <Headline lines={lines} />
+              <Flow lines={lines} />
               <Card title="Value by month" note="Without GST">
                 <MonthChart months={sumByMonth(lines, changes)} />
               </Card>
@@ -55,52 +55,45 @@ export function OverviewPage() {
   );
 }
 
-const marker = (color: string) => ({ '--marker': color }) as CSSProperties;
-
-function Headline({ lines }: { lines: Line[] }) {
-  const { value, issuedValue, stockValue } = sumLines(lines);
+function Flow({ lines }: { lines: Line[] }) {
+  const { value, issuedValue, stockValue, slips } = sumLines(lines);
   const issuedPercent = value ? Math.round((issuedValue / value) * 100) : 0;
   const parts = [
-    { label: 'Issued', paise: issuedValue, percent: issuedPercent, color: 'bg-issued' },
-    { label: 'In stock', paise: stockValue, percent: 100 - issuedPercent, color: 'bg-stock' },
+    { label: 'issued', paise: issuedValue, percent: issuedPercent, look: 'mesh-issued' },
+    {
+      label: 'still in stock',
+      paise: stockValue,
+      percent: 100 - issuedPercent,
+      look: 'mesh-stock',
+    },
   ];
   return (
-    <div className="grid gap-7">
-      <h1 className="text-[clamp(1.4rem,3.45vw,2.7rem)]! leading-[1.3]!">
-        <span className="block">
-          <span className="marker" style={marker('#a5f3fc')}>
+    <div className="grid gap-2">
+      <div className="mesh mesh-received grid min-h-52 content-between gap-8 rounded-[1.75rem] p-6 md:p-8">
+        <p className="text-sm font-medium">{countSlips(slips)}</p>
+        <p>
+          <span className="block text-[clamp(2.4rem,6vw,4.4rem)] leading-none font-semibold tracking-[-0.03em]">
             ₹{formatWholeRupees(value)}
-          </span>{' '}
-          of material received,
-        </span>
-        <span className="block">
-          <span className="marker" style={marker('#a7f3d0')}>
-            ₹{formatWholeRupees(stockValue)}
-          </span>{' '}
-          still in stock.
-        </span>
-      </h1>
-      <div className="grid gap-3">
-        <div className="flex h-2 gap-0.5" aria-hidden="true">
-          {parts.map(({ label, percent, color }) => (
-            <span
-              key={label}
-              className={`first:rounded-l-full last:rounded-r-full ${color}`}
-              style={{ width: `${percent}%` }}
-            />
-          ))}
-        </div>
-        <dl className="flex flex-wrap gap-x-8 gap-y-1 text-xs">
-          {parts.map(({ label, paise, percent, color }) => (
-            <div key={label} className="flex items-center gap-2">
-              <span className={`size-2 rounded-full ${color}`} />
-              <dt className="text-neutral-600">{label}</dt>
-              <dd className="figures">
-                ₹{formatWholeRupees(paise)}, {percent}%
-              </dd>
-            </div>
-          ))}
-        </dl>
+          </span>
+          <span className="mt-2.5 block text-lg">of material received</span>
+        </p>
+      </div>
+      <div className="flex gap-2">
+        {parts.map(({ label, paise, percent, look }) => (
+          <div
+            key={label}
+            className={`mesh ${look} grid min-h-40 min-w-36 basis-0 content-between gap-6 rounded-[1.75rem] p-5 md:p-6`}
+            style={{ flexGrow: Math.max(percent, 1) }}
+          >
+            <p className="text-sm font-medium">{percent}%</p>
+            <p>
+              <span className="block text-[clamp(1.3rem,3vw,2.1rem)] leading-none font-semibold tracking-[-0.025em]">
+                ₹{formatWholeRupees(paise)}
+              </span>
+              <span className="mt-2 block text-[15px]">{label}</span>
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -192,7 +185,7 @@ function TopStock({ lines }: { lines: Line[] }) {
             <div className="flex items-center gap-4">
               <span className="h-1.5 flex-1 rounded-full bg-neutral-100">
                 <span
-                  className="block h-full rounded-full bg-stock"
+                  className="block h-full fill-stock rounded-full"
                   style={{ width: `${(material.stockValue / largest) * 100}%` }}
                 />
               </span>

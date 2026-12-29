@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { UpdateNotice } from './components/UpdateNotice';
 import './index.css';
+import { startTheme } from './theme';
 
 async function start() {
+  startTheme();
   let extra: ReactNode = <UpdateNotice />;
   if (import.meta.env.MODE === 'demo') {
     const [{ startDemo }, { DemoBar }] = await Promise.all([

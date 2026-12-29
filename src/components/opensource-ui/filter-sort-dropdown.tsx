@@ -324,7 +324,7 @@ export const FilterSortDropdown = forwardRef<HTMLDivElement, FilterSortDropdownP
     };
 
     const activeTileClass =
-      'pointer-events-none absolute inset-0 rounded-[10px] bg-white shadow-[0_2px_7px_-1px_rgba(15,23,42,0.09),0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.95)]';
+      'pointer-events-none absolute inset-0 rounded-[10px] bg-white shadow-[0_2px_7px_-1px_rgba(15,23,42,0.09),0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_var(--sheen)]';
 
     return (
       <div
@@ -338,7 +338,7 @@ export const FilterSortDropdown = forwardRef<HTMLDivElement, FilterSortDropdownP
             role="toolbar"
             aria-label="Filter items"
             onMouseLeave={() => setHoveredBarId(null)}
-            className="inline-flex h-[42px] items-center gap-0.5 rounded-[14px] bg-[#F3F2EE] p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.055),0_1px_0_rgba(255,255,255,0.95)]"
+            className="inline-flex h-[42px] items-center gap-0.5 rounded-[14px] bg-field p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.055),0_1px_0_var(--sheen)]"
           >
             <button
               type="button"

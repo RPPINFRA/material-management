@@ -354,7 +354,7 @@ function DockAction({
           layoutId={hoverPillId}
           aria-hidden="true"
           transition={reducedMotion ? { duration: 0.1 } : HOVER_SPRING}
-          className="pointer-events-none absolute inset-0 rounded-[13px] bg-black/[0.045] dark:bg-white/[0.07]"
+          className="pointer-events-none absolute inset-0 rounded-[13px] bg-black/[0.045]"
         />
       )}
       {isActive && (
@@ -362,7 +362,7 @@ function DockAction({
           layoutId={activePillId}
           aria-hidden="true"
           transition={reducedMotion ? { duration: 0.12 } : PILL_SPRING}
-          className="pointer-events-none absolute inset-0 rounded-[13px] bg-white shadow-[0_2px_8px_-2px_rgba(24,24,27,0.12),0_1px_2px_rgba(24,24,27,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] dark:bg-neutral-800 dark:shadow-[0_2px_10px_-2px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
+          className="pointer-events-none absolute inset-0 rounded-[13px] bg-white shadow-[0_2px_8px_-2px_rgba(24,24,27,0.12),0_1px_2px_rgba(24,24,27,0.06),inset_0_1px_0_var(--sheen)]"
         />
       )}
       <AnimatePresence>
@@ -374,7 +374,7 @@ function DockAction({
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={reducedMotion ? undefined : { opacity: 0, y: 3, x: '-50%' }}
             transition={{ duration: 0.15, ease: EASE_OUT }}
-            className="pointer-events-none absolute -top-9 left-1/2 lg:hidden z-30 block w-fit rounded-[7px] bg-neutral-950 px-2.5 py-1 text-[11px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.32)] dark:bg-white dark:text-neutral-950"
+            className="pointer-events-none absolute -top-9 left-1/2 lg:hidden z-30 block w-fit rounded-[7px] bg-neutral-950 px-2.5 py-1 text-[11px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.32)]"
           >
             {item.title}
           </motion.span>
@@ -390,9 +390,7 @@ function DockAction({
         <span
           className={cx(
             'flex shrink-0 items-center justify-center transition-colors duration-200',
-            isActive
-              ? 'text-neutral-950 dark:text-white'
-              : 'text-neutral-500 group-hover:text-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-100',
+            isActive ? 'text-neutral-950' : 'text-neutral-500 group-hover:text-neutral-800',
           )}
         >
           {renderedIcon}
@@ -418,7 +416,7 @@ function DockAction({
             aria-hidden
             className="inline-flex overflow-hidden lg:w-auto! lg:opacity-100!"
           >
-            <span className="pl-2 text-[13px] leading-none font-medium tracking-[-0.015em] whitespace-nowrap text-current dark:text-neutral-50">
+            <span className="pl-2 text-[13px] leading-none font-medium tracking-[-0.015em] whitespace-nowrap text-current">
               {item.title}
             </span>
           </motion.span>
@@ -428,7 +426,7 @@ function DockAction({
   );
 
   const sharedClassName =
-    'group relative flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-[13px] outline-none select-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-1 dark:focus-visible:ring-white/25';
+    'group relative flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-[13px] outline-none select-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-1';
 
   const isRealLink = Boolean(item.href && item.href !== '#');
 
@@ -499,7 +497,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
 
     const pointerX = useMotionValue(-160);
     const sheenOpacity = useMotionValue(0);
-    const topSheen = useMotionTemplate`radial-gradient(110px circle at ${pointerX}px 0px, rgba(255,255,255,0.95), transparent 72%)`;
+    const topSheen = useMotionTemplate`radial-gradient(110px circle at ${pointerX}px 0px, var(--sheen), transparent 72%)`;
 
     const handleNavMouseMove = useCallback(
       (event: MouseEvent<HTMLElement>) => {
@@ -578,13 +576,13 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
             }}
             style={
               {
-                '--app-dock-knob-bg': '#ffffff',
+                '--app-dock-knob-bg': 'var(--color-white)',
               } as React.CSSProperties
             }
             className={cx(
-              'relative mx-auto flex w-fit items-center gap-1 rounded-[18px] bg-[#F2F1EC]/92 p-1.5 backdrop-blur-2xl',
-              'shadow-[0_18px_40px_-14px_rgba(24,24,27,0.14),0_4px_12px_-3px_rgba(24,24,27,0.06),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_2px_rgba(24,24,27,0.04)]',
-              'dark:bg-neutral-900/90 dark:shadow-[0_20px_42px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] dark:[--app-dock-knob-bg:#262626]',
+              'relative mx-auto flex w-fit items-center gap-1 rounded-[18px] bg-field/92 p-1.5 backdrop-blur-2xl',
+              'shadow-[0_18px_40px_-14px_rgba(24,24,27,0.14),0_4px_12px_-3px_rgba(24,24,27,0.06),inset_0_1px_0_var(--sheen),inset_0_-1px_2px_rgba(24,24,27,0.04)]',
+              '',
               dockClassName,
             )}
           >
@@ -603,7 +601,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
                   {item.dividerBefore && index > 0 && (
                     <span
                       aria-hidden="true"
-                      className="mx-1.5 h-5 w-px rounded-full bg-neutral-900/10 dark:bg-white/10"
+                      className="mx-1.5 h-5 w-px rounded-full bg-neutral-900/10"
                     />
                   )}
                   <DockAction

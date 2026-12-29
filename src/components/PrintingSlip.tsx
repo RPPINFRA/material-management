@@ -6,12 +6,9 @@ const STEPS = [0, 0.2, 0.36, 0.52, 0.7, 0.85, 1];
 export function PrintingSlip() {
   const isStill = Boolean(useReducedMotion());
   return (
-    <aside
-      aria-hidden="true"
-      className="relative hidden overflow-hidden bg-field lg:grid lg:place-items-center"
-    >
+    <aside aria-hidden="true" className="mesh mesh-received hidden lg:grid lg:place-items-center">
       <div className="relative w-96">
-        <div className="relative z-10 h-7 rounded-full bg-neutral-900 shadow-[0_24px_40px_-14px_rgba(24,24,27,0.55),inset_0_1px_0_rgba(255,255,255,0.25)]">
+        <div className="relative z-10 h-7 rounded-full bg-[#101214] shadow-[0_24px_40px_-14px_rgba(24,24,27,0.55),inset_0_1px_0_var(--sheen)]">
           <div className="absolute inset-x-6 top-3 h-1.5 rounded-full bg-black shadow-[inset_0_1px_2px_#000]" />
         </div>
         <div className="-mt-3.5 overflow-hidden px-8 pb-12">

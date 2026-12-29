@@ -44,7 +44,7 @@ function EntrancePage(props: EntrancePageProps) {
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
       <main className="mx-auto grid w-full max-w-md content-center gap-9 px-6 py-12">
         <div className="flex items-center gap-2.5">
-          <BrandMark />
+          <BrandMark className="size-12" />
           <BrandName />
         </div>
         <div className="grid gap-2">

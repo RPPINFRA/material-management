@@ -100,7 +100,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   return (
     <>
       <input
-        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 figures text-[13px] outline-none hover:bg-[#eeece6] focus:bg-white focus:shadow-[0_0_0_1.5px_#171717] aria-invalid:bg-red-50"
+        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 figures text-[13px] outline-none hover:bg-field-hover focus:bg-white focus:shadow-[0_0_0_1.5px_var(--color-neutral-900)] aria-invalid:bg-red-50"
         type="number"
         inputMode="decimal"
         min="0"

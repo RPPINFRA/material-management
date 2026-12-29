@@ -567,7 +567,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                   ? 'bg-white shadow-[0_18px_42px_-16px_rgba(15,23,42,0.12),0_4px_12px_-3px_rgba(15,23,42,0.05)]'
                   : hovered && !hasFiles && !disabled
                     ? 'bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.10),0_2px_8px_-2px_rgba(15,23,42,0.04)]'
-                    : 'bg-[#F4F3EF]',
+                    : 'bg-field',
             disabled && 'opacity-60',
           )}
         >
@@ -620,7 +620,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                     transition={{ duration: 0.3, ease: EASE_OUT }}
                     className={cn(
                       'absolute inset-x-2 top-0.5 h-9 rounded-[11px] transition-colors duration-200',
-                      showError ? 'bg-red-200/70' : 'bg-[#E2DFD7]',
+                      showError ? 'bg-red-200/70' : 'bg-field-deep',
                     )}
                   />
                   <motion.span
@@ -637,7 +637,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                     transition={{ duration: 0.28, ease: EASE_OUT }}
                     className={cn(
                       'absolute inset-x-1 top-0.5 h-10 rounded-[12px] transition-colors duration-200',
-                      showError ? 'bg-red-100' : 'bg-[#ECEAE3]',
+                      showError ? 'bg-red-100' : 'bg-field-hover',
                     )}
                   />
                   <span
@@ -698,7 +698,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                     }
                   }}
                   className={cn(
-                    'relative aspect-[16/10] w-full overflow-hidden rounded-[13px] bg-[#F4F3EF] outline-none',
+                    'relative aspect-[16/10] w-full overflow-hidden rounded-[13px] bg-field outline-none',
                     disabled ? 'cursor-default' : 'cursor-pointer',
                   )}
                 >
@@ -866,7 +866,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                               duration: reducedMotion ? 0 : 0.45,
                               ease: EASE_REVEAL,
                             }}
-                            className="size-11 shrink-0 overflow-hidden rounded-[9px] bg-[#ECEAE4]"
+                            className="size-11 shrink-0 overflow-hidden rounded-[9px] bg-field-hover"
                           >
                             <motion.img
                               src={entry.previewUrl}
@@ -881,7 +881,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                             />
                           </motion.div>
                         ) : (
-                          <span className="flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-[#F4F3EF] text-neutral-700">
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-field text-neutral-700">
                             {isPdfFile(entry.file) ? (
                               <PdfDuotoneIcon className="h-5 w-5" />
                             ) : (

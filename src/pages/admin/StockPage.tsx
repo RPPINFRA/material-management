@@ -117,7 +117,7 @@ function StockTable({ lines }: { lines: Line[] }) {
                     <span className="inline-flex items-center gap-2 figures text-xs">
                       <span className="h-1.5 w-16 rounded-full bg-neutral-100">
                         <span
-                          className="block h-full rounded-full bg-neutral-800"
+                          className="block h-full fill-stock rounded-full"
                           style={{ width: `${percent}%` }}
                         />
                       </span>

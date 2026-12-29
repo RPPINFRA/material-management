@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router';
 import { signOut } from '../data/accounts';
 import type { Profile } from '../data/types';
+import { setTheme, useTheme } from '../theme';
 import { BrandMark, BrandName } from './Brand';
 import {
   AddIcon,
@@ -8,8 +9,10 @@ import {
   HistoryIcon,
   LoginsIcon,
   OverviewIcon,
+  SignOutIcon,
   SlipIcon,
   StockIcon,
+  ThemeIcon,
 } from './icons';
 import { AppDock, type AppDockItem } from './opensource-ui/app-dock';
 import { UserMenuDropdown } from './opensource-ui/user-menu-dropdown';
@@ -36,6 +39,7 @@ const SITE_PAGES: AppDockItem[] = [
 
 export function AppShell({ profile }: { profile: Profile }) {
   const { pathname, search } = useLocation();
+  const theme = useTheme();
   const isReport = REPORTS.some(({ id }) => id === pathname);
   const items =
     profile.role === 'site'
@@ -45,7 +49,7 @@ export function AppShell({ profile }: { profile: Profile }) {
           ...SETTINGS.map((item) => ({ ...item, href: item.id })),
         ];
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="min-h-dvh bg-page">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-[calc(14px+env(safe-area-inset-top))] md:px-6">
         <Link to="/" className="flex items-center gap-2.5 text-inherit no-underline">
           <BrandMark />
@@ -55,7 +59,20 @@ export function AppShell({ profile }: { profile: Profile }) {
           userName={profile.username}
           userEmail={profile.role === 'admin' ? 'Administrator' : profile.site.name}
           align="right"
-          items={[{ id: 'sign-out', label: 'Sign out', onClick: () => void signOut() }]}
+          items={[
+            {
+              id: 'theme',
+              label: theme === 'dark' ? 'Light mode' : 'Dark mode',
+              icon: <ThemeIcon />,
+              onClick: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
+            },
+            {
+              id: 'sign-out',
+              label: 'Sign out',
+              icon: <SignOutIcon />,
+              onClick: () => void signOut(),
+            },
+          ]}
         />
       </header>
       <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-8 pb-36 md:px-6">

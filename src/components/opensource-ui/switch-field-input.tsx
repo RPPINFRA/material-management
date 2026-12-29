@@ -262,7 +262,7 @@ export const SwitchFieldInput = forwardRef<HTMLButtonElement, SwitchFieldInputPr
                   : 'bg-neutral-900'
                 : hasError
                   ? 'bg-red-100 hover:bg-red-200/75'
-                  : 'bg-[#E5E3DD] hover:bg-[#DBD8D0]',
+                  : 'bg-field-deep hover:bg-field-deep',
               className,
             )}
             {...props}

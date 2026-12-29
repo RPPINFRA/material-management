@@ -471,7 +471,7 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
               <div
                 className={cn(
                   'absolute transition-colors duration-200',
-                  hasError ? 'bg-red-50' : open ? 'bg-white' : 'bg-[#F5F4F0]',
+                  hasError ? 'bg-red-50' : open ? 'bg-white' : 'bg-field',
                 )}
                 style={{
                   top: filterPad,

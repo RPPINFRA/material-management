@@ -20,7 +20,7 @@ import { cn } from './cn';
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 const AUTOFILL_CLEAR =
-  '[&:-webkit-autofill]:[-webkit-background-clip:text] [&:-webkit-autofill:hover]:[-webkit-background-clip:text] [&:-webkit-autofill:focus]:[-webkit-background-clip:text] [&:-webkit-autofill]:[-webkit-text-fill-color:#171717] [&:-webkit-autofill]:[box-shadow:none] [&:-webkit-autofill]:caret-neutral-900 [&:-webkit-autofill]:[transition:background-color_999999s_ease-in-out_0s]';
+  '[&:-webkit-autofill]:[-webkit-background-clip:text] [&:-webkit-autofill:hover]:[-webkit-background-clip:text] [&:-webkit-autofill:focus]:[-webkit-background-clip:text] [&:-webkit-autofill]:[-webkit-text-fill-color:var(--color-neutral-900)] [&:-webkit-autofill]:[box-shadow:none] [&:-webkit-autofill]:caret-neutral-900 [&:-webkit-autofill]:[transition:background-color_999999s_ease-in-out_0s]';
 
 function ValidCheckDuotoneIcon({
   reducedMotion,
@@ -267,7 +267,7 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
               ? 'bg-red-50/90 shadow-[0_6px_20px_-10px_rgba(239,68,68,0.18)]'
               : focused
                 ? 'bg-white shadow-[0_12px_30px_-12px_rgba(15,23,42,0.14),0_2px_8px_-2px_rgba(15,23,42,0.06)]'
-                : 'bg-[#F4F3EF] hover:bg-[#EEECE6]',
+                : 'bg-field hover:bg-field-hover',
             (disabled || readOnly) && 'bg-neutral-100/75 opacity-65',
           )}
         >

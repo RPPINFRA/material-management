@@ -22,7 +22,7 @@ export function UpdateNotice() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-2xl bg-white p-2.5 pl-5 text-sm shadow-[0_0_0_1px_#f0f0f0,0_24px_60px_-18px_rgba(24,24,27,0.35)]"
+      className="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-2xl bg-white p-2.5 pl-5 text-sm shadow-[0_0_0_1px_var(--color-neutral-200),0_24px_60px_-18px_rgba(24,24,27,0.35)]"
     >
       <span className="mr-auto font-medium">New version ready</span>
       <button

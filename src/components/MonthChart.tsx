@@ -7,8 +7,8 @@ interface Month {
 }
 
 const SERIES = [
-  { key: 'received', label: 'Received', color: 'bg-received' },
-  { key: 'issued', label: 'Issued', color: 'bg-issued' },
+  { key: 'received', label: 'Received', color: 'fill-received' },
+  { key: 'issued', label: 'Issued', color: 'fill-issued' },
 ] as const;
 
 function axisTicks(max: number): number[] {

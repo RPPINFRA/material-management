@@ -1,7 +1,7 @@
 const STYLES: Record<string, string> = {
   'In stock': 'bg-emerald-50 text-emerald-700',
-  'Partly issued': 'bg-blue-50 text-blue-700',
-  Low: 'bg-amber-50 text-amber-800',
+  'Partly issued': 'bg-amber-50 text-amber-800',
+  Low: 'bg-rose-50 text-rose-700',
   'Used up': 'bg-neutral-100 text-neutral-600',
   Short: 'bg-rose-50 text-rose-700',
   Administrator: 'bg-neutral-900 text-white',

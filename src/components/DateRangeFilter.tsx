@@ -55,7 +55,7 @@ export function DateRangeFilter({ from, to, onChange }: DateRangeFilterProps) {
     <div ref={boxRef} className="relative">
       <button
         type="button"
-        className="btn h-11 rounded-[12px] bg-field tabular-nums hover:bg-[#eeece6]"
+        className="btn h-11 rounded-[12px] bg-field tabular-nums hover:bg-field-hover"
         aria-expanded={isOpen}
         aria-label={`Received date: ${describe(from, to)}`}
         onClick={() => setIsOpen(!isOpen)}
