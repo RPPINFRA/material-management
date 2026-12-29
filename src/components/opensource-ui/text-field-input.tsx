@@ -242,7 +242,7 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
       <div
         data-slot="text-field-input"
         data-error={hasError || undefined}
-        className={cn('w-full max-w-sm font-sans', containerClassName)}
+        className={cn('w-full max-w-sm ', containerClassName)}
       >
         <label
           htmlFor={inputId}
@@ -300,7 +300,7 @@ export const TextFieldInput = forwardRef<HTMLInputElement, TextFieldInputProps>(
             onPaste={handlePaste}
             onInvalid={handleInvalid}
             className={cn(
-              'h-full min-w-0 flex-1 bg-transparent px-3.5 font-sans text-base text-neutral-900 outline-none placeholder:text-neutral-400 md:text-sm',
+              'h-full min-w-0 flex-1 bg-transparent px-3.5 text-base text-neutral-900 outline-none placeholder:text-neutral-400 md:text-sm',
               'read-only:cursor-default disabled:cursor-not-allowed disabled:text-neutral-400',
               AUTOFILL_CLEAR,
               className,

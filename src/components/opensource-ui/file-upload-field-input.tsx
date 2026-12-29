@@ -516,7 +516,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
         data-error={showError || undefined}
         data-filled={hasFiles || undefined}
         data-dragging={dragging || undefined}
-        className={cn('w-full max-w-sm font-sans select-none', containerClassName)}
+        className={cn('w-full max-w-sm select-none', containerClassName)}
       >
         {label ? (
           <label
@@ -810,7 +810,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2.5">
-                    <span className="font-mono text-[11px] text-neutral-400 tabular-nums">
+                    <span className="figures text-[11px] text-neutral-400 tabular-nums">
                       {formatFileSize(primaryEntry.file.size)}
                     </span>
                     {!disabled ? (
@@ -894,7 +894,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                           <p className="truncate text-[13px] font-medium tracking-[-0.01em] text-neutral-900">
                             {entry.file.name}
                           </p>
-                          <p className="mt-0.5 font-mono text-[11px] text-neutral-400 tabular-nums">
+                          <p className="mt-0.5 figures text-[11px] text-neutral-400 tabular-nums">
                             {formatFileSize(entry.file.size)}
                           </p>
                         </div>
@@ -939,7 +939,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                       <PlusDuotoneIcon className="h-4 w-4" />
                       <span>{dragging ? 'Release to add' : 'Add another'}</span>
                     </span>
-                    <span className="font-mono text-[11px] text-neutral-400 tabular-nums">
+                    <span className="figures text-[11px] text-neutral-400 tabular-nums">
                       {entries.length}/{safeMaxFiles}
                     </span>
                   </div>

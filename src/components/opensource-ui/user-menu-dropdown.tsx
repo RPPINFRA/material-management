@@ -455,11 +455,7 @@ export const UserMenuDropdown = forwardRef<HTMLDivElement, UserMenuDropdownProps
         ref={setRootRef}
         data-slot="user-menu-dropdown"
         data-state={isOpen ? 'open' : 'closed'}
-        className={cn(
-          'relative inline-block font-sans select-none',
-          isOpen ? 'z-30' : 'z-10',
-          className,
-        )}
+        className={cn('relative inline-block select-none', isOpen ? 'z-30' : 'z-10', className)}
         {...props}
       >
         <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">
@@ -679,7 +675,7 @@ export const UserMenuDropdown = forwardRef<HTMLDivElement, UserMenuDropdownProps
                   {item.kbd ? (
                     <kbd
                       className={cn(
-                        'relative z-10 shrink-0 font-mono text-[10.5px] font-normal transition-colors duration-150',
+                        'relative z-10 shrink-0 figures text-[10.5px] font-normal transition-colors duration-150',
                         item.danger
                           ? 'text-red-400/80'
                           : isHighlighted

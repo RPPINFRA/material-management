@@ -36,7 +36,7 @@ export function ThermalReceiptCard({
   className,
 }: ThermalReceiptCardProps) {
   return (
-    <div className={cn('w-full max-w-xs py-2 font-mono', className)}>
+    <div className={cn('w-full max-w-xs py-2 figures', className)}>
       <div
         className="relative px-5 py-6 text-neutral-800 shadow-[0_18px_40px_-18px_rgba(24,24,27,0.28),0_2px_8px_-2px_rgba(24,24,27,0.08)]"
         style={{ backgroundColor: PAPER }}

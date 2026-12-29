@@ -42,7 +42,7 @@ export function SlipsTable({ slips, action, showSite = false, renderIssued }: Sl
       note={
         <>
           {found.length} {found.length === 1 ? 'slip' : 'slips'},{' '}
-          <span className="font-mono text-neutral-700">₹{formatPaise(total)}</span> with GST
+          <span className="figures text-neutral-700">₹{formatPaise(total)}</span> with GST
         </>
       }
       action={
@@ -127,7 +127,7 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued }: SlipRowProp
           </button>
         </td>
         <td>
-          <span className="block font-mono text-xs font-medium">{name}</span>
+          <span className="block figures text-xs font-medium">{name}</span>
           <span className="block text-xs text-neutral-500">{formatDate(receipt.receivedDate)}</span>
         </td>
         <td className="font-medium whitespace-normal! max-md:hidden">{receipt.supplier}</td>
@@ -189,19 +189,19 @@ function SlipLines({
             <dl className="mt-3 grid grid-cols-3 gap-3 text-xs">
               <div>
                 <dt className="text-neutral-500">Received</dt>
-                <dd className="mt-1 font-mono text-[13px]">
+                <dd className="mt-1 figures text-[13px]">
                   {formatQty(item.received)} {item.unit}
                 </dd>
               </div>
               <div>
                 <dt className="text-neutral-500">Issued</dt>
-                <dd className="mt-1 font-mono text-[13px]">
+                <dd className="mt-1 figures text-[13px]">
                   {renderIssued ? renderIssued(line) : formatQty(item.issued)}
                 </dd>
               </div>
               <div>
                 <dt className="text-neutral-500">Stock</dt>
-                <dd className="mt-1 font-mono text-[13px] font-semibold">{formatQty(stock)}</dd>
+                <dd className="mt-1 figures text-[13px] font-semibold">{formatQty(stock)}</dd>
               </div>
             </dl>
           </li>

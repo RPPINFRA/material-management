@@ -388,7 +388,7 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
         data-error={hasError || undefined}
         data-open={open || undefined}
         className={cn(
-          'relative w-full max-w-sm font-sans select-none',
+          'relative w-full max-w-sm select-none',
           open ? 'z-30' : 'z-10',
           containerClassName,
         )}
@@ -541,7 +541,7 @@ export const SelectFieldInput = forwardRef<HTMLButtonElement, SelectFieldInputPr
             onKeyDown={handleTriggerKeyDown}
             style={{ borderRadius: visualTriggerRadius }}
             className={cn(
-              'relative z-20 flex h-11 w-full cursor-pointer items-center justify-between gap-2.5 bg-transparent px-3.5 text-left font-sans text-base outline-none md:text-sm',
+              'relative z-20 flex h-11 w-full cursor-pointer items-center justify-between gap-2.5 bg-transparent px-3.5 text-left text-base outline-none md:text-sm',
               'disabled:cursor-not-allowed disabled:opacity-55',
               className,
             )}

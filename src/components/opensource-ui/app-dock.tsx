@@ -558,7 +558,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
       <div
         ref={ref}
         data-slot="app-dock"
-        className={cx('relative overflow-visible pt-10 font-sans', className)}
+        className={cx('relative overflow-visible pt-10 ', className)}
         {...props}
       >
         <LayoutGroup id={`app-dock-group-${safeId}`}>

@@ -66,7 +66,7 @@ function StockTable({ lines }: { lines: Line[] }) {
       note={
         <>
           {formatQty(materials.length)} materials, stock worth{' '}
-          <span className="font-mono text-neutral-700">₹{formatPaise(value)}</span> without GST
+          <span className="figures text-neutral-700">₹{formatPaise(value)}</span> without GST
         </>
       }
       action={
@@ -114,7 +114,7 @@ function StockTable({ lines }: { lines: Line[] }) {
                     {formatQty(material.stock)} {material.unit}
                   </td>
                   <td>
-                    <span className="inline-flex items-center gap-2 font-mono text-xs">
+                    <span className="inline-flex items-center gap-2 figures text-xs">
                       <span className="h-1.5 w-16 rounded-full bg-neutral-100">
                         <span
                           className="block h-full rounded-full bg-neutral-800"

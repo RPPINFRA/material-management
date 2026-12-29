@@ -164,7 +164,7 @@ export const SwitchFieldInput = forwardRef<HTMLButtonElement, SwitchFieldInputPr
         data-slot="switch-field-input"
         data-error={hasError || undefined}
         data-checked={isOn || undefined}
-        className={cn('w-full max-w-sm font-sans select-none', containerClassName)}
+        className={cn('w-full max-w-sm select-none', containerClassName)}
       >
         {name || required ? (
           <input

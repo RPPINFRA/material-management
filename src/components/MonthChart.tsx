@@ -32,7 +32,7 @@ export function MonthChart({ months }: { months: Month[] }) {
         ))}
       </ul>
       <div className="grid grid-cols-[auto_1fr] gap-x-2.5" role="group" aria-label="Value by month">
-        <div className="relative h-56 w-14 font-mono text-[11px]! text-right text-xs text-neutral-500">
+        <div className="relative h-56 w-14 figures text-[11px]! text-right text-xs text-neutral-500">
           {ticks.map((tick) => (
             <span
               key={tick}
@@ -74,7 +74,7 @@ export function MonthChart({ months }: { months: Month[] }) {
                   {SERIES.map(({ key, label, color }) => (
                     <span key={key} className="flex items-center gap-2">
                       <span className={`h-0.5 w-3.5 ${color}`} />
-                      <b className="font-mono font-medium">₹{formatPaise(month[key])}</b> {label}
+                      <b className="figures font-medium">₹{formatPaise(month[key])}</b> {label}
                     </span>
                   ))}
                 </span>

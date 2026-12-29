@@ -330,7 +330,7 @@ export const FilterSortDropdown = forwardRef<HTMLDivElement, FilterSortDropdownP
       <div
         ref={setRootRef}
         data-slot="filter-menu"
-        className={cn('relative inline-flex items-center font-sans select-none', className)}
+        className={cn('relative inline-flex items-center select-none', className)}
         {...props}
       >
         <LayoutGroup id={`filter-bar-group-${safeId}`}>

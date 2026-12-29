@@ -36,7 +36,7 @@ export function FirstSteps({ hasSite, hasSiteLogin }: FirstStepsProps) {
               className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-t border-neutral-100 py-5"
             >
               <span
-                className={`grid size-9 place-items-center rounded-full font-mono text-sm ${step.done ? 'bg-emerald-50 text-emerald-700' : isCurrent ? 'bg-neutral-950 text-white' : 'bg-neutral-100 text-neutral-500'}`}
+                className={`grid size-9 place-items-center rounded-full figures text-sm ${step.done ? 'bg-emerald-50 text-emerald-700' : isCurrent ? 'bg-neutral-950 text-white' : 'bg-neutral-100 text-neutral-500'}`}
                 aria-hidden="true"
               >
                 {step.done ? '✓' : index + 1}

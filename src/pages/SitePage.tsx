@@ -100,7 +100,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   return (
     <>
       <input
-        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 font-mono text-[13px] outline-none hover:bg-[#eeece6] focus:bg-white focus:shadow-[0_0_0_1.5px_#171717] aria-invalid:bg-red-50"
+        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 figures text-[13px] outline-none hover:bg-[#eeece6] focus:bg-white focus:shadow-[0_0_0_1.5px_#171717] aria-invalid:bg-red-50"
         type="number"
         inputMode="decimal"
         min="0"
@@ -124,7 +124,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
         <p
           id={errorId}
           role="alert"
-          className="mt-3 max-w-44 font-sans text-xs font-medium whitespace-normal text-red-600"
+          className="mt-3 max-w-44 text-xs font-medium whitespace-normal text-red-600"
         >
           {error}
         </p>

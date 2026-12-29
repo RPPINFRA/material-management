@@ -637,7 +637,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
         ref={ref}
         data-slot="date-range-picker-card"
         className={cx(
-          'w-[308px] max-w-full overflow-hidden rounded-[20px] bg-white p-5 font-sans text-neutral-900 select-none',
+          'w-[308px] max-w-full overflow-hidden rounded-[20px] bg-white p-5 text-neutral-900 select-none',
           'shadow-[0_20px_50px_-14px_rgba(15,23,42,0.10),0_4px_14px_-4px_rgba(15,23,42,0.05)]',
           className,
         )}

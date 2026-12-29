@@ -243,7 +243,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
     <div
       data-slot="search-input"
       data-error={hasError || undefined}
-      className={cn('w-full max-w-sm font-sans', containerClassName)}
+      className={cn('w-full max-w-sm ', containerClassName)}
     >
       <label htmlFor={inputId} className="sr-only">
         {label}
@@ -303,7 +303,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
           onKeyDown={handleKeyDown}
           onInvalid={handleInvalid}
           className={cn(
-            'h-full min-w-0 flex-1 bg-transparent px-2.5 font-sans text-base text-neutral-900 outline-none placeholder:text-neutral-400 md:text-sm',
+            'h-full min-w-0 flex-1 bg-transparent px-2.5 text-base text-neutral-900 outline-none placeholder:text-neutral-400 md:text-sm',
             '[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
             'disabled:cursor-not-allowed disabled:text-neutral-400',
             AUTOFILL_CLEAR,

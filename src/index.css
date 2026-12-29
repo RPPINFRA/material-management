@@ -1,13 +1,9 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist/wght.css';
-@import '@fontsource-variable/geist-mono/wght.css';
-@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource-variable/google-sans-flex/wght.css';
 @import '@fontsource-variable/anek-tamil/wght.css';
 
 @theme {
-  --font-sans: 'Geist Variable', 'Anek Tamil Variable', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', 'Geist Variable', Georgia, serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+  --font-sans: var(--app-font), 'Anek Tamil Variable', system-ui, sans-serif;
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --color-field: #f4f3ef;
   --color-received: #2b7fff;
@@ -15,8 +11,15 @@
   --color-stock: #009966;
 }
 
+@utility figures {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--figure-spacing);
+}
+
 @layer base {
   :root {
+    --app-font: 'Google Sans Flex Variable';
+    --figure-spacing: -0.03em;
     overflow-x: clip;
     color-scheme: light;
   }
@@ -27,7 +30,7 @@
   }
 
   h1 {
-    @apply font-serif text-4xl leading-tight font-normal tracking-[-0.01em] md:text-5xl;
+    @apply text-3xl leading-tight font-semibold tracking-[-0.03em] md:text-[2.5rem];
   }
 
   h2 {
@@ -86,7 +89,7 @@
     }
 
     & .num {
-      @apply text-right font-mono text-xs tabular-nums;
+      @apply figures text-right text-[13px];
     }
   }
 

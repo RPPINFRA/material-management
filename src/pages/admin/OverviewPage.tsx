@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router';
 import { BackupNotice } from '../../components/BackupNotice';
 import { Card } from '../../components/Card';
 import { MonthChart } from '../../components/MonthChart';
-import { Rupee } from '../../components/Rupee';
 import { ThermalReceiptCard } from '../../components/opensource-ui/thermal-receipt-card';
 import {
   countSlips,
@@ -67,18 +66,16 @@ function Headline({ lines }: { lines: Line[] }) {
   ];
   return (
     <div className="grid gap-7">
-      <h1 className="text-[clamp(2.1rem,5vw,3.9rem)]! leading-[1.14]!">
+      <h1 className="text-[clamp(1.4rem,3.45vw,2.7rem)]! leading-[1.3]!">
         <span className="block">
           <span className="marker" style={marker('#a5f3fc')}>
-            <Rupee />
-            {formatWholeRupees(value)}
+            ₹{formatWholeRupees(value)}
           </span>{' '}
           of material received,
         </span>
         <span className="block">
           <span className="marker" style={marker('#a7f3d0')}>
-            <Rupee />
-            {formatWholeRupees(stockValue)}
+            ₹{formatWholeRupees(stockValue)}
           </span>{' '}
           still in stock.
         </span>
@@ -98,7 +95,7 @@ function Headline({ lines }: { lines: Line[] }) {
             <div key={label} className="flex items-center gap-2">
               <span className={`size-2 rounded-full ${color}`} />
               <dt className="text-neutral-600">{label}</dt>
-              <dd className="font-mono">
+              <dd className="figures">
                 ₹{formatWholeRupees(paise)}, {percent}%
               </dd>
             </div>
@@ -143,7 +140,7 @@ function Shortages({ lines }: { lines: Line[] }) {
           'Every delivery has at least the quantity on its bill.'
         ) : (
           <>
-            <span className="font-mono text-rose-700">₹{formatPaise(total)}</span> billed but not
+            <span className="figures text-rose-700">₹{formatPaise(total)}</span> billed but not
             delivered, on {shortages.length} {shortages.length === 1 ? 'line' : 'lines'}
           </>
         )
@@ -153,13 +150,13 @@ function Shortages({ lines }: { lines: Line[] }) {
         {shortages.slice(0, TOP).map(({ line, missing, value }) => (
           <li key={line.item.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3">
             <span className="text-[13px] font-medium">{line.item.material}</span>
-            <span className="text-right font-mono text-xs font-medium text-rose-700">
+            <span className="text-right figures text-xs font-medium text-rose-700">
               −{formatQty(missing)} {line.item.unit}
             </span>
             <span className="text-xs text-neutral-500">
               {line.receipt.supplier}, {formatMrlNo(line.receipt.mrlNo)}, {line.siteName}
             </span>
-            <span className="text-right font-mono text-xs text-neutral-500">
+            <span className="text-right figures text-xs text-neutral-500">
               ₹{formatPaise(value)}
             </span>
           </li>
@@ -188,7 +185,7 @@ function TopStock({ lines }: { lines: Line[] }) {
           <li key={material.key} className="grid gap-2 py-3">
             <div className="flex justify-between gap-4">
               <span className="text-[13px] font-medium">{material.material}</span>
-              <span className="font-mono text-xs">
+              <span className="figures text-xs">
                 {formatQty(material.stock)} {material.unit}
               </span>
             </div>
@@ -199,7 +196,7 @@ function TopStock({ lines }: { lines: Line[] }) {
                   style={{ width: `${(material.stockValue / largest) * 100}%` }}
                 />
               </span>
-              <span className="w-24 text-right font-mono text-xs text-neutral-500">
+              <span className="w-24 text-right figures text-xs text-neutral-500">
                 ₹{formatWholeRupees(material.stockValue)}
               </span>
             </div>

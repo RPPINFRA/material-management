@@ -238,7 +238,7 @@ export const PasswordFieldInput = forwardRef<HTMLInputElement, PasswordFieldInpu
       <div
         data-slot="password-field-input"
         data-error={hasError || undefined}
-        className={cn('w-full max-w-sm font-sans', containerClassName)}
+        className={cn('w-full max-w-sm ', containerClassName)}
       >
         <div className="mb-1.5 flex items-baseline justify-between gap-2">
           <label
@@ -325,7 +325,7 @@ export const PasswordFieldInput = forwardRef<HTMLInputElement, PasswordFieldInpu
             onPaste={handlePaste}
             onInvalid={handleInvalid}
             className={cn(
-              'h-full min-w-0 flex-1 bg-transparent px-2.5 font-sans text-base text-neutral-900 outline-none placeholder:text-neutral-400 md:text-sm',
+              'h-full min-w-0 flex-1 bg-transparent px-2.5 text-base text-neutral-900 outline-none placeholder:text-neutral-400 md:text-sm',
               'disabled:cursor-not-allowed disabled:text-neutral-400',
               AUTOFILL_CLEAR,
               className,

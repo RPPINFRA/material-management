@@ -43,7 +43,7 @@ function ChangeTable({ lines, changes }: ReportData) {
                   <td>{formatDateTime(change.at)}</td>
                   <td>{line.siteName}</td>
                   <td className="min-w-40 font-medium whitespace-normal!">{line.item.material}</td>
-                  <td className="font-mono text-xs">{formatMrlNo(line.receipt.mrlNo)}</td>
+                  <td className="figures text-xs">{formatMrlNo(line.receipt.mrlNo)}</td>
                   <td className="num font-semibold!">
                     {difference > 0 ? '+' : '−'}
                     {formatQty(Math.abs(difference))} {line.item.unit}
