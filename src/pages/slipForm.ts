@@ -1,4 +1,4 @@
-import type { NewReceipt } from '../data/types';
+import type { NewReceipt, Receipt } from '../data/types';
 import { today } from '../lib/format';
 import { cleanGstNo } from '../lib/gst';
 import { gstInPaise, valueInPaise } from '../lib/money';
@@ -22,22 +22,6 @@ export type SlipForm = Record<
   string
 > & { registered: boolean; items: ItemForm[] };
 
-export const UNITS = [
-  'MT',
-  'Kg',
-  'mts',
-  'unit',
-  'nos',
-  'bag',
-  'coil',
-  'ltr',
-  'pac',
-  'cum',
-  'cft',
-  'set',
-  'sqft',
-  'pair',
-];
 export const GST_RATES = ['5', '12', '18'];
 
 export const emptyItem = (): ItemForm => ({
@@ -68,6 +52,34 @@ export const emptySlip = (place: string): SlipForm => ({
   items: [emptyItem()],
 });
 
+export const toSlipForm = (receipt: Receipt): SlipForm => ({
+  mrlNo: receipt.mrlNo,
+  receivedDate: receipt.receivedDate,
+  place: receipt.place,
+  billNo: receipt.billNo,
+  billDate: receipt.billDate,
+  poNo: receipt.poNo,
+  poDate: receipt.poDate,
+  supplier: receipt.supplier,
+  registered: receipt.registered,
+  supplierGst: receipt.supplierGst,
+  transport: receipt.transport,
+  unloading: receipt.unloading,
+  items: receipt.items.map(
+    ({ id, material, unit, billQty, received, rate, gst, tcNo, remarks }) => ({
+      id,
+      material,
+      unit,
+      billQty: String(billQty),
+      received: String(received),
+      rate: String(rate),
+      gst: String(gst),
+      tcNo,
+      remarks,
+    }),
+  ),
+});
+
 const toNumber = (text: string) => (text.trim() === '' ? NaN : Number(text));
 
 export const toNewReceipt = (form: SlipForm): NewReceipt => ({
@@ -77,6 +89,7 @@ export const toNewReceipt = (form: SlipForm): NewReceipt => ({
   supplier: form.supplier.trim(),
   supplierGst: cleanGstNo(form.supplierGst),
   items: form.items.map((item) => ({
+    id: item.id,
     material: item.material,
     unit: item.unit,
     billQty: toNumber(item.billQty),

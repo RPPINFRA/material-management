@@ -1,17 +1,19 @@
-import type { IssueChange } from '../data/types';
+import type { IssueChange, Material } from '../data/types';
 import { formatDateTime, formatMonth, formatMrlNo } from './format';
 import { roundQty } from './money';
 import {
   findShortages,
   joinChanges,
+  listCorrections,
+  reportStock,
   statusOf,
-  stockStatus,
-  sumByMaterial,
   sumByMonth,
   sumBySite,
   sumBySupplier,
   sumLines,
   type Line,
+  type Slip,
+  type StockRow,
 } from './report';
 import { columnName, toXlsx, type Cell, type Row, type Sheet, type Style } from './xlsx';
 
@@ -224,15 +226,18 @@ const SLIP_COLUMNS: Column<Line>[] = [
   { title: 'PO number', width: 14, read: (line) => line.receipt.poNo },
   { title: 'PO date', width: 13, kind: 'date', read: (line) => dateSerial(line.receipt.poDate) },
   { title: 'Supplier GST number', width: 21, read: (line) => line.receipt.supplierGst },
+  { title: 'Place', width: 16, read: (line) => line.receipt.place },
+  { title: 'Transport', width: 18, read: (line) => line.receipt.transport },
+  { title: 'Unloading site', width: 18, read: (line) => line.receipt.unloading },
   { title: 'Test certificate', width: 17, read: (line) => line.item.tcNo },
   { title: 'Remarks', width: 28, read: (line) => line.item.remarks },
 ];
 
-const STOCK_COLUMNS: Column<ReturnType<typeof sumByMaterial>[number]>[] = [
+const STOCK_COLUMNS: Column<StockRow>[] = [
   { title: 'Material', width: 32, read: (row) => row.material, style: () => ({ bold: true }) },
   { title: 'Sites', width: 38, read: (row) => row.sites.join(', ') },
   { title: 'Unit', width: 9, read: (row) => row.unit },
-  { title: 'Status', width: 14, kind: 'status', read: stockStatus },
+  { title: 'Status', width: 14, kind: 'status', read: (row) => row.status },
   { title: 'Received', width: 13, kind: 'quantity', read: (row) => row.received },
   { title: 'Issued', width: 13, kind: 'quantity', read: (row) => row.issued },
   {
@@ -248,6 +253,7 @@ const STOCK_COLUMNS: Column<ReturnType<typeof sumByMaterial>[number]>[] = [
     kind: 'share',
     read: (row) => (row.received > 0 ? row.stock / row.received : 0),
   },
+  { title: 'Low below', width: 13, kind: 'quantity', read: (row) => row.limit ?? '' },
   {
     title: 'Stock value ₹',
     width: 18,
@@ -328,6 +334,36 @@ const ISSUE_COLUMNS: Column<ReturnType<typeof joinChanges>[number]>[] = [
   { title: 'Received', width: 13, kind: 'quantity', read: ({ line }) => line.item.received },
   { title: 'Changed by', width: 24, read: ({ change }) => change.byName },
 ];
+
+interface Correction {
+  slip: Slip;
+  at: string;
+  byName: string;
+  kind: string;
+  reason: string;
+  change: { what: string; before: string; after: string };
+}
+
+const CORRECTION_COLUMNS: Column<Correction>[] = [
+  { title: 'When', width: 24, kind: 'time', read: ({ at }) => toSerial(Date.parse(at) + INDIA_MS) },
+  { title: 'MRL number', width: 17, read: ({ slip }) => formatMrlNo(slip.receipt.mrlNo) },
+  { title: 'Site', width: 18, read: ({ slip }) => slip.siteName },
+  { title: 'What was done', width: 16, read: ({ kind }) => kind, style: () => ({ bold: true }) },
+  { title: 'Field', width: 32, read: ({ change }) => change.what },
+  { title: 'Before', width: 30, read: ({ change }) => change.before },
+  { title: 'After', width: 30, read: ({ change }) => change.after },
+  { title: 'Reason', width: 30, read: ({ reason }) => reason },
+  { title: 'Changed by', width: 22, read: ({ byName }) => byName },
+];
+
+const KINDS = { corrected: 'Corrected', cancelled: 'Cancelled', restored: 'Restored' };
+
+const toCorrections = (lines: Line[]): Correction[] =>
+  listCorrections(lines).flatMap(({ slip, entry }) =>
+    (entry.changes.length > 0 ? entry.changes : [{ what: '', before: '', after: '' }]).map(
+      (change) => ({ ...entry, slip, change, kind: KINDS[entry.kind] }),
+    ),
+  );
 
 export interface ReportScope {
   sites: string;
@@ -521,16 +557,24 @@ function summarySheet(
   };
 }
 
+export interface WorkbookData {
+  lines: Line[];
+  allLines: Line[];
+  cancelled: Line[];
+  changes: IssueChange[];
+  materials: Material[];
+  scope: ReportScope;
+}
+
 export function createWorkbook(
-  lines: Line[],
-  changes: IssueChange[],
-  scope: ReportScope,
+  { lines, allLines, cancelled, changes, materials, scope }: WorkbookData,
   logo: Uint8Array,
   madeAt = new Date(),
 ): Uint8Array<ArrayBuffer> {
   const note = describeScope(scope);
   const shortages = findShortages(lines);
   const history = joinChanges(lines, changes);
+  const corrections = toCorrections([...lines, ...cancelled]);
   const sheets = [
     summarySheet(lines, changes, scope, madeAt, logo),
     listSheet({ name: 'Slips', color: BLUE, note, columns: SLIP_COLUMNS, rows: lines }),
@@ -539,7 +583,7 @@ export function createWorkbook(
       color: GREEN,
       note,
       columns: STOCK_COLUMNS,
-      rows: sumByMaterial(lines),
+      rows: reportStock(lines, allLines, materials),
       bar: 'Left',
     }),
     ...(shortages.length > 0
@@ -561,6 +605,17 @@ export function createWorkbook(
             note,
             columns: ISSUE_COLUMNS,
             rows: history,
+          }),
+        ]
+      : []),
+    ...(corrections.length > 0
+      ? [
+          listSheet({
+            name: 'Corrections',
+            color: '64748B',
+            note,
+            columns: CORRECTION_COLUMNS,
+            rows: corrections,
           }),
         ]
       : []),

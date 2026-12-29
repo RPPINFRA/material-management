@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { Link, useLocation } from 'react-router';
 import { BackupNotice } from '../../components/BackupNotice';
 import { Card } from '../../components/Card';
 import { MonthChart } from '../../components/MonthChart';
@@ -13,7 +12,6 @@ import {
 } from '../../lib/format';
 import {
   findShortages,
-  sumByMaterial,
   sumByMonth,
   sumBySite,
   sumBySupplier,
@@ -44,9 +42,8 @@ export function OverviewPage() {
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2">
             <Shortages lines={lines} />
-            <TopStock lines={lines} />
+            <SiteTable lines={lines} />
           </div>
-          <SiteTable lines={lines} />
         </>
       )}
     </ReportPage>
@@ -150,47 +147,6 @@ function Shortages({ lines }: { lines: Line[] }) {
             <span className="text-right figures text-xs text-neutral-500">
               ₹{formatPaise(value)}
             </span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-function TopStock({ lines }: { lines: Line[] }) {
-  const { search } = useLocation();
-  const materials = sumByMaterial(lines).filter(({ stock }) => stock > 0);
-  const largest = materials[0]?.stockValue ?? 1;
-  return (
-    <Card
-      title="Most valuable stock"
-      note="Without GST"
-      action={
-        <Link className="link text-xs" to={{ pathname: '/admin/stock', search }}>
-          See all stock
-        </Link>
-      }
-    >
-      <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
-        {materials.slice(0, TOP).map((material) => (
-          <li key={material.key} className="grid gap-2 py-3">
-            <div className="flex justify-between gap-4">
-              <span className="text-body font-medium">{material.material}</span>
-              <span className="figures text-xs">
-                {formatQty(material.stock)} {material.unit}
-              </span>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="h-1.5 flex-1 rounded-full bg-neutral-100">
-                <span
-                  className="block h-full fill-stock rounded-full"
-                  style={{ width: `${(material.stockValue / largest) * 100}%` }}
-                />
-              </span>
-              <span className="w-24 text-right figures text-xs text-neutral-500">
-                ₹{formatWholeRupees(material.stockValue)}
-              </span>
-            </div>
           </li>
         ))}
       </ul>

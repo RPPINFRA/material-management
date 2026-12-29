@@ -112,3 +112,11 @@ export const SupplierIcon = () => (
     <circle cx="17" cy="17.5" r="2" />
   </Icon>
 );
+
+export const TourIcon = () => (
+  <Icon>
+    <circle cx="10" cy="10" r="7.5" fill="currentColor" fillOpacity="0.14" stroke="none" />
+    <circle cx="10" cy="10" r="7.5" />
+    <path d="m13 7-1.7 4.3L7 13l1.7-4.3z" />
+  </Icon>
+);

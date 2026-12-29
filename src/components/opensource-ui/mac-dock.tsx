@@ -47,6 +47,7 @@ function DockIcon({ item, isActive, isStill, pillId, pointerY }: DockIconProps) 
   return (
     <Link
       to={item.href}
+      data-tour={`dock:${item.id}`}
       aria-label={item.title}
       aria-current={isActive ? 'page' : undefined}
       onMouseEnter={() => setIsPointed(true)}

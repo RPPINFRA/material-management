@@ -13,6 +13,17 @@ const receipt: Receipt = {
   mrlKey: 'mrl/001',
   createdAt: '2026-12-28T00:00:00.000Z',
   createdBy: '',
+  cancelled: false,
+  history: [
+    {
+      id: 'h1',
+      at: '2026-12-28T07:00:00.000Z',
+      byName: 'Ravi',
+      kind: 'corrected',
+      reason: 'Read again',
+      changes: [{ what: 'Bill number', before: '7', after: '1' }],
+    },
+  ],
   items: [
     { ...newItem({ material: '=1+1', billQty: 12 }), id: 'i1', issued: 4 },
     { ...newItem({ material: 'Valve', gst: 5.5 }), id: 'i2', issued: 0 },
@@ -30,14 +41,26 @@ const change = {
 const scope = { sites: 'North', dates: 'Any date', words: '' };
 
 function open(changes = [change], only = lines) {
-  const files = unzipSync(createWorkbook(only, changes, scope, new Uint8Array([1])));
+  const files = unzipSync(
+    createWorkbook(
+      { lines: only, allLines: only, cancelled: [], materials: [], changes, scope },
+      new Uint8Array([1]),
+    ),
+  );
   return Object.fromEntries(Object.entries(files).map(([path, data]) => [path, strFromU8(data)]));
 }
 
 it('writes a sheet for each report and valid XML', () => {
   const files = open();
   const names = [...files['xl/workbook.xml']!.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1]);
-  expect(names).toEqual(['Summary', 'Slips', 'Stock', 'Received short', 'Issue history']);
+  expect(names).toEqual([
+    'Summary',
+    'Slips',
+    'Stock',
+    'Received short',
+    'Issue history',
+    'Corrections',
+  ]);
   for (const [path, xml] of Object.entries(files)) {
     if (path.endsWith('.png')) continue;
     const parsed = new DOMParser().parseFromString(xml, 'application/xml');

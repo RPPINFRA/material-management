@@ -147,7 +147,10 @@ function AccountForm({ legend, action, onSubmit, children }: AccountFormProps) {
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form
+      {...(action === 'Add site' && { 'data-tour': 'add-site' })}
+      onSubmit={(event) => void submit(event)}
+    >
       <fieldset
         className="grid min-w-0 gap-4 rounded-2xl p-5 shadow-[0_0_0_1px_var(--color-neutral-200),0_16px_36px_-24px_rgba(24,24,27,0.2)]"
         disabled={busy}

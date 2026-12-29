@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { listUsers } from '../data/accounts';
 import { getMeta, setMeta } from '../data/db';
-import { chooseLogo, LOGOS, useLogo } from '../logoChoice';
 import { setTheme, useTheme } from '../theme';
 import { fillWithSampleData } from './startDemo';
 
@@ -43,7 +42,6 @@ export function DemoBar() {
       aria-label="Demo"
       className="paper sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 bg-neutral-950 px-3 py-2 text-xs text-[#fff]"
     >
-      <Choice label="Logo" options={LOGOS} value={useLogo()} onChange={chooseLogo} />
       <Choice
         label="Mode"
         options={MODES}

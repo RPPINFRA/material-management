@@ -4,14 +4,16 @@ import { AppShell } from './components/AppShell';
 import { getProfile, hasUsers } from './data/accounts';
 import type { Profile } from './data/types';
 import { AccountsPage } from './pages/admin/AccountsPage';
-import { IssuesPage } from './pages/admin/IssuesPage';
+import { HistoryPage } from './pages/admin/HistoryPage';
 import { OverviewPage } from './pages/admin/OverviewPage';
 import { SlipsPage } from './pages/admin/SlipsPage';
 import { StockPage } from './pages/admin/StockPage';
+import { EditSlipPage } from './pages/EditSlipPage';
 import { ErrorPage, NotFoundPage } from './pages/MessagePages';
 import { NewSlipPage } from './pages/NewSlipPage';
 import { SetUpPage, SignInPage } from './pages/SignInPages';
 import { SitePage } from './pages/SitePage';
+import { Tour } from './tour/Tour';
 import { SessionContext, useSession } from './session';
 
 const HOME = { admin: '/admin', site: '/site' } as const;
@@ -27,6 +29,7 @@ function Root() {
   return (
     <SessionContext value={session}>
       <Outlet />
+      <Tour />
       <ScrollRestoration />
     </SessionContext>
   );
@@ -58,6 +61,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <SitePage /> },
           { path: 'new', element: <NewSlipPage /> },
+          { path: 'edit/:id', element: <EditSlipPage /> },
         ],
       },
       {
@@ -67,7 +71,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <OverviewPage /> },
           { path: 'stock', element: <StockPage /> },
           { path: 'slips', element: <SlipsPage /> },
-          { path: 'issues', element: <IssuesPage /> },
+          { path: 'issues', element: <HistoryPage /> },
           { path: 'accounts', element: <AccountsPage /> },
           {
             path: 'backup',

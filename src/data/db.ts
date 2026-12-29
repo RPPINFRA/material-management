@@ -34,6 +34,22 @@ class AppDatabase extends Dexie {
       drafts: 'userKey',
       meta: 'key',
     });
+    this.version(2).upgrade(async (transaction) => {
+      await transaction
+        .table<Receipt>('receipts')
+        .toCollection()
+        .modify((receipt) => {
+          receipt.cancelled = false;
+          receipt.history = [];
+        });
+      await transaction
+        .table<Material>('materials')
+        .toCollection()
+        .modify((material) => {
+          material.limits = {};
+          material.limitsAt = '';
+        });
+    });
   }
 }
 

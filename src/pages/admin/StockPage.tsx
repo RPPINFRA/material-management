@@ -1,32 +1,33 @@
 import { useState } from 'react';
 import { Card } from '../../components/Card';
+import { QuantityInput } from '../../components/QuantityInput';
 import { SegmentTabs } from '../../components/opensource-ui/segment-tabs';
 import { ShowMore } from '../../components/ShowMore';
 import { StatusBadge } from '../../components/StatusBadge';
+import { setLowLimit } from '../../data/materials';
 import { formatPaise, formatQty } from '../../lib/format';
-import { stockStatus, sumByMaterial, type Line } from '../../lib/report';
-import { ReportPage } from './ReportPage';
+import { reportStock, type StockRow } from '../../lib/report';
+import { ReportPage, type ReportData } from './ReportPage';
 
 const PAGE_SIZE = 100;
 const TABS = ['All', 'In stock', 'Low', 'Used up'] as const;
 type Tab = (typeof TABS)[number];
-type Material = ReturnType<typeof sumByMaterial>[number];
+type Material = StockRow;
 type SortKey = 'material' | 'stock' | 'stockValue';
 
 export function StockPage() {
-  return <ReportPage title="Stock">{({ lines }) => <StockTable lines={lines} />}</ReportPage>;
+  return <ReportPage title="Stock">{(data) => <StockTable {...data} />}</ReportPage>;
 }
 
-function StockTable({ lines }: { lines: Line[] }) {
+function StockTable({ lines, allLines, materials: known }: ReportData) {
   const [tab, setTab] = useState<Tab>('All');
   const [sort, setSort] = useState<{ key: SortKey; isUp: boolean }>({
     key: 'stockValue',
     isUp: false,
   });
   const [shown, setShown] = useState(PAGE_SIZE);
-  const all = sumByMaterial(lines);
-  const isIn = (material: Material, wanted: Tab) =>
-    wanted === 'All' || stockStatus(material) === wanted;
+  const all = reportStock(lines, allLines, known);
+  const isIn = (material: Material, wanted: Tab) => wanted === 'All' || material.status === wanted;
   const materials = all
     .filter((material) => isIn(material, tab))
     .sort((a, b) => {
@@ -85,11 +86,12 @@ function StockTable({ lines }: { lines: Line[] }) {
               <th className="text-right">Issued</th>
               {sortHeader('stock', 'Stock', 'text-right')}
               <th>Left</th>
+              <th>Low below</th>
               {sortHeader('stockValue', 'Value ₹', 'text-right')}
             </tr>
           </thead>
           <tbody>
-            {materials.slice(0, shown).map((material) => {
+            {materials.slice(0, shown).map((material, index) => {
               const percent = Math.round((material.stock / material.received) * 100);
               return (
                 <tr key={material.key} className="hover:bg-neutral-50/80">
@@ -100,7 +102,7 @@ function StockTable({ lines }: { lines: Line[] }) {
                     </span>
                   </th>
                   <td>
-                    <StatusBadge>{stockStatus(material)}</StatusBadge>
+                    <StatusBadge>{material.status}</StatusBadge>
                   </td>
                   <td className="num">{formatQty(material.received)}</td>
                   <td className="num">{formatQty(material.issued)}</td>
@@ -118,6 +120,18 @@ function StockTable({ lines }: { lines: Line[] }) {
                       {percent}%
                     </span>
                   </td>
+                  <td>
+                    <span className="block w-28" {...(index === 0 && { 'data-tour': 'limit' })}>
+                      <QuantityInput
+                        label={`Low below, ${material.material}, ${material.unit}`}
+                        placeholder="25% left"
+                        value={material.limit}
+                        onSave={(quantity) =>
+                          setLowLimit(material.material, material.unit, quantity)
+                        }
+                      />
+                    </span>
+                  </td>
                   <td className="num">{formatPaise(material.stockValue)}</td>
                 </tr>
               );
@@ -125,6 +139,10 @@ function StockTable({ lines }: { lines: Line[] }) {
           </tbody>
         </table>
       </div>
+      <p className="pt-4 text-xs text-neutral-500">
+        Type a quantity under “Low below” to choose when a material counts as low. It is compared
+        with the stock of all sites together. Without one, low means less than a quarter is left.
+      </p>
       <div className="pt-4">
         <ShowMore shown={shown} total={materials.length} step={PAGE_SIZE} onMore={setShown} />
       </div>

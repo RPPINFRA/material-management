@@ -5,38 +5,58 @@ import { DateRangeFilter } from '../../components/DateRangeFilter';
 import { SearchInput } from '../../components/opensource-ui/search-input';
 import { SiteFilter } from '../../components/SiteFilter';
 import { listSites, listUsers } from '../../data/accounts';
+import { listMaterials } from '../../data/materials';
 import { listIssueChanges, listReceipts } from '../../data/receipts';
-import type { IssueChange, Site } from '../../data/types';
+import type { IssueChange, Material, Site } from '../../data/types';
 import { describeDates } from '../../lib/format';
 import type { ReportScope } from '../../lib/workbook';
-import { filterLines, NO_FILTER, toLines, type Filter, type Line } from '../../lib/report';
+import {
+  filterLines,
+  NO_FILTER,
+  toCancelledLines,
+  toLines,
+  type Filter,
+  type Line,
+} from '../../lib/report';
 import { FirstSteps } from './FirstSteps';
 
 export interface ReportData {
   lines: Line[];
+  allLines: Line[];
+  cancelled: Line[];
   changes: IssueChange[];
+  materials: Material[];
   scope: ReportScope;
 }
 
 interface ReportPageProps {
   title?: string;
   intro?: ReactNode;
+  showsCancelled?: boolean;
   children: (data: ReportData) => ReactNode;
 }
 
-export function ReportPage({ title, intro, children }: ReportPageProps) {
+export function ReportPage({ title, intro, showsCancelled = false, children }: ReportPageProps) {
   const [params, setParams] = useSearchParams();
   const data = useLiveQuery(async () => {
-    const [sites, users, receipts, changes] = await Promise.all([
+    const [sites, users, receipts, changes, materials] = await Promise.all([
       listSites(),
       listUsers(),
       listReceipts(),
       listIssueChanges(),
+      listMaterials(),
     ]);
-    return { sites, users, changes, lines: toLines(receipts, sites) };
+    return {
+      sites,
+      users,
+      changes,
+      materials,
+      lines: toLines(receipts, sites),
+      cancelledLines: toCancelledLines(receipts, sites),
+    };
   });
   if (!data) return <p className="text-sm text-neutral-500">Opening the slips…</p>;
-  const { sites, users, changes, lines } = data;
+  const { sites, users, changes, materials, lines, cancelledLines } = data;
 
   const filter: Filter = {
     words: params.get('words') ?? '',
@@ -55,8 +75,9 @@ export function ReportPage({ title, intro, children }: ReportPageProps) {
       { replace: true, preventScrollReset: true },
     );
   const found = filterLines(lines, filter);
+  const cancelled = filterLines(cancelledLines, filter);
 
-  if (lines.length === 0) {
+  if (lines.length === 0 && cancelledLines.length === 0) {
     return (
       <FirstSteps
         hasSite={sites.length > 0}
@@ -69,10 +90,13 @@ export function ReportPage({ title, intro, children }: ReportPageProps) {
       {intro}
       {title && <h1>{title}</h1>}
       <Filters filter={filter} sites={sites} onChange={setFilter} />
-      {found.length > 0 ? (
+      {found.length > 0 || (showsCancelled && cancelled.length > 0) ? (
         children({
           lines: found,
+          allLines: lines,
+          cancelled,
           changes,
+          materials,
           scope: {
             sites:
               sites
@@ -107,7 +131,7 @@ interface FiltersProps {
 
 function Filters({ filter, sites, onChange }: FiltersProps) {
   return (
-    <search className="on-page flex flex-wrap items-center gap-2.5">
+    <search data-tour="filters" className="on-page flex flex-wrap items-center gap-2.5">
       <SearchInput
         label="Search"
         aria-label="Search"

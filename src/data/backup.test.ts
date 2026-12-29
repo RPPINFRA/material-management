@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { clearDatabase, createSiteProfile, newItem, newReceipt } from '../test/helpers';
 import firstVersionBackup from '../test/first-version-backup.json';
 import { listSites } from './accounts';
-import { addBackup, countNewSlips, makeBackup } from './backup';
+import { addBackup, compareBackup, makeBackup } from './backup';
 import { parseBackup } from './backupFormat';
 import { getBackupStatus, markBackedUp } from './backupStatus';
 import { db } from './db';
@@ -32,7 +32,7 @@ it('combines the backups of several devices', async () => {
   for (const file of [north, south, sameSite, north]) await addBackup(parseBackup(file));
   expect(await listReceipts()).toHaveLength(3);
   expect((await listSites()).map((site) => site.name)).toEqual(['North', 'South']);
-  expect(await countNewSlips(parseBackup(north))).toBe(0);
+  expect(await compareBackup(parseBackup(north))).toEqual({ newSlips: 0, correctedSlips: 0 });
 });
 
 it('refuses different slips with one number at one site, and changes nothing', async () => {
@@ -95,7 +95,7 @@ describe('a wrong file', () => {
   it.each([
     ['not json', 'not a backup file'],
     ['{"app":"other","format":1}', 'not a backup of this app'],
-    ['{"app":"material-received-list","format":3}', 'newer version'],
+    ['{"app":"material-received-list","format":4}', 'newer version'],
     ['{"app":"material-received-list","format":2}', 'damaged'],
     [JSON.stringify({ ...firstVersionBackup, receipts: [] }), 'damaged'],
   ])('is refused: %s', (file, message) => {

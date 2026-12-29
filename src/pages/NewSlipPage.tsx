@@ -1,31 +1,37 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Field } from '../components/Field';
 import { GstField } from '../components/GstField';
 import { SelectFieldInput } from '../components/opensource-ui/select-field-input';
 import { SwitchFieldInput } from '../components/opensource-ui/switch-field-input';
 import { ThermalReceiptCard } from '../components/opensource-ui/thermal-receipt-card';
+import { correctReceipt } from '../data/corrections';
 import { messageOf, UserError } from '../data/errors';
+import { listMaterialUnits } from '../data/materials';
 import {
   deleteDraft,
+  findSameBill,
   getDraft,
   listMaterialNames,
   MAX_ITEMS,
   MAX_NUMBER,
   saveDraft,
+  SameBillError,
   saveReceipt,
   suggestMrlNo,
 } from '../data/receipts';
-import type { SiteProfile } from '../data/types';
-import { formatDate, formatPaise, formatQty, formatRate } from '../lib/format';
+import type { Receipt, SiteProfile } from '../data/types';
+import { cleanGstNo } from '../lib/gst';
+import { materialKey } from '../lib/materialKey';
+import { toUnit, UNITS } from '../lib/units';
+import { formatDate, formatMrlNo, formatPaise, formatQty, formatRate } from '../lib/format';
 import { useSiteProfile } from '../session';
 import {
   emptyItem,
   emptySlip,
   priceSlip,
   toNewReceipt,
-  UNITS,
   type ItemForm,
   type SlipForm,
 } from './slipForm';
@@ -53,7 +59,7 @@ export function NewSlipPage() {
       const form = { ...emptySlip(site.place), ...(draft as Partial<SlipForm> | undefined) };
       const items = form.items.map((item) => ({
         ...item,
-        unit: UNITS.find((unit) => unit.toLowerCase() === item.unit.toLowerCase()) ?? '',
+        unit: toUnit(item.unit) ?? '',
       }));
       setStart({ form: { ...form, items, mrlNo: form.mrlNo || suggested }, suggested });
     });
@@ -71,32 +77,53 @@ interface SlipEditorProps {
   profile: SiteProfile;
   start: SlipForm;
   suggested: string;
+  original?: Receipt;
 }
 
-function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
+export function SlipEditor({ profile, start, suggested, original }: SlipEditorProps) {
   const navigate = useNavigate();
   const materialListId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState(start);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<{ message: string; field?: string | undefined }>();
+  const [reason, setReason] = useState('');
+  const [sameBill, setSameBill] = useState<string>();
   const materialNames = useLiveQuery(listMaterialNames) ?? [];
+  const units = useLiveQuery(listMaterialUnits);
+  const { billNo, supplier } = form;
+  const supplierGst = form.registered ? cleanGstNo(form.supplierGst) : '';
+  const billNote = useLiveQuery(
+    () => findSameBill({ billNo, supplier, supplierGst }, original?.id),
+    [billNo, supplier, supplierGst, original?.id],
+  );
 
   useEffect(() => {
-    if (form === start || saving) return;
+    if (form === start || saving || original) return;
     const draft = { ...form, mrlNo: form.mrlNo === suggested ? '' : form.mrlNo };
     const timer = setTimeout(() => void saveDraft(profile.key, draft), DRAFT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [form, start, suggested, saving, profile.key]);
+  }, [form, start, suggested, saving, profile.key, original]);
 
   useEffect(() => {
     const input = error?.field && formRef.current?.elements.namedItem(error.field);
     if (input instanceof HTMLElement) input.focus();
   }, [error]);
 
-  const change = (changes: Partial<SlipForm>) => setForm({ ...form, ...changes });
+  const change = (changes: Partial<SlipForm>) => {
+    setForm({ ...form, ...changes });
+    setSameBill(undefined);
+  };
   const changeItem = (id: string, changes: Partial<ItemForm>) =>
     change({ items: form.items.map((item) => (item.id === id ? { ...item, ...changes } : item)) });
+
+  const unitOf = (material: string) => units?.get(materialKey(material));
+  const changeMaterial = (item: ItemForm, material: string) => {
+    const known = unitOf(material);
+    const isFilledIn = item.unit !== '' && item.unit === unitOf(item.material);
+    const unit = item.unit === '' || isFilledIn ? (toUnit(known ?? '') ?? '') : item.unit;
+    changeItem(item.id, { material, unit });
+  };
 
   const errorFor = (name: string) => (error?.field === name ? error.message : undefined);
   const slipField = (name: Exclude<keyof SlipForm, 'registered' | 'items'>) => ({
@@ -113,18 +140,27 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
       changeItem(item.id, { [name]: event.target.value }),
   });
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function save(allowSameBill = false) {
     if (saving) return;
     setSaving(true);
     setError(undefined);
+    setSameBill(undefined);
     try {
-      const saved = await saveReceipt(profile, toNewReceipt(form));
+      if (original) {
+        await correctReceipt(profile, original, toNewReceipt(form), reason, allowSameBill);
+        await navigate('/site', { state: { corrected: form.mrlNo.trim() } });
+        return;
+      }
+      const saved = await saveReceipt(profile, toNewReceipt(form), allowSameBill);
       await deleteDraft(profile.key);
       void navigator.storage?.persist?.();
       await navigate('/site', { state: { saved } });
     } catch (problem) {
       setSaving(false);
+      if (problem instanceof SameBillError) {
+        setSameBill(problem.message);
+        return;
+      }
       setError({
         message: messageOf(
           problem,
@@ -139,7 +175,10 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
     <form
       ref={formRef}
       className="grid items-start gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
-      onSubmit={(event) => void submit(event)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
       onInvalidCapture={(event) => {
         const first = event.currentTarget.querySelector<HTMLElement>(
           'input:invalid, select:invalid',
@@ -150,14 +189,14 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
       }}
     >
       <div className="grid min-w-0 gap-5">
-        <h1>Add received material</h1>
+        <h1>{original ? `Correct ${formatMrlNo(original.mrlNo)}` : 'Add received material'}</h1>
         <fieldset className="surface min-w-0" disabled={saving}>
           <legend className="float-left mb-4 w-full text-sm font-semibold tracking-tight">
             Slip
           </legend>
           <div className={`${FIELDS} clear-both`}>
             <Field
-              label={suggested ? 'MRL number' : 'MRL number, type the first one'}
+              label={suggested || original ? 'MRL number' : 'MRL number, type the first one'}
               required
               maxLength={40}
               {...slipField('mrlNo')}
@@ -181,6 +220,14 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
             <Field label="Transport" maxLength={200} {...slipField('transport')} />
             <Field label="Unloading site" maxLength={200} {...slipField('unloading')} />
           </div>
+          {billNote && (
+            <p
+              role="status"
+              className="mt-5 rounded-[12px] bg-low px-4 py-2.5 text-body text-low-text"
+            >
+              {billNote} Check that this is not the same delivery.
+            </p>
+          )}
           <div className="mt-5">
             <SwitchFieldInput
               label="Supplier is registered for GST"
@@ -209,6 +256,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
                 maxLength={300}
                 list={materialListId}
                 {...itemField(item, index, 'material')}
+                onChange={(event) => changeMaterial(item, event.target.value)}
               />
               <SelectFieldInput
                 label="Unit"
@@ -217,7 +265,11 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
                 errorMessage={errorFor(`items.${index}.unit`) ?? 'Choose a unit.'}
                 error={Boolean(errorFor(`items.${index}.unit`))}
                 containerClassName="max-w-none"
-                options={UNITS.map((unit) => ({ value: unit, label: unit }))}
+                options={(item.unit && !UNITS.includes(item.unit)
+                  ? [item.unit, ...UNITS]
+                  : UNITS
+                ).map((unit) => ({ value: unit, label: unit }))}
+                {...unitHint(unitOf(item.material), item.unit)}
                 name={`items.${index}.unit`}
                 value={item.unit}
                 onValueChange={(unit) => changeItem(item.id, { unit })}
@@ -268,6 +320,28 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
 
       <div className="grid justify-items-center gap-5 xl:sticky xl:top-8">
         <DraftReceipt form={form} siteName={profile.site.name} />
+        {original && (
+          <Field
+            label="Why is it corrected? (optional)"
+            maxLength={200}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        )}
+        {sameBill && (
+          <div
+            role="alert"
+            className="grid w-full max-w-xs gap-3 rounded-[14px] bg-low p-4 text-body text-low-text"
+          >
+            <p>
+              {sameBill} Save it only if this is another delivery on the same bill, or the stock
+              will be counted twice.
+            </p>
+            <button type="button" className="btn" onClick={() => void save(true)}>
+              Save anyway
+            </button>
+          </div>
+        )}
         {error && !error.field && (
           <p role="alert" className="text-sm font-medium text-red-600">
             {error.message}
@@ -275,7 +349,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
         )}
         <div className="grid w-full max-w-xs gap-3 text-center">
           <button className="btn btn-main" disabled={saving}>
-            {saving ? 'Saving…' : 'Save slip'}
+            {saving ? 'Saving…' : original ? 'Save correction' : 'Save slip'}
           </button>
           <Link className="link text-sm" to="/site">
             Back to the slips
@@ -284,6 +358,11 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
       </div>
     </form>
   );
+}
+
+function unitHint(known: string | undefined, unit: string) {
+  if (!known || !unit || known === unit) return {};
+  return { hint: `Stock of this material is counted in ${known}. ${unit} will be kept apart.` };
 }
 
 function DraftReceipt({ form, siteName }: { form: SlipForm; siteName: string }) {

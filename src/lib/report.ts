@@ -1,4 +1,4 @@
-import type { IssueChange, Item, Receipt, Site } from '../data/types';
+import type { IssueChange, Item, Material, Receipt, Site } from '../data/types';
 import { today } from './format';
 import { materialKey } from './materialKey';
 import { gstInPaise, roundQty, valueInPaise } from './money';
@@ -15,7 +15,19 @@ export interface Line {
   stockValue: number;
 }
 
-export function toLines(receipts: Receipt[], sites: Site[]): Line[] {
+export const toLines = (receipts: Receipt[], sites: Site[]) =>
+  linesOf(
+    receipts.filter(({ cancelled }) => !cancelled),
+    sites,
+  );
+
+export const toCancelledLines = (receipts: Receipt[], sites: Site[]) =>
+  linesOf(
+    receipts.filter(({ cancelled }) => cancelled),
+    sites,
+  );
+
+function linesOf(receipts: Receipt[], sites: Site[]): Line[] {
   const siteNames = new Map(sites.map((site) => [site.id, site.name]));
   return receipts.flatMap((receipt) =>
     receipt.items.map((item) => {
@@ -184,9 +196,28 @@ export function statusOf(received: number, stock: number): SlipStatus {
 
 const LOW_SHARE = 0.25;
 
-export function stockStatus({ stock, received }: { stock: number; received: number }) {
-  if (stock <= 0) return 'Used up';
-  return stock / received < LOW_SHARE ? 'Low' : 'In stock';
+export type StockStatus = 'In stock' | 'Low' | 'Used up';
+
+export function reportStock(lines: Line[], allLines: Line[], materials: Material[]) {
+  const limits = new Map(materials.map((material) => [material.key, material.limits]));
+  const stockEverywhere = new Map(sumByMaterial(allLines).map(({ key, stock }) => [key, stock]));
+  return sumByMaterial(lines).map((row) => {
+    const limit = limits.get(materialKey(row.material))?.[row.unit.toLowerCase()];
+    const isLow =
+      limit === undefined
+        ? row.stock / row.received < LOW_SHARE
+        : (stockEverywhere.get(row.key) ?? row.stock) < limit;
+    const status: StockStatus = row.stock <= 0 ? 'Used up' : isLow ? 'Low' : 'In stock';
+    return { ...row, limit, status };
+  });
+}
+
+export type StockRow = ReturnType<typeof reportStock>[number];
+
+export function listCorrections(lines: Line[]) {
+  return groupBySlip(lines)
+    .flatMap((slip) => slip.receipt.history.map((entry) => ({ slip, entry })))
+    .sort((a, b) => b.entry.at.localeCompare(a.entry.at));
 }
 
 export function groupBySlip(lines: Line[]) {

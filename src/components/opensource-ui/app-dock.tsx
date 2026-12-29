@@ -435,6 +435,7 @@ function DockAction({
       <Link
         to={item.href}
         data-dock-item={item.id}
+        data-tour={`dock:${item.id}`}
         aria-label={item.title}
         aria-current={isActive ? 'page' : undefined}
         onClick={onSelect}

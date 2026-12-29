@@ -128,7 +128,18 @@ A shared database with real sign-in would be a separate project. `src/data` is t
   when the backup is added.
 - **A slip can have several materials.** The next MRL number is filled in but can be changed, for
   example for a new financial year.
-- **Slips cannot be edited or deleted**, as in the first version.
+- **Slips are corrected, never overwritten silently.** A site login can correct or cancel its own
+  slips. Each change is stored on the slip with the old value, the name, the time and the reason. A
+  slip cannot go below the quantity already issued. When backups are added, the latest correction
+  wins and both histories are kept.
+- **A bill entered twice needs a confirmation.** The same supplier and bill number can be right when
+  one bill arrives in two deliveries, so the app asks instead of refusing.
+- **Low stock** means less than a quarter is left, or less than the limit set for the material on
+  the Stock page. The limit counts the stock of all sites together.
+- **Backup files are now format 3**, because of the corrections. Older files can still be added.
+  Devices with an older version of the app must update before they can read the new files.
+- **The tour** opens once for each kind of login on a device and can be repeated from the profile
+  menu. It uses its own sample figures and never writes to the slips.
 - **The dates in the filters are the dates material was received**, on every report. The monthly chart
   counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.

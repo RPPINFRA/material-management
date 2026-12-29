@@ -44,11 +44,24 @@ export interface Receipt {
   createdAt: string;
   createdBy: string;
   items: Item[];
+  cancelled: boolean;
+  history: SlipChange[];
+}
+
+export interface SlipChange {
+  id: string;
+  at: string;
+  byName: string;
+  kind: 'corrected' | 'cancelled' | 'restored';
+  reason: string;
+  changes: { what: string; before: string; after: string }[];
 }
 
 export interface Material {
   key: string;
   name: string;
+  limits: Record<string, number>;
+  limitsAt: string;
 }
 
 export interface IssueChange {
@@ -60,10 +73,10 @@ export interface IssueChange {
   byName: string;
 }
 
-export type NewItem = Omit<Item, 'id' | 'issued'>;
+export type NewItem = Omit<Item, 'id' | 'issued'> & { id?: string };
 export type NewReceipt = Omit<
   Receipt,
-  'id' | 'siteId' | 'mrlKey' | 'createdAt' | 'createdBy' | 'items'
+  'id' | 'siteId' | 'mrlKey' | 'createdAt' | 'createdBy' | 'items' | 'cancelled' | 'history'
 > & { items: NewItem[] };
 
 export type Profile = { key: string; username: string } & (

@@ -8,7 +8,7 @@ import type { IssueChange, Material, Receipt, Site } from './types';
 z.config({ jitless: true });
 
 export const BACKUP_APP = 'material-received-list';
-export const BACKUP_FORMAT = 2;
+export const BACKUP_FORMAT = 3;
 
 export interface Backup {
   madeAt: string;
@@ -69,9 +69,29 @@ const currentFormat = z.object({
           }),
         )
         .min(1),
+      cancelled: z.boolean().default(false),
+      history: z
+        .array(
+          z.object({
+            id: filled,
+            at: timestamp,
+            byName: text,
+            kind: z.enum(['corrected', 'cancelled', 'restored']),
+            reason: text,
+            changes: z.array(z.object({ what: text, before: text, after: text })),
+          }),
+        )
+        .default([]),
     }),
   ),
-  materials: z.array(z.object({ key: filled, name: materialName })),
+  materials: z.array(
+    z.object({
+      key: filled,
+      name: materialName,
+      limits: z.record(z.string(), quantity).default({}),
+      limitsAt: text.default(''),
+    }),
+  ),
   issueLog: z.array(
     z.object({
       id: filled,

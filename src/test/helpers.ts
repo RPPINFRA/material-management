@@ -13,7 +13,7 @@ export async function createSiteProfile(name: string): Promise<SiteProfile> {
 
 export const newItem = (changes: Partial<NewItem> = {}): NewItem => ({
   material: 'MS Pipe 50 x 3 mm',
-  unit: 'Nos',
+  unit: 'nos',
   billQty: 10,
   received: 10,
   rate: 100,
@@ -23,11 +23,13 @@ export const newItem = (changes: Partial<NewItem> = {}): NewItem => ({
   ...changes,
 });
 
+let bills = 0;
+
 export const newReceipt = (changes: Partial<NewReceipt> = {}): NewReceipt => ({
   mrlNo: '',
   receivedDate: '2026-12-28',
   place: '',
-  billNo: 'B1',
+  billNo: `B${++bills}`,
   billDate: '',
   poNo: 'P1',
   poDate: '',

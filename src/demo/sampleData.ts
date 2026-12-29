@@ -25,6 +25,7 @@ const MATERIALS = [
   ['Binding wire', 'Kg', 78, 100, 3],
   ['Welding rod 3.15 mm', 'Kg', 128, 125, 3],
 ] as const;
+const LIMITED = 'Welding rod 3.15 mm';
 const SLIPS_PER_SITE = 24;
 const DAYS_BETWEEN_SLIPS = 11;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -40,6 +41,37 @@ function createRandom(seed: number) {
 function financialYear(date: string): string {
   const year = Number(date.slice(2, 4)) - (Number(date.slice(5, 7)) < 4 ? 1 : 0);
   return `${year}-${year + 1}`;
+}
+
+function addCorrections(receipts: Receipt[]) {
+  const corrected = receipts.at(-2);
+  const wrong = receipts.find(({ items }) => items.every(({ issued }) => issued === 0));
+  if (corrected) {
+    corrected.transport = 'TN 30 AB 1234';
+    corrected.history = [
+      {
+        id: `${corrected.id}-change-1`,
+        at: new Date(Date.parse(corrected.createdAt) + 3_600_000).toISOString(),
+        byName: corrected.createdBy,
+        kind: 'corrected',
+        reason: 'Read the bill again',
+        changes: [{ what: 'Bill number', before: '2017', after: corrected.billNo }],
+      },
+    ];
+  }
+  if (wrong) {
+    wrong.cancelled = true;
+    wrong.history = [
+      {
+        id: `${wrong.id}-change-1`,
+        at: new Date(Date.parse(wrong.createdAt) + 7_200_000).toISOString(),
+        byName: wrong.createdBy,
+        kind: 'cancelled',
+        reason: 'Entered at the wrong site',
+        changes: [],
+      },
+    ];
+  }
 }
 
 export function createSampleData(now: Date) {
@@ -126,9 +158,17 @@ export function createSampleData(now: Date) {
         createdAt: createdAt.toISOString(),
         createdBy: `${site.name} store`,
         items,
+        cancelled: false,
+        history: [],
       });
     }
   }
-  const materials = MATERIALS.map(([name]) => ({ key: materialKey(name), name }));
+  addCorrections(receipts);
+  const materials = MATERIALS.map(([name, unit]) => ({
+    key: materialKey(name),
+    name,
+    limits: name === LIMITED ? { [unit.toLowerCase()]: 500 } : {},
+    limitsAt: name === LIMITED ? now.toISOString() : '',
+  }));
   return { sites, receipts, materials, issueLog };
 }

@@ -22,7 +22,7 @@ export async function listReceipts(siteId?: string): Promise<Receipt[]> {
   return receipts.sort(byNewest);
 }
 
-const isUsed = async (siteId: string, mrlNo: string) =>
+export const isUsed = async (siteId: string, mrlNo: string) =>
   (await db.receipts.where({ siteId, mrlKey: mrlNo.toLowerCase() }).count()) > 0;
 
 export async function suggestMrlNo(siteId: string): Promise<string> {
@@ -59,7 +59,7 @@ function checkItem(item: NewItem, index: number) {
   }
 }
 
-function checkReceipt(input: NewReceipt) {
+export function checkReceipt(input: NewReceipt) {
   const required = [
     ['receivedDate', 'received date'],
     ['billNo', 'bill number'],
@@ -81,10 +81,85 @@ function checkReceipt(input: NewReceipt) {
   input.items.forEach(checkItem);
 }
 
-export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Promise<string> {
+export class SameBillError extends UserError {}
+
+const toBillKey = (text: string) => text.toLowerCase().replace(/\s+/g, '');
+
+type BillInput = Pick<Receipt, 'billNo' | 'supplier' | 'supplierGst'>;
+
+export async function findSameBill(
+  { billNo, supplier, supplierGst }: BillInput,
+  exceptId?: string,
+): Promise<string | undefined> {
+  const wanted = toBillKey(billNo);
+  const name = toBillKey(supplier);
+  if (!wanted || !name) return undefined;
+  const same = await db.receipts
+    .filter(
+      (receipt) =>
+        receipt.id !== exceptId &&
+        !receipt.cancelled &&
+        toBillKey(receipt.billNo) === wanted &&
+        (toBillKey(receipt.supplier) === name ||
+          (supplierGst !== '' && receipt.supplierGst === supplierGst)),
+    )
+    .first();
+  if (!same) return undefined;
+  const site = await db.sites.get(same.siteId);
+  return `Bill ${same.billNo} from ${same.supplier} is already entered as ${formatMrlNo(same.mrlNo)}${site ? ` at ${site.name}` : ''}.`;
+}
+
+export async function checkSameBill(input: NewReceipt, exceptId?: string) {
+  const supplierGst = input.registered ? input.supplierGst : '';
+  const message = await findSameBill({ ...input, supplierGst }, exceptId);
+  if (message) throw new SameBillError(message);
+}
+
+export async function buildItems(input: NewReceipt, previous: Item[] = []): Promise<Item[]> {
+  const materials = new Map<string, Material>();
+  const items: Item[] = [];
+  for (const [index, { id, ...item }] of input.items.entries()) {
+    const old = previous.find((candidate) => candidate.id === id);
+    const key = materialKey(item.material);
+    const material = materials.get(key) ??
+      (await db.materials.get(key)) ?? {
+        key,
+        name: item.material.trim().replace(/\s+/g, ' '),
+        limits: {},
+        limitsAt: '',
+      };
+    materials.set(key, material);
+    const rate = roundQty(item.rate);
+    if (items.some((other) => other.material === material.name && other.rate === rate)) {
+      throw new UserError(
+        `${material.name} is on this slip twice with the same rate. Enter it once with the full quantity.`,
+        `items.${index}.material`,
+      );
+    }
+    items.push({
+      ...item,
+      id: old?.id ?? crypto.randomUUID(),
+      material: material.name,
+      unit: item.unit.trim(),
+      rate,
+      billQty: roundQty(item.billQty),
+      received: roundQty(item.received),
+      gst: input.registered ? roundQty(item.gst) : 0,
+      issued: old?.issued ?? 0,
+    });
+  }
+  await db.materials.bulkPut([...materials.values()]);
+  return items;
+}
+
+export async function saveReceipt(
+  profile: SiteProfile,
+  input: NewReceipt,
+  allowSameBill = false,
+): Promise<string> {
   checkReceipt(input);
   const siteId = profile.site.id;
-  return db.transaction('rw', db.receipts, db.materials, db.meta, async () => {
+  return db.transaction('rw', db.receipts, db.materials, db.sites, db.meta, async () => {
     const mrlNo = input.mrlNo.trim() || (await suggestMrlNo(siteId));
     if (!mrlNo) throw new UserError('Type the first MRL number of this site.', 'mrlNo');
     if (await isUsed(siteId, mrlNo)) {
@@ -94,39 +169,9 @@ export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Prom
         'mrlNo',
       );
     }
-
-    const materials = new Map<string, Material>();
-    const items: Item[] = [];
-    for (const [index, item] of input.items.entries()) {
-      const key = materialKey(item.material);
-      const material = materials.get(key) ??
-        (await db.materials.get(key)) ?? {
-          key,
-          name: item.material.trim().replace(/\s+/g, ' '),
-        };
-      materials.set(key, material);
-      const rate = roundQty(item.rate);
-      if (items.some((other) => other.material === material.name && other.rate === rate)) {
-        throw new UserError(
-          `${material.name} is on this slip twice with the same rate. Enter it once with the full quantity.`,
-          `items.${index}.material`,
-        );
-      }
-      items.push({
-        ...item,
-        id: crypto.randomUUID(),
-        material: material.name,
-        unit: item.unit.trim(),
-        rate,
-        billQty: roundQty(item.billQty),
-        received: roundQty(item.received),
-        gst: input.registered ? roundQty(item.gst) : 0,
-        issued: 0,
-      });
-    }
-
+    if (!allowSameBill) await checkSameBill(input);
+    const items = await buildItems(input);
     const now = new Date().toISOString();
-    await db.materials.bulkPut([...materials.values()]);
     await db.receipts.add({
       ...input,
       id: crypto.randomUUID(),
@@ -137,6 +182,8 @@ export async function saveReceipt(profile: SiteProfile, input: NewReceipt): Prom
       createdAt: now,
       createdBy: profile.username,
       items,
+      cancelled: false,
+      history: [],
     });
     await setMeta('changedAt', now);
     return mrlNo;
@@ -157,6 +204,7 @@ export async function setIssued(
     if (!receipt || !item || receipt.siteId !== profile.site.id) {
       throw new UserError('This material was not found.');
     }
+    if (receipt.cancelled) throw new UserError('This slip is cancelled.');
     if (item.issued !== expected) {
       throw new UserError(
         `This was changed to ${item.issued} in another window. Check it and type again.`,

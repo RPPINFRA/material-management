@@ -4,6 +4,7 @@ const STYLES: Record<string, string> = {
   Low: 'bg-low text-low-text',
   'Used up': 'bg-neutral-100 text-neutral-600',
   Short: 'bg-alarm text-[#fff]',
+  Cancelled: 'bg-neutral-200 text-neutral-700 line-through',
   Administrator: 'bg-neutral-900 text-white',
   'Site login': 'bg-blue-50 text-blue-700',
 };

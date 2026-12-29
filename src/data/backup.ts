@@ -14,7 +14,14 @@ export async function makeBackup() {
       db.issueLog.toArray(),
     ]);
     const madeAt = new Date().toISOString();
-    const backup: Backup = { madeAt, sites, receipts, materials, issueLog };
+    const itemIds = new Set(receipts.flatMap(({ items }) => items.map(({ id }) => id)));
+    const backup: Backup = {
+      madeAt,
+      sites,
+      receipts,
+      materials,
+      issueLog: issueLog.filter(({ itemId }) => itemIds.has(itemId)),
+    };
     return {
       madeAt,
       slips: receipts.length,
@@ -23,9 +30,18 @@ export async function makeBackup() {
   });
 }
 
-export async function countNewSlips(backup: Backup): Promise<number> {
-  const known = await db.receipts.bulkGet(backup.receipts.map((receipt) => receipt.id));
-  return known.filter((receipt) => receipt === undefined).length;
+const lastChange = ({ history }: Receipt) => history.at(-1)?.at ?? '';
+
+export async function compareBackup({ receipts }: Backup) {
+  const known = await db.receipts.bulkGet(receipts.map(({ id }) => id));
+  const isCorrected = (receipt: Receipt, index: number) => {
+    const here = known[index];
+    return here !== undefined && lastChange(receipt) > lastChange(here);
+  };
+  return {
+    newSlips: known.filter((receipt) => receipt === undefined).length,
+    correctedSlips: receipts.filter(isCorrected).length,
+  };
 }
 
 const byTime = (a: IssueChange, b: IssueChange) =>
@@ -42,20 +58,24 @@ export async function addBackup(backup: Backup): Promise<void> {
     }
 
     const knownMaterials = await db.materials.bulkGet(backup.materials.map(({ key }) => key));
-    await db.materials.bulkAdd(backup.materials.filter((_, index) => !knownMaterials[index]));
+    await db.materials.bulkPut(
+      backup.materials.flatMap((material, index) => {
+        const here = knownMaterials[index];
+        if (!here) return [material];
+        const { limits, limitsAt } = material;
+        return limitsAt > here.limitsAt ? [{ ...here, limits, limitsAt }] : [];
+      }),
+    );
     await db.issueLog.bulkPut(backup.issueLog);
 
     const clashes: string[] = [];
     for (const incoming of backup.receipts) {
       const known = await db.receipts.get(incoming.id);
-      if (known) {
-        await db.receipts.put(await withLatestIssued(known));
-        continue;
-      }
-      const receipt = { ...incoming, siteId: siteIds.get(incoming.siteId) ?? incoming.siteId };
-      const { siteId, mrlKey } = receipt;
-      if ((await db.receipts.where({ siteId, mrlKey }).count()) > 0) clashes.push(receipt.mrlNo);
-      else await db.receipts.add(receipt);
+      const siteId = known?.siteId ?? siteIds.get(incoming.siteId) ?? incoming.siteId;
+      const receipt = known ? combine(known, { ...incoming, siteId }) : { ...incoming, siteId };
+      const other = await db.receipts.where({ siteId, mrlKey: receipt.mrlKey }).first();
+      if (other && other.id !== receipt.id) clashes.push(receipt.mrlNo);
+      else await db.receipts.put(await withLatestIssued(receipt));
     }
     if (clashes.length > 0) {
       const shown = clashes.slice(0, 5).join(', ');
@@ -66,6 +86,15 @@ export async function addBackup(backup: Backup): Promise<void> {
     }
     await setMeta('changedAt', new Date().toISOString());
   });
+}
+
+function combine(known: Receipt, incoming: Receipt): Receipt {
+  const history = [...known.history];
+  for (const change of incoming.history) {
+    if (!history.some(({ id }) => id === change.id)) history.push(change);
+  }
+  history.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  return { ...(lastChange(incoming) > lastChange(known) ? incoming : known), history };
 }
 
 async function withLatestIssued(receipt: Receipt): Promise<Receipt> {

@@ -10,13 +10,19 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 export function SlipsPage() {
   return (
-    <ReportPage title="Slips">
+    <ReportPage title="Slips" showsCancelled>
       {(data) => (
         <SlipsTable
           showSite
           slips={groupBySlip(data.lines)}
+          cancelled={groupBySlip(data.cancelled)}
           action={
-            <button type="button" className="btn" onClick={() => downloadReport(data)}>
+            <button
+              type="button"
+              className="btn"
+              data-tour="excel"
+              onClick={() => downloadReport(data)}
+            >
               Download Excel report
             </button>
           }
@@ -26,13 +32,9 @@ export function SlipsPage() {
   );
 }
 
-function downloadReport({ lines, changes, scope }: ReportData) {
+function downloadReport(data: ReportData) {
   const logo = Uint8Array.from(atob(logoUrl.slice(logoUrl.indexOf(',') + 1)), (byte) =>
     byte.charCodeAt(0),
   );
-  download(
-    `material-received-report-${today()}.xlsx`,
-    createWorkbook(lines, changes, scope, logo),
-    XLSX,
-  );
+  download(`material-received-report-${today()}.xlsx`, createWorkbook(data, logo), XLSX);
 }

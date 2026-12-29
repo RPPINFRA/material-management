@@ -1,16 +1,18 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useState, type ReactNode } from 'react';
 import { formatDate, formatMrlNo, formatPaise, formatQty } from '../lib/format';
 import { sumLines, type Line, type Slip } from '../lib/report';
 import { Card } from './Card';
 import { ChevronIcon } from './icons';
 import { SegmentTabs } from './opensource-ui/segment-tabs';
+import { PrintSlip } from './PrintSlip';
 import { ShowMore } from './ShowMore';
+import { SlipHistory } from './SlipHistory';
 import { SlipReceipt } from './SlipReceipt';
 import { StatusBadge } from './StatusBadge';
 
 const PAGE_SIZE = 50;
-const TABS = ['All', 'In stock', 'Partly issued', 'Used up', 'Short'] as const;
+const TABS = ['All', 'In stock', 'Partly issued', 'Used up', 'Short', 'Cancelled'] as const;
 type Tab = (typeof TABS)[number];
 
 const matches = (slip: Slip, tab: Tab) =>
@@ -18,16 +20,29 @@ const matches = (slip: Slip, tab: Tab) =>
 
 interface SlipsTableProps {
   slips: Slip[];
+  cancelled: Slip[];
   action?: ReactNode;
   showSite?: boolean;
   renderIssued?: (line: Line) => ReactNode;
+  renderActions?: (slip: Slip) => ReactNode;
 }
 
-export function SlipsTable({ slips, action, showSite = false, renderIssued }: SlipsTableProps) {
+export function SlipsTable({
+  slips,
+  cancelled,
+  action,
+  showSite = false,
+  renderIssued,
+  renderActions,
+}: SlipsTableProps) {
   const [tab, setTab] = useState<Tab>('All');
   const [shown, setShown] = useState(PAGE_SIZE);
   const [openIds, setOpenIds] = useState(() => new Set(slips.slice(0, 1).map(({ id }) => id)));
-  const found = slips.filter((slip) => matches(slip, tab));
+  const [printing, setPrinting] = useState<Slip>();
+  const stopPrinting = useCallback(() => setPrinting(undefined), []);
+  const slipsOf = (wanted: Tab) =>
+    wanted === 'Cancelled' ? cancelled : slips.filter((slip) => matches(slip, wanted));
+  const found = slipsOf(tab);
   const total = sumLines(found.flatMap((slip) => slip.lines)).total;
 
   const toggle = (id: string) => {
@@ -51,10 +66,9 @@ export function SlipsTable({ slips, action, showSite = false, renderIssued }: Sl
             label="Show slips"
             value={tab}
             onChange={setTab}
-            options={TABS.map((value) => ({
-              value,
-              count: slips.filter((slip) => matches(slip, value)).length,
-            }))}
+            options={TABS.filter(
+              (value) => value !== 'Cancelled' || value === tab || cancelled.length > 0,
+            ).map((value) => ({ value, count: slipsOf(value).length }))}
           />
           {action}
         </div>
@@ -81,12 +95,21 @@ export function SlipsTable({ slips, action, showSite = false, renderIssued }: Sl
               showSite={showSite}
               isOpen={openIds.has(slip.id)}
               onToggle={() => toggle(slip.id)}
-              renderIssued={renderIssued}
+              renderIssued={slip.receipt.cancelled ? undefined : renderIssued}
+              actions={
+                <>
+                  <button type="button" className="btn" onClick={() => setPrinting(slip)}>
+                    Print or save PDF
+                  </button>
+                  {renderActions?.(slip)}
+                </>
+              }
             />
           ))}
         </tbody>
       </table>
       {found.length === 0 && <p className="py-6 text-sm text-neutral-500">No slip like this.</p>}
+      {printing && <PrintSlip slip={printing} onDone={stopPrinting} />}
       <div className="pt-4">
         <ShowMore shown={shown} total={found.length} step={PAGE_SIZE} onMore={setShown} />
       </div>
@@ -100,9 +123,10 @@ interface SlipRowProps {
   isOpen: boolean;
   onToggle: () => void;
   renderIssued: ((line: Line) => ReactNode) | undefined;
+  actions: ReactNode;
 }
 
-function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued }: SlipRowProps) {
+function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued, actions }: SlipRowProps) {
   const isStill = Boolean(useReducedMotion());
   const { receipt } = slip;
   const name = formatMrlNo(receipt.mrlNo);
@@ -134,8 +158,8 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued }: SlipRowProp
         {showSite && <td className="text-neutral-600 max-md:hidden">{slip.siteName}</td>}
         <td>
           <span className="flex flex-wrap gap-1">
-            <StatusBadge>{slip.status}</StatusBadge>
-            {slip.isShort && <StatusBadge>Short</StatusBadge>}
+            <StatusBadge>{receipt.cancelled ? 'Cancelled' : slip.status}</StatusBadge>
+            {slip.isShort && !receipt.cancelled && <StatusBadge>Short</StatusBadge>}
           </span>
         </td>
         <td className="num font-semibold!">{formatPaise(slip.totals.total)}</td>
@@ -152,7 +176,12 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued }: SlipRowProp
                 className="overflow-hidden"
               >
                 <div className="grid gap-6 px-3 py-4 md:grid-cols-[1fr_auto] md:px-4">
-                  <SlipLines lines={slip.lines} renderIssued={renderIssued} />
+                  <div className="grid min-w-0 content-start gap-5">
+                    <SlipLines lines={slip.lines} renderIssued={renderIssued} />
+                    <SlipFacts slip={slip} />
+                    <SlipHistory history={receipt.history} />
+                    <div className="flex flex-wrap items-center gap-2">{actions}</div>
+                  </div>
                   <SlipReceipt slip={slip} className="mx-auto w-72" />
                 </div>
               </motion.div>
@@ -161,6 +190,34 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued }: SlipRowProp
         )}
       </AnimatePresence>
     </Fragment>
+  );
+}
+
+function SlipFacts({ slip: { receipt, lines } }: { slip: Slip }) {
+  const facts = [
+    ['Place', receipt.place],
+    ['Transport', receipt.transport],
+    ['Unloading site', receipt.unloading],
+    ['Bill date', formatDate(receipt.billDate)],
+    ['Purchase order date', formatDate(receipt.poDate)],
+    ['Supplier GST number', receipt.supplierGst],
+    ...lines.flatMap(({ item }) => {
+      const suffix = lines.length > 1 ? `, ${item.material}` : '';
+      return [
+        [`Test certificate${suffix}`, item.tcNo],
+        [`Remarks${suffix}`, item.remarks],
+      ];
+    }),
+  ].filter(([, value]) => value);
+  return (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-1 text-xs xl:grid-cols-3">
+      {facts.map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-neutral-500">{label}</dt>
+          <dd className="mt-0.5 font-medium break-words">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

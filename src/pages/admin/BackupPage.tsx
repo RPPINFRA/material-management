@@ -1,12 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { FileUploadFieldInput } from '../../components/opensource-ui/file-upload-field-input';
-import { addBackup, countNewSlips, makeBackup } from '../../data/backup';
+import { addBackup, compareBackup, makeBackup } from '../../data/backup';
 import { parseBackup, type Backup } from '../../data/backupFormat';
 import { getBackupStatus, markBackedUp } from '../../data/backupStatus';
 import { messageOf } from '../../data/errors';
 import { download } from '../../lib/download';
 import { countSlips, formatDateTime } from '../../lib/format';
+
+interface Chosen {
+  backup: Backup;
+  newSlips: number;
+  correctedSlips: number;
+}
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
@@ -17,7 +23,7 @@ export function BackupPage() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
   const [uploads, setUploads] = useState(0);
-  const [chosen, setChosen] = useState<{ backup: Backup; newSlips: number }>();
+  const [chosen, setChosen] = useState<Chosen>();
 
   async function run(step: () => Promise<string | undefined>, fallback: string) {
     setBusy(true);
@@ -44,16 +50,17 @@ export function BackupPage() {
     run(async () => {
       setChosen(undefined);
       const backup = parseBackup(await file.text());
-      setChosen({ backup, newSlips: await countNewSlips(backup) });
+      setChosen({ backup, ...(await compareBackup(backup)) });
       return undefined;
     }, 'The file could not be read. Nothing was changed.');
 
-  const add = ({ backup, newSlips }: { backup: Backup; newSlips: number }) =>
+  const add = ({ backup, newSlips, correctedSlips }: Chosen) =>
     run(async () => {
       await addBackup(backup);
       setChosen(undefined);
       setUploads((count) => count + 1);
-      return `Added ${countSlips(newSlips)} from the backup made ${formatDateTime(backup.madeAt)}.`;
+      const corrected = correctedSlips > 0 ? ` and updated ${countSlips(correctedSlips)}` : '';
+      return `Added ${countSlips(newSlips)}${corrected} from the backup made ${formatDateTime(backup.madeAt)}.`;
     }, 'This device could not store the backup. Nothing was changed. Free some space and try again.');
 
   return (
@@ -68,7 +75,10 @@ export function BackupPage() {
         </p>
       )}
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="surface grid content-start justify-items-start gap-4">
+        <section
+          data-tour="backup"
+          className="surface grid content-start justify-items-start gap-4"
+        >
           <h2>Save a backup</h2>
           <p className="max-w-prose text-sm leading-relaxed text-neutral-600">
             Puts all sites, slips and issued quantities in one file. Anyone who has the file can
@@ -117,6 +127,8 @@ export function BackupPage() {
                 This backup was made {formatDateTime(chosen.backup.madeAt)} and has{' '}
                 {countSlips(chosen.backup.receipts.length)}. {countSlips(chosen.newSlips)} will be
                 new on this device.
+                {chosen.correctedSlips > 0 &&
+                  ` ${countSlips(chosen.correctedSlips)} will be updated with later corrections.`}
               </p>
               <div className="flex flex-wrap gap-2.5">
                 <button

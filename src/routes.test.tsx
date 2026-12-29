@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -6,6 +6,7 @@ import { addUser } from './data/accounts';
 import { db, setMeta } from './data/db';
 import { getDraft, listReceipts, saveReceipt, setIssued } from './data/receipts';
 import { routes } from './routes';
+import { forgetTour, hasSeen, markSeen } from './tour/progress';
 import firstVersionBackup from './test/first-version-backup.json';
 import { clearDatabase, createSiteProfile, newItem, newReceipt } from './test/helpers';
 
@@ -13,6 +14,8 @@ const PASSWORD = 'a good password';
 
 beforeEach(async () => {
   await clearDatabase();
+  markSeen('admin', 'story', 'guide');
+  markSeen('site', 'story', 'guide');
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
 
@@ -40,6 +43,23 @@ async function choose(user: ReturnType<typeof userEvent.setup>, label: string, o
   await user.click(screen.getByLabelText(named(label), { selector: 'button' }));
   await user.click(await screen.findByRole('option', { name: option }));
 }
+
+it('shows the tour on a new device, until it was seen', async () => {
+  forgetTour();
+  const user = open('/setup');
+  const tour = await screen.findByRole('dialog', { name: 'App tour' });
+  await user.click(screen.getByRole('button', { name: 'Start the tour' }));
+  fireEvent.change(await screen.findByRole('slider', { name: /^Pipes you counted/ }), {
+    target: { value: '90' },
+  });
+  expect(await screen.findByText(/^10 missing, worth ₹14,500/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /^Keep safe/ }));
+  await user.click(await screen.findByRole('button', { name: 'Set up this device' }));
+  await waitFor(() => expect(tour).not.toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'Create administrator' })).toBeInTheDocument();
+  expect(hasSeen('story', 'admin')).toBe(true);
+  expect(hasSeen('guide', 'admin')).toBe(false);
+});
 
 it('goes from a new device to a site login', async () => {
   const user = open('/');
@@ -161,6 +181,56 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
   });
 }, 20_000);
 
+it('corrects and cancels a slip from the list', async () => {
+  const profile = await signInAsSite('North');
+  await saveReceipt(profile, newReceipt({ mrlNo: '1', items: [newItem({ unit: 'Kg' })] }));
+  const user = open('/site');
+  await user.click(await screen.findByRole('link', { name: 'Correct' }));
+  await screen.findByRole('heading', { name: 'Correct MRL 1' });
+  const received = screen.getByLabelText(named('Received quantity'), { selector: 'input' });
+  await user.clear(received);
+  await user.type(received, '8');
+  await user.type(screen.getByLabelText(/^Why is it corrected/), 'Counted again');
+  await user.click(screen.getByRole('button', { name: 'Save correction' }));
+  await screen.findByText('Corrected MRL 1');
+  const list = await screen.findByRole('list', { name: 'Changes to this slip' });
+  expect(list).toHaveTextContent('Received quantity of MS Pipe 50 x 3 mm: 10 8');
+  expect(list).toHaveTextContent('Reason: Counted again');
+
+  await user.click(screen.getByRole('button', { name: 'Cancel slip' }));
+  await user.type(screen.getByLabelText(/^Why is MRL 1 cancelled/), 'Wrong site');
+  await user.click(screen.getByRole('button', { name: 'Cancel this slip' }));
+  await user.click(await screen.findByRole('button', { name: /^Cancelled/ }));
+  await user.click(await screen.findByRole('button', { name: 'Details of MRL 1' }));
+  await user.click(await screen.findByRole('button', { name: 'Restore this slip' }));
+  await waitFor(async () => expect((await listReceipts())[0]?.cancelled).toBe(false));
+});
+
+it('fills in the unit it knows and asks before saving a bill twice', async () => {
+  const profile = await signInAsSite('North');
+  const first = newReceipt({ mrlNo: '1', billNo: '77', items: [newItem({ unit: 'Kg' })] });
+  await saveReceipt(profile, first);
+  const user = open('/site/new');
+  const type = (label: string, text: string) =>
+    user.type(screen.getByLabelText(named(label), { selector: 'input' }), text);
+  await screen.findByRole('heading', { name: 'Add received material' });
+  await type('Bill number', '77');
+  await type('Purchase order number', 'P7');
+  await type('Supplier name', first.supplier);
+  await type('Supplier GST number', first.supplierGst);
+  await type('Material description', 'MS Pipe 50 x 3 mm');
+  await waitFor(() =>
+    expect(screen.getByLabelText(named('Unit'), { selector: 'button' })).toHaveTextContent('Kg'),
+  );
+  await type('Bill quantity', '5');
+  await type('Received quantity', '5');
+  await type('Rate ₹', '10');
+  expect(await screen.findByRole('status')).toHaveTextContent('already entered as MRL 1 at North');
+  await user.click(screen.getByRole('button', { name: 'Save slip' }));
+  await user.click(await screen.findByRole('button', { name: 'Save anyway' }));
+  await screen.findByText('Saved as MRL 2');
+}, 20_000);
+
 it('changes an issued quantity and refuses too much', async () => {
   const profile = await signInAsSite('North');
   await saveReceipt(profile, newReceipt({ mrlNo: '1' }));
@@ -205,8 +275,8 @@ it('keeps the filters when moving between reports', async () => {
   await screen.findByRole('button', { name: 'Download Excel report' });
   expect(screen.getAllByRole('button', { name: /^Details of/ })).toHaveLength(1);
 
-  await user.click(screen.getByRole('link', { name: 'Issue history' }));
-  await screen.findByRole('cell', { name: '+4 Nos' });
+  await user.click(screen.getByRole('link', { name: 'History' }));
+  await screen.findByRole('cell', { name: '+4 nos' });
 });
 
 it('sums all sites on the dashboard and filters them', async () => {

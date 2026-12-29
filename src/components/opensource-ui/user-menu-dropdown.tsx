@@ -246,7 +246,7 @@ export const UserMenuDropdown = forwardRef<HTMLDivElement, UserMenuDropdownProps
     {
       userName = 'Bidyut Kundu',
       userEmail = 'bidyut.kundu.dev@gmail.com',
-      avatarSrc = '/images/avatars/profile-picture.webp',
+      avatarSrc = '',
       avatarAlt = 'User',
       items = defaultItems,
       align = 'center',

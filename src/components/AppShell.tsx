@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { signOut } from '../data/accounts';
 import type { Profile } from '../data/types';
 import { setTheme, useTheme } from '../theme';
+import { requestTour } from '../tour/progress';
 import { useIsWide } from '../useIsWide';
 import { BrandMark, BrandName } from './Brand';
 import {
@@ -15,6 +16,7 @@ import {
   SlipIcon,
   StockIcon,
   ThemeIcon,
+  TourIcon,
 } from './icons';
 import { AppDock } from './opensource-ui/app-dock';
 import { MacDock } from './opensource-ui/mac-dock';
@@ -32,7 +34,7 @@ const REPORTS: DockPage[] = [
   { id: '/admin', title: 'Overview', icon: <OverviewIcon /> },
   { id: '/admin/stock', title: 'Stock', icon: <StockIcon /> },
   { id: '/admin/slips', title: 'Slips', icon: <SlipIcon /> },
-  { id: '/admin/issues', title: 'Issue history', icon: <HistoryIcon /> },
+  { id: '/admin/issues', title: 'History', icon: <HistoryIcon /> },
 ];
 const SETTINGS: DockPage[] = [
   {
@@ -71,6 +73,7 @@ export function AppShell({ profile }: { profile: Profile }) {
       icon: <ThemeIcon />,
       run: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
     },
+    { id: 'tour', title: 'Take the tour', icon: <TourIcon />, run: () => requestTour() },
     { id: 'sign-out', title: 'Sign out', icon: <SignOutIcon />, run: () => void signOut() },
   ];
   return (
@@ -83,7 +86,7 @@ export function AppShell({ profile }: { profile: Profile }) {
           <BrandName />
         </Link>
         <div className="flex items-center gap-2.5">
-          <div className="max-lg:hidden">
+          <div className="max-lg:hidden" data-tour="search">
             <Spotlight
               profile={profile}
               pages={items.map(({ id, title, icon }) => ({
@@ -95,17 +98,19 @@ export function AppShell({ profile }: { profile: Profile }) {
               actions={actions}
             />
           </div>
-          <UserMenuDropdown
-            userName={profile.username}
-            userEmail={profile.role === 'admin' ? 'Administrator' : profile.site.name}
-            align="right"
-            items={actions.map(({ id, title, icon, run }) => ({
-              id,
-              label: title,
-              icon,
-              onClick: run,
-            }))}
-          />
+          <div data-tour="profile">
+            <UserMenuDropdown
+              userName={profile.username}
+              userEmail={profile.role === 'admin' ? 'Administrator' : profile.site.name}
+              align="right"
+              items={actions.map(({ id, title, icon, run }) => ({
+                id,
+                label: title,
+                icon,
+                onClick: run,
+              }))}
+            />
+          </div>
         </div>
       </header>
       <main className={`${SHELL} grid-cols-[minmax(0,1fr)] gap-5 pt-7 pb-36 lg:pb-16`}>

@@ -7,9 +7,11 @@ import {
   findShortages,
   joinChanges,
   NO_FILTER,
+  reportStock,
   sumByMaterial,
   sumByMonth,
   sumBySupplier,
+  toCancelledLines,
   toLines,
 } from './report';
 
@@ -29,6 +31,8 @@ function slip(id: string, siteId: string, changes: Partial<Receipt>, item: Parti
     mrlKey: id,
     createdAt: '2026-12-01T00:00:00.000Z',
     createdBy: '',
+    cancelled: false,
+    history: [],
     ...changes,
     items,
   };
@@ -121,4 +125,29 @@ it('finds only the material in quotes, however it was spelled', () => {
   expect(find('ms pipe 50 x 3 mm')).toHaveLength(3);
   expect(find('"MS Pipe 50 x 3 mm"')).toEqual(['1', '3']);
   expect(find('')).toHaveLength(3);
+});
+
+it('leaves cancelled slips out of every total', () => {
+  const receipts = [slip('1', 'North', {}), slip('2', 'North', { cancelled: true })];
+  expect(toLines(receipts, sites).map(({ receipt }) => receipt.id)).toEqual(['1']);
+  expect(toCancelledLines(receipts, sites).map(({ receipt }) => receipt.id)).toEqual(['2']);
+});
+
+it('calls a material low by its own limit, counted over all sites', () => {
+  const all = toLines(
+    [
+      slip('1', 'North', {}, { material: 'Valve', issued: 9 }),
+      slip('2', 'South', {}, { material: 'Valve', issued: 0 }),
+      slip('3', 'North', {}, { material: 'Rod', issued: 9 }),
+    ],
+    sites,
+  );
+  const north = all.filter(({ receipt }) => receipt.siteId === 'North');
+  const statusWith = (limits: Record<string, number>) =>
+    reportStock(north, all, [{ key: 'valve', name: 'Valve', limits, limitsAt: '' }]).map(
+      ({ material, status }) => `${material} ${status}`,
+    );
+  expect(statusWith({}).sort()).toEqual(['Rod Low', 'Valve Low']);
+  expect(statusWith({ nos: 11 }).sort()).toEqual(['Rod Low', 'Valve In stock']);
+  expect(statusWith({ nos: 12 }).sort()).toEqual(['Rod Low', 'Valve Low']);
 });
