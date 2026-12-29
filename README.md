@@ -24,11 +24,22 @@ npm run dev
 Open the address it prints. The first visit asks you to create an administrator login. Then add a
 site and a login for it, sign out, and sign in with the site login to enter slips.
 
+## Preview it with sample data
+
+```bash
+npm run demo
+```
+
+Open the address it prints. It shows three invented sites with 72 slips, and a bar at the bottom
+switches between the administrator and the site logins. The demo has its own database, so it never
+touches real slips, and it is not part of the published site.
+
 ## Commands
 
 | Command              | What it does                                      |
 | -------------------- | ------------------------------------------------- |
 | `npm run dev`        | Runs the app while you work on it                 |
+| `npm run demo`       | Runs the app with sample data                     |
 | `npm run build`      | Checks the types and builds the site into `dist/` |
 | `npm run preview`    | Serves the built site, with offline support       |
 | `npm test`           | Runs the tests once                               |
@@ -39,13 +50,14 @@ site and a login for it, sign out, and sign in with the site login to enter slip
 
 ## Where things are
 
-| Folder           | Contents                                                                    |
-| ---------------- | --------------------------------------------------------------------------- |
-| `src/lib`        | Business rules: MRL numbers, material names, GST, money, reports            |
-| `src/data`       | Everything that reads or writes data. Pages never use the database directly |
-| `src/pages`      | One file for each screen                                                    |
-| `src/components` | Parts used by several screens                                               |
-| `src/routes.tsx` | Addresses, and which login can open them                                    |
+| Folder           | Contents                                                                       |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `src/lib`        | Business rules: MRL numbers, material names, GST, money, reports               |
+| `src/data`       | Everything that reads or writes data. Pages never use the database directly    |
+| `src/pages`      | One file for each screen. The administrator's screens are in `src/pages/admin` |
+| `src/components` | Parts used by several screens                                                  |
+| `src/demo`       | Sample data for `npm run demo`                                                 |
+| `src/routes.tsx` | Addresses, and which login can open them                                       |
 
 ## Deploy to GitHub Pages
 
@@ -114,7 +126,8 @@ A shared database with real sign-in would be a separate project. `src/data` is t
   when the backup is added.
 - **A slip can have several materials.** The next MRL number is filled in but can be changed, for
   example for a new financial year.
-- **Slips cannot be edited or deleted**, as in the first version. The history of issued quantities
-  is stored and backed up but has no screen yet.
+- **Slips cannot be edited or deleted**, as in the first version.
+- **The dates in the filters are the dates material was received**, on every report. The monthly chart
+  counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.
 - **Dexie** handles browser storage, and **Zod** checks backup files.
