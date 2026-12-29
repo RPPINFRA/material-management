@@ -23,7 +23,7 @@ export function MonthChart({ months }: { months: Month[] }) {
   const top = ticks.at(-1) || 1;
   return (
     <div className="grid gap-3">
-      <ul className="flex gap-5 text-sm">
+      <ul className="flex gap-5 text-xs text-neutral-600">
         {SERIES.map(({ key, label, color }) => (
           <li key={key} className="flex items-center gap-2">
             <span className={`size-2.5 rounded-full ${color}`} />
@@ -32,7 +32,7 @@ export function MonthChart({ months }: { months: Month[] }) {
         ))}
       </ul>
       <div className="grid grid-cols-[auto_1fr] gap-x-2.5" role="group" aria-label="Value by month">
-        <div className="relative h-68 xl:h-88 w-15 text-right text-xs text-soft">
+        <div className="relative h-56 w-14 font-mono text-[11px]! text-right text-xs text-neutral-500">
           {ticks.map((tick) => (
             <span
               key={tick}
@@ -43,11 +43,11 @@ export function MonthChart({ months }: { months: Month[] }) {
             </span>
           ))}
         </div>
-        <div className="relative h-68 xl:h-88">
+        <div className="relative h-56">
           {ticks.map((tick) => (
             <span
               key={tick}
-              className="absolute inset-x-0 border-t border-line"
+              className="absolute inset-x-0 border-t border-neutral-100"
               style={{ bottom: `${(tick / top) * 100}%` }}
             />
           ))}
@@ -58,7 +58,7 @@ export function MonthChart({ months }: { months: Month[] }) {
                 tabIndex={0}
                 role="img"
                 aria-label={`${formatMonth(month.month)}: received ₹${formatPaise(month.received)}, issued ₹${formatPaise(month.issued)}`}
-                className="group relative flex flex-1 items-end justify-center gap-0.5 rounded-xl hover:bg-band focus-visible:bg-band"
+                className="group relative flex flex-1 items-end justify-center gap-0.5 rounded-lg hover:bg-neutral-50 focus-visible:bg-neutral-50"
               >
                 {SERIES.map(({ key, color }) => (
                   <span
@@ -68,13 +68,13 @@ export function MonthChart({ months }: { months: Month[] }) {
                   />
                 ))}
                 <span
-                  className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden w-max glass glass-strong rounded-2xl px-4 py-3 text-left text-sm group-hover:block group-focus-visible:block ${index < months.length / 2 ? 'left-0' : 'right-0'}`}
+                  className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden w-max rounded-[10px] bg-neutral-950 px-3.5 py-2.5 text-left text-xs text-white shadow-lg group-hover:block group-focus-visible:block ${index < months.length / 2 ? 'left-0' : 'right-0'}`}
                 >
-                  <span className="block text-soft">{formatMonth(month.month)}</span>
+                  <span className="block text-neutral-400">{formatMonth(month.month)}</span>
                   {SERIES.map(({ key, label, color }) => (
                     <span key={key} className="flex items-center gap-2">
                       <span className={`h-0.5 w-3.5 ${color}`} />
-                      <b>₹{formatPaise(month[key])}</b> {label}
+                      <b className="font-mono font-medium">₹{formatPaise(month[key])}</b> {label}
                     </span>
                   ))}
                 </span>
@@ -82,7 +82,10 @@ export function MonthChart({ months }: { months: Month[] }) {
             ))}
           </div>
         </div>
-        <div className="col-start-2 flex pt-1.5 text-center text-xs text-soft" aria-hidden="true">
+        <div
+          className="col-start-2 flex pt-1.5 text-center text-xs text-neutral-500"
+          aria-hidden="true"
+        >
           {months.map(({ month }, index) => {
             const [name, year] = formatMonth(month).split(' ');
             return (
@@ -95,7 +98,9 @@ export function MonthChart({ months }: { months: Month[] }) {
         </div>
       </div>
       <details>
-        <summary className="cursor-pointer font-medium text-link">Show as a table</summary>
+        <summary className="cursor-pointer text-xs font-medium text-neutral-600">
+          Show as a table
+        </summary>
         <div className="mt-3 overflow-x-auto">
           <table className="table">
             <thead>

@@ -8,7 +8,7 @@ interface ShowMoreProps {
 export function ShowMore({ shown, total, step, onMore }: ShowMoreProps) {
   if (total <= shown) return null;
   return (
-    <button type="button" className="btn justify-self-start" onClick={() => onMore(shown + step)}>
+    <button type="button" className="btn" onClick={() => onMore(shown + step)}>
       Show {Math.min(step, total - shown)} more of {total.toLocaleString('en-IN')}
     </button>
   );

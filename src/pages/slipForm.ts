@@ -70,12 +70,17 @@ export const toNewReceipt = (form: SlipForm): NewReceipt => ({
   })),
 });
 
-export function slipTotal(form: SlipForm): number | undefined {
-  let total = 0;
-  for (const { received, rate, gst } of toNewReceipt(form).items) {
-    if (![received, rate, gst].every(Number.isFinite)) return undefined;
-    const value = valueInPaise(received, rate);
-    total += value + gstInPaise(value, gst);
-  }
-  return total;
+const orZero = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
+
+export function priceSlip(form: SlipForm) {
+  const lines = form.items.map((item) => {
+    const value = valueInPaise(orZero(toNumber(item.received)), orZero(toNumber(item.rate)));
+    const gst = form.registered ? gstInPaise(value, orZero(toNumber(item.gst))) : 0;
+    return { ...item, value, gst };
+  });
+  return {
+    lines,
+    value: lines.reduce((sum, line) => sum + line.value, 0),
+    gst: lines.reduce((sum, line) => sum + line.gst, 0),
+  };
 }

@@ -22,10 +22,14 @@ export function UpdateNotice() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] mx-auto flex max-w-md flex-wrap items-center gap-2.5 glass glass-strong z-40 rounded-[1.9rem] p-2 pl-6"
+      className="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-2xl bg-white p-2.5 pl-5 text-sm shadow-[0_0_0_1px_#f0f0f0,0_24px_60px_-18px_rgba(24,24,27,0.35)]"
     >
       <span className="mr-auto font-medium">New version ready</span>
-      <button type="button" className="btn btn-main" onClick={() => void updateServiceWorker()}>
+      <button
+        type="button"
+        className="btn bg-neutral-950 text-white hover:bg-neutral-800"
+        onClick={() => void updateServiceWorker()}
+      >
         Update
       </button>
       <button type="button" className="btn" onClick={() => setNeedRefresh(false)}>

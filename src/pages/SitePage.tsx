@@ -1,109 +1,61 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { SearchInput } from '../components/opensource-ui/search-input';
+import { SlipsTable } from '../components/SlipsTable';
 import { messageOf } from '../data/errors';
 import { listReceipts, setIssued } from '../data/receipts';
-import type { SiteProfile } from '../data/types';
-import { formatDate, formatMrlNo, formatPaise, formatQty, formatRate } from '../lib/format';
-import { filterLines, NO_FILTER, toLines, type Line } from '../lib/report';
+import { formatMrlNo } from '../lib/format';
+import { filterLines, groupBySlip, NO_FILTER, toLines } from '../lib/report';
 import { useSiteProfile } from '../session';
-
-const PAGE_SIZE = 50;
 
 export function SitePage() {
   const profile = useSiteProfile();
   const { site } = profile;
   const saved = (useLocation().state as { saved?: string } | null)?.saved;
   const [words, setWords] = useState('');
-  const [shown, setShown] = useState(PAGE_SIZE);
   const receipts = useLiveQuery(() => listReceipts(site.id), [site.id]);
-
-  const lines = filterLines(toLines(receipts ?? [], [site]), { ...NO_FILTER, words });
-  const slips = [...Map.groupBy(lines, (line) => line.receipt.id).values()];
+  const slips = groupBySlip(filterLines(toLines(receipts ?? [], [site]), { ...NO_FILTER, words }));
 
   return (
     <>
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <h1>{site.name}</h1>
-        <Link className="btn btn-main min-h-13 px-7 text-lg" to="/site/new">
+        <Link className="btn btn-main" to="/site/new">
           Add received material
         </Link>
       </div>
       {saved && (
-        <p role="status" className="font-medium text-good">
+        <p
+          role="status"
+          className="w-fit rounded-[12px] bg-emerald-50 px-4 py-2.5 text-[13px] font-medium text-emerald-800"
+        >
           Saved as {formatMrlNo(saved)}
         </p>
       )}
-      {!receipts && <p>Opening the slips…</p>}
+      {!receipts && <p className="text-sm text-neutral-500">Opening the slips…</p>}
       {receipts?.length === 0 && (
-        <p className="text-soft">No material entered yet. Slips show here once you save them.</p>
+        <p className="text-sm text-neutral-500">
+          No material entered yet. Slips show here once you save them.
+        </p>
       )}
       {!!receipts?.length && (
-        <search className="glass max-w-xl rounded-3xl p-1.5">
-          <label className="segment">
-            <span>Search</span>
-            <input
-              autoComplete="off"
-              type="search"
-              placeholder="Material, supplier, bill, PO or MRL number"
-              value={words}
-              onChange={(event) => setWords(event.target.value)}
-            />
-          </label>
-        </search>
-      )}
-      {!!receipts?.length && slips.length === 0 && (
-        <p className="text-soft">No slip matches this search.</p>
-      )}
-      {slips.slice(0, shown).map((slip) => (
-        <Slip key={slip[0]!.receipt.id} lines={slip} profile={profile} />
-      ))}
-      {slips.length > shown && (
-        <button
-          type="button"
-          className="btn justify-self-start"
-          onClick={() => setShown(shown + PAGE_SIZE)}
-        >
-          Show more of {formatQty(slips.length)} slips
-        </button>
-      )}
-    </>
-  );
-}
-
-function Slip({ lines, profile }: { lines: Line[]; profile: SiteProfile }) {
-  const headingId = useId();
-  const { receipt } = lines[0]!;
-  return (
-    <section className="table-box" aria-labelledby={headingId}>
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-5 pt-6 pb-2 sm:px-7">
-        <h2 id={headingId} className="text-2xl">
-          {formatMrlNo(receipt.mrlNo)}
-        </h2>
-        <span className="tabular-nums">{formatDate(receipt.receivedDate)}</span>
-        <span>{receipt.supplier}</span>
-        <span className="text-soft">Bill {receipt.billNo}</span>
-        <span className="text-soft">PO {receipt.poNo}</span>
-      </div>
-      <table className="table">
-        <thead>
-          <tr>
-            <th className="w-full">Material</th>
-            <th className="num">Received</th>
-            <th className="num">Issued</th>
-            <th className="num">Stock</th>
-            <th className="num max-sm:hidden">Rate ₹</th>
-            <th className="num max-sm:hidden">Value ₹</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map(({ item, stock, value }) => (
-            <tr key={item.id}>
-              <td className="whitespace-normal!">{item.material}</td>
-              <td className="num">
-                {formatQty(item.received)} {item.unit}
-              </td>
-              <td className="num">
+        <>
+          <SearchInput
+            label="Search"
+            aria-label="Search"
+            placeholder="Material, supplier, bill, PO or MRL number"
+            containerClassName="max-w-xl"
+            value={words}
+            onChange={setWords}
+            onClear={() => setWords('')}
+          />
+          {slips.length === 0 ? (
+            <p className="text-sm text-neutral-500">No slip matches this search.</p>
+          ) : (
+            <SlipsTable
+              slips={slips}
+              renderIssued={({ item, receipt }) => (
                 <IssuedInput
                   label={`Issued, ${item.material}, ${formatMrlNo(receipt.mrlNo)}`}
                   issued={item.issued}
@@ -112,15 +64,12 @@ function Slip({ lines, profile }: { lines: Line[]; profile: SiteProfile }) {
                     setIssued(profile, receipt.id, item.id, expected, quantity)
                   }
                 />
-              </td>
-              <td className="num font-semibold">{formatQty(stock)}</td>
-              <td className="num max-sm:hidden">{formatRate(item.rate)}</td>
-              <td className="num max-sm:hidden">{formatPaise(value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+              )}
+            />
+          )}
+        </>
+      )}
+    </>
   );
 }
 
@@ -151,7 +100,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
   return (
     <>
       <input
-        className="input mt-0 ml-auto rounded-full w-17 sm:w-22 text-right"
+        className="-mb-1.5 h-9 w-full max-w-28 rounded-[10px] bg-field px-3 font-mono text-[13px] outline-none hover:bg-[#eeece6] focus:bg-white focus:shadow-[0_0_0_1.5px_#171717] aria-invalid:bg-red-50"
         type="number"
         inputMode="decimal"
         min="0"
@@ -175,7 +124,7 @@ function IssuedInput({ label, issued, max, onSave }: IssuedInputProps) {
         <p
           id={errorId}
           role="alert"
-          className="mt-1 ml-auto max-w-44 text-sm font-medium whitespace-normal text-bad"
+          className="mt-3 max-w-44 font-sans text-xs font-medium whitespace-normal text-red-600"
         >
           {error}
         </p>

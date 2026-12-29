@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
+import { FileUploadFieldInput } from '../../components/opensource-ui/file-upload-field-input';
 import { addBackup, countNewSlips, makeBackup } from '../../data/backup';
 import { parseBackup, type Backup } from '../../data/backupFormat';
 import { getBackupStatus, markBackedUp } from '../../data/backupStatus';
@@ -7,12 +8,15 @@ import { messageOf } from '../../data/errors';
 import { download } from '../../lib/download';
 import { countSlips, formatDateTime } from '../../lib/format';
 
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
 const fileName = (madeAt: string) => `mrl-backup-${madeAt.slice(0, 16).replaceAll(':', '')}.json`;
 
 export function BackupPage() {
   const status = useLiveQuery(getBackupStatus);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string }>();
+  const [uploads, setUploads] = useState(0);
   const [chosen, setChosen] = useState<{ backup: Backup; newSlips: number }>();
 
   async function run(step: () => Promise<string | undefined>, fallback: string) {
@@ -48,24 +52,25 @@ export function BackupPage() {
     run(async () => {
       await addBackup(backup);
       setChosen(undefined);
+      setUploads((count) => count + 1);
       return `Added ${countSlips(newSlips)} from the backup made ${formatDateTime(backup.madeAt)}.`;
     }, 'This device could not store the backup. Nothing was changed. Free some space and try again.');
 
   return (
     <>
-      <h1 className="mb-1">Backups</h1>
+      <h1>Backups</h1>
       {result && (
         <p
           role={result.ok ? 'status' : 'alert'}
-          className={`font-medium ${result.ok ? 'text-good' : 'text-bad'}`}
+          className={`w-fit rounded-[12px] px-4 py-2.5 text-[13px] font-medium ${result.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}
         >
           {result.message}
         </p>
       )}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="card grid content-start justify-items-start gap-4">
+      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
+        <section className="grid content-start justify-items-start gap-4">
           <h2>Save a backup</h2>
-          <p className="max-w-prose text-soft">
+          <p className="max-w-prose text-sm leading-relaxed text-neutral-600">
             Puts all sites, slips and issued quantities in one file. Anyone who has the file can
             read it, so keep it in a safe place. Logins are not in it.
           </p>
@@ -78,7 +83,7 @@ export function BackupPage() {
             Save backup file
           </button>
           {status && (
-            <p className="text-soft">
+            <p className="text-sm text-neutral-500">
               {status.last
                 ? `Last backup made ${formatDateTime(status.last)}.`
                 : 'No backup made on this device yet.'}
@@ -86,29 +91,28 @@ export function BackupPage() {
             </p>
           )}
         </section>
-        <section className="card grid content-start justify-items-start gap-4">
+        <section className="grid content-start justify-items-start gap-4">
           <h2>Add a backup</h2>
-          <p className="max-w-prose text-soft">
+          <p className="max-w-prose text-sm leading-relaxed text-neutral-600">
             Adds the slips of a backup file to this device. Nothing here is deleted, so you can add
             the files of several devices to see every site together. Files from the older version of
             this app work too.
           </p>
-          <label className="block w-full text-sm font-medium">
-            Backup file
-            <input
-              className="input"
-              type="file"
-              accept=".json,application/json"
-              disabled={busy}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) void open(file);
-              }}
-            />
-          </label>
+          <FileUploadFieldInput
+            key={uploads}
+            label="Backup file"
+            dropLabel="Drop the file or click to choose it"
+            accept=".json"
+            maxSizeBytes={MAX_FILE_BYTES}
+            disabled={busy}
+            containerClassName="max-w-none"
+            onFilesChange={([file]) => {
+              if (file) void open(file);
+              else setChosen(undefined);
+            }}
+          />
           {chosen && (
-            <div className="grid w-full justify-items-start gap-3 rounded-2xl bg-band p-5">
+            <div className="grid w-full justify-items-start gap-3 rounded-2xl bg-field p-5 text-sm">
               <p>
                 This backup was made {formatDateTime(chosen.backup.madeAt)} and has{' '}
                 {countSlips(chosen.backup.receipts.length)}. {countSlips(chosen.newSlips)} will be
@@ -123,7 +127,14 @@ export function BackupPage() {
                 >
                   Add to this device
                 </button>
-                <button type="button" className="btn" onClick={() => setChosen(undefined)}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setChosen(undefined);
+                    setUploads(uploads + 1);
+                  }}
+                >
                   Cancel
                 </button>
               </div>

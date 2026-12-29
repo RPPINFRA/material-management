@@ -6,6 +6,8 @@ stock that is left. It works without internet and can be installed like an app.
 Built with TypeScript, React, Vite and Tailwind CSS. There is no server: each device keeps its own
 data in the browser, and backup files carry it between devices.
 
+> **College project demo.** Not an official product of RPP Infra Projects Limited.
+
 > **The sign-in is a screen lock, not security.** Everything is stored on the device, so someone
 > with the device and enough skill can read it. Real security needs a server.
 
@@ -130,12 +132,19 @@ A shared database with real sign-in would be a separate project. `src/data` is t
 - **The dates in the filters are the dates material was received**, on every report. The monthly chart
   counts issued quantities in the month they were entered.
 - **TypeScript 6, not 7**, because `typescript-eslint` does not support 7 yet.
-- **Glass look.** The panels are translucent and the type is Google Sans Flex (open font licence).
-  Everything is bundled, so it works offline. Moving parts stand still for people who ask their device
-  for less motion.
+- **Interface.** Built with components from OpenSourceUI, adapted to slips and stock. It is light
+  only, like the library. Fonts are bundled, so it works offline. Moving parts stand still for people
+  who ask their device for less motion.
 - **Logo.** The three rolling rings were drawn for this app. To use another logo, change
   `src/components/Brand.tsx` and the files in `public/icons`.
 - **Old database name.** The first version uses `mrl-local` on its address, so this app uses
   `material-received-list`.
 - **Zod runs without generated code**, because the security policy of the page forbids it.
 - **Dexie** handles browser storage, and **Zod** checks backup files.
+
+## Credits
+
+The interface uses components from **OpenSourceUI**, <https://opensourceui.in>, by Bidyut Kundu,
+under its Personal & Non-Commercial License. A copy is in `src/components/opensource-ui/LICENSE`.
+That licence covers learning and non-commercial projects. Use by a company or in paid work needs
+written permission from the author.

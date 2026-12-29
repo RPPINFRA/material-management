@@ -1,72 +1,69 @@
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import { signOut } from '../data/accounts';
 import type { Profile } from '../data/types';
 import { BrandMark, BrandName } from './Brand';
+import {
+  AddIcon,
+  BackupIcon,
+  HistoryIcon,
+  LoginsIcon,
+  OverviewIcon,
+  SlipIcon,
+  StockIcon,
+} from './icons';
+import { AppDock, type AppDockItem } from './opensource-ui/app-dock';
+import { UserMenuDropdown } from './opensource-ui/user-menu-dropdown';
 
-const REPORTS = [
-  ['/admin', 'Overview'],
-  ['/admin/stock', 'Stock'],
-  ['/admin/slips', 'Slips'],
-  ['/admin/issues', 'Issue history'],
-] as const;
-const SETTINGS = [
-  ['/admin/accounts', 'Sites and logins'],
-  ['/admin/backup', 'Backups'],
-] as const;
+const REPORTS: AppDockItem[] = [
+  { id: '/admin', title: 'Overview', icon: <OverviewIcon /> },
+  { id: '/admin/stock', title: 'Stock', icon: <StockIcon /> },
+  { id: '/admin/slips', title: 'Slips', icon: <SlipIcon /> },
+  { id: '/admin/issues', title: 'Issue history', icon: <HistoryIcon /> },
+];
+const SETTINGS: AppDockItem[] = [
+  {
+    id: '/admin/accounts',
+    title: 'Sites and logins',
+    icon: <LoginsIcon />,
+    dividerBefore: true,
+  },
+  { id: '/admin/backup', title: 'Backups', icon: <BackupIcon /> },
+];
+const SITE_PAGES: AppDockItem[] = [
+  { id: '/site', title: 'Slips', icon: <SlipIcon /> },
+  { id: '/site/new', title: 'Add received material', icon: <AddIcon /> },
+];
 
 export function AppShell({ profile }: { profile: Profile }) {
+  const { pathname, search } = useLocation();
+  const isReport = REPORTS.some(({ id }) => id === pathname);
+  const items =
+    profile.role === 'site'
+      ? SITE_PAGES.map((item) => ({ ...item, href: item.id }))
+      : [
+          ...REPORTS.map((item) => ({ ...item, href: item.id + (isReport ? search : '') })),
+          ...SETTINGS.map((item) => ({ ...item, href: item.id })),
+        ];
   return (
-    <div className="relative isolate min-h-dvh">
-      <div className="glow fixed inset-0 -z-20" />
-      <div className="edge sticky top-0 z-30 pt-[calc(12px+env(safe-area-inset-top))]">
-        <header className="glass glass-strong mx-auto grid max-w-[92rem] grid-cols-[1fr_auto] items-center gap-x-2 rounded-[1.9rem] py-2 pr-2 pl-4 xl:grid-cols-[1fr_auto_1fr]">
-          <span className="flex items-center gap-2.5 sm:gap-3">
-            <BrandMark />
-            <BrandName />
-          </span>
-          {profile.role === 'admin' && <AdminNav />}
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-4 xl:col-start-3">
-            <span className="hidden text-sm text-soft sm:inline">{profile.username}</span>
-            <button
-              type="button"
-              className="btn max-sm:px-3.5 max-sm:text-sm"
-              onClick={() => void signOut()}
-            >
-              Sign out
-            </button>
-          </div>
-        </header>
-      </div>
-      <main className="edge mx-auto grid max-w-[98rem] gap-5 pt-7 pb-24 sm:pt-9">
+    <div className="min-h-dvh bg-white">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-[calc(14px+env(safe-area-inset-top))] md:px-6">
+        <Link to="/" className="flex items-center gap-2.5 text-inherit no-underline">
+          <BrandMark />
+          <BrandName />
+        </Link>
+        <UserMenuDropdown
+          userName={profile.username}
+          userEmail={profile.role === 'admin' ? 'Administrator' : profile.site.name}
+          align="right"
+          items={[{ id: 'sign-out', label: 'Sign out', onClick: () => void signOut() }]}
+        />
+      </header>
+      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-8 pb-36 md:px-6">
         <Outlet />
       </main>
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-30">
+        <AppDock dockClassName="pointer-events-auto" items={items} activeId={pathname} />
+      </div>
     </div>
-  );
-}
-
-function AdminNav() {
-  const { pathname, search } = useLocation();
-  const onReport = REPORTS.some(([to]) => to === pathname);
-  const link = (to: string, label: string, keptSearch: string) => (
-    <li key={to}>
-      <NavLink
-        to={{ pathname: to, search: keptSearch }}
-        end
-        className="flex min-h-10 items-center rounded-full px-4 whitespace-nowrap text-soft no-underline transition-colors hover:text-ink aria-[current=page]:bg-paper aria-[current=page]:text-ink aria-[current=page]:shadow-[0_1px_3px_rgb(20_28_48/0.14)] dark:aria-[current=page]:bg-white/12"
-      >
-        {label}
-      </NavLink>
-    </li>
-  );
-  return (
-    <nav
-      aria-label="Administrator"
-      className="col-span-2 -ml-3 overflow-x-auto [scrollbar-width:none] xl:overflow-visible max-xl:mt-1.5 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:ml-0"
-    >
-      <ul className="flex gap-0.5">
-        {REPORTS.map(([to, label]) => link(to, label, onReport ? search : ''))}
-        {SETTINGS.map(([to, label]) => link(to, label, ''))}
-      </ul>
-    </nav>
   );
 }

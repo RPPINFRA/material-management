@@ -1,29 +1,52 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
+import { DateFieldInput } from './opensource-ui/date-field-input';
+import { PasswordFieldInput } from './opensource-ui/password-field-input';
+import { TextFieldInput } from './opensource-ui/text-field-input';
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+type FieldProps = Omit<ComponentPropsWithoutRef<'input'>, 'value' | 'defaultValue'> & {
   label: string;
   error?: string | undefined;
+  value?: string;
 };
 
-export function Field({ label, error, ...input }: FieldProps) {
-  const errorId = useId();
+export function Field({ label, error, type = 'text', ...input }: FieldProps) {
+  const shared = {
+    label,
+    error: Boolean(error),
+    containerClassName: 'max-w-none',
+  };
+  if (type === 'date') {
+    const { name, value, required, onChange, disabled } = input;
+    return (
+      <DateFieldInput
+        {...shared}
+        errorMessage={error ?? 'Choose a date.'}
+        placeholder="Choose a date"
+        {...(name !== undefined && { name })}
+        {...(value !== undefined && { value })}
+        {...(required !== undefined && { required })}
+        {...(disabled !== undefined && { disabled })}
+        {...(onChange && { onChange })}
+      />
+    );
+  }
+  if (type === 'password') {
+    return (
+      <PasswordFieldInput
+        {...shared}
+        errorMessage={error ?? 'Enter a password.'}
+        autoComplete="off"
+        {...input}
+      />
+    );
+  }
   return (
-    <div>
-      <label className="block text-sm font-medium">
-        {label}
-        <input
-          className="input"
-          autoComplete="off"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-          {...input}
-        />
-      </label>
-      {error && (
-        <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-bad">
-          {error}
-        </p>
-      )}
-    </div>
+    <TextFieldInput
+      {...shared}
+      type={type}
+      errorMessage={error ?? (type === 'number' ? 'Enter a valid number.' : 'Fill in this field.')}
+      autoComplete="off"
+      {...input}
+    />
   );
 }

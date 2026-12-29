@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -33,27 +33,36 @@ async function signInAsAdmin() {
   await setMeta('session', 'office');
 }
 
+const named = (label: string) =>
+  new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\*?$`);
+
+async function choose(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {
+  await user.click(screen.getByLabelText(named(label), { selector: 'button' }));
+  await user.click(await screen.findByRole('option', { name: option }));
+}
+
 it('goes from a new device to a site login', async () => {
   const user = open('/');
   await screen.findByRole('heading', { name: 'Set up this device' });
-  await user.type(screen.getByLabelText('User name'), 'Office');
-  await user.type(screen.getByLabelText('Password'), PASSWORD);
+  await user.type(screen.getByLabelText(named('User name')), 'Office');
+  await user.type(screen.getByLabelText(named('Password'), { selector: 'input' }), PASSWORD);
   await user.click(screen.getByRole('button', { name: 'Create administrator' }));
 
   await user.click(await screen.findByRole('link', { name: 'Add a site' }));
-  await user.type(await screen.findByLabelText('Site name'), 'North yard');
+  await user.type(await screen.findByLabelText(named('Site name')), 'North yard');
   await user.click(screen.getByRole('button', { name: 'Add site' }));
   await screen.findByText(/North yard added/);
-  await user.selectOptions(screen.getByLabelText('Can open'), 'North yard');
-  await user.type(screen.getByLabelText('User name'), 'Ravi');
-  await user.type(screen.getByLabelText(/^Password/), PASSWORD);
+  await choose(user, 'Can open', 'North yard');
+  await user.type(screen.getByLabelText(named('User name')), 'Ravi');
+  await user.type(screen.getByLabelText(/^Password/, { selector: 'input' }), PASSWORD);
   await user.click(screen.getByRole('button', { name: 'Add login' }));
   await screen.findByText('Ravi can now sign in on this device.');
 
-  await user.click(screen.getByRole('button', { name: 'Sign out' }));
+  await user.click(screen.getByRole('button', { name: /^(?!Change).*Office/ }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
   await screen.findByRole('heading', { name: 'Sign in' });
-  await user.type(screen.getByLabelText('User name'), 'ravi');
-  await user.type(screen.getByLabelText('Password'), PASSWORD);
+  await user.type(screen.getByLabelText(named('User name')), 'ravi');
+  await user.type(screen.getByLabelText(named('Password'), { selector: 'input' }), PASSWORD);
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
   await screen.findByRole('heading', { name: 'North yard' });
 }, 20_000);
@@ -62,8 +71,9 @@ it('asks for a site before a site login can be made', async () => {
   await signInAsAdmin();
   const user = open('/admin/accounts');
   await screen.findByText(/^Add a site first/);
-  await user.type(screen.getByLabelText('Site name'), 'North yard');
+  await user.type(screen.getByLabelText(named('Site name')), 'North yard');
   await user.click(screen.getByRole('button', { name: 'Add site' }));
+  await user.click(screen.getByLabelText(named('Can open'), { selector: 'button' }));
   await screen.findByRole('option', { name: 'North yard' });
   expect(screen.queryByText(/^Add a site first/)).not.toBeInTheDocument();
 });
@@ -79,10 +89,13 @@ it('explains why the login in use cannot be removed', async () => {
 it('shows a wrong password as an error', async () => {
   await addUser('Office', PASSWORD, null);
   const user = open('/login');
-  await user.type(await screen.findByLabelText('User name'), 'Office');
-  await user.type(screen.getByLabelText('Password'), 'something else');
+  await user.type(await screen.findByLabelText(named('User name')), 'Office');
+  await user.type(
+    screen.getByLabelText(named('Password'), { selector: 'input' }),
+    'something else',
+  );
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('User name or password is wrong.');
+  expect(await screen.findByText('User name or password is wrong.')).toBeInTheDocument();
 });
 
 it('keeps each role on its own pages', async () => {
@@ -95,7 +108,7 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
   await signInAsSite('North');
   const user = open('/site/new');
   const type = async (label: string, text: string, index = 0) => {
-    const input = screen.getAllByLabelText(label)[index]!;
+    const input = screen.getAllByLabelText(named(label), { selector: 'input' })[index]!;
     await user.clear(input);
     await user.type(input, text);
   };
@@ -112,18 +125,18 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
     await type('Received quantity', '10', index);
     await type('Rate ₹', '100', index);
   }
-  expect(screen.getByText('₹2,360.00')).toBeInTheDocument();
+  expect(screen.getByText('TOTAL ₹').parentElement).toHaveTextContent('2,360.00');
   await waitFor(async () => expect(await getDraft('north')).toMatchObject({ billNo: 'B7' }));
 
   await user.click(screen.getByRole('button', { name: 'Save slip' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('GST number is not valid');
-  await waitFor(() => expect(screen.getByLabelText('Supplier GST number')).toHaveFocus());
+  await waitFor(() => expect(screen.getByLabelText(named('Supplier GST number'))).toHaveFocus());
 
   await type('Supplier GST number', '27aapfu0939f1zv');
   await user.click(screen.getByRole('button', { name: 'Save slip' }));
   await screen.findByText('Saved as MRL/001');
-  const slip = await screen.findByRole('region', { name: 'MRL/001' });
-  expect(within(slip).getAllByRole('row')).toHaveLength(3);
+  await screen.findByLabelText('Issued, MS Pipe 50 x 3 mm, MRL/001');
+  await screen.findByLabelText('Issued, Valve, MRL/001');
   expect(await db.drafts.count()).toBe(0);
 }, 20_000);
 
@@ -134,7 +147,7 @@ it('changes an issued quantity and refuses too much', async () => {
   const input = await screen.findByLabelText('Issued, MS Pipe 50 x 3 mm, MRL 1');
   await user.clear(input);
   await user.type(input, '4{Enter}');
-  await screen.findByRole('cell', { name: '6' });
+  await waitFor(() => expect(screen.getByText('Stock').parentElement).toHaveTextContent('6'));
 
   await user.clear(input);
   await user.type(input, '11{Enter}');
@@ -159,16 +172,16 @@ it('keeps the filters when moving between reports', async () => {
   await setIssued(south, slip!.id, slip!.items[0]!.id, 0, 4);
   await signInAsAdmin();
   const user = open('/admin');
-  await user.selectOptions(await screen.findByLabelText('Site'), 'South');
+  await user.click(await screen.findByRole('button', { name: 'South' }));
 
   await user.click(screen.getByRole('link', { name: 'Stock' }));
   await screen.findByRole('heading', { name: 'Stock' });
-  expect(screen.getByRole('rowheader', { name: 'Valve' })).toBeInTheDocument();
+  expect(screen.getByRole('rowheader', { name: /Valve/ })).toBeInTheDocument();
   expect(screen.queryByText('MS Pipe 50 x 3 mm')).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('link', { name: 'Slips' }));
   await screen.findByRole('button', { name: 'Download for Excel' });
-  expect(screen.getAllByRole('row')).toHaveLength(2);
+  expect(screen.getAllByRole('button', { name: /^Details of/ })).toHaveLength(1);
 
   await user.click(screen.getByRole('link', { name: 'Issue history' }));
   await screen.findByRole('cell', { name: '+4 Nos' });
@@ -181,11 +194,11 @@ it('sums all sites on the dashboard and filters them', async () => {
   await saveReceipt(south, newReceipt({ mrlNo: '1', items: [newItem({ material: 'Valve' })] }));
   await signInAsAdmin();
   const user = open('/admin');
-  const total = async () => (await screen.findByText('Total with GST')).parentElement;
-  expect(await total()).toHaveTextContent('₹2,360.00');
-  await user.type(screen.getByLabelText('Search'), 'valve');
-  expect(await total()).toHaveTextContent('₹1,180.00');
-  await user.type(screen.getByLabelText('Search'), 'nothing');
+  const total = async () => (await screen.findByText('TOTAL ₹')).parentElement;
+  expect(await total()).toHaveTextContent('2,360.00');
+  await user.type(screen.getByLabelText('Search', { selector: 'input' }), 'valve');
+  expect(await total()).toHaveTextContent('1,180.00');
+  await user.type(screen.getByLabelText('Search', { selector: 'input' }), 'nothing');
   await screen.findByText('Nothing matches these filters.');
 });
 
@@ -195,7 +208,7 @@ it('adds a backup file after showing what is in it', async () => {
   const file = new File([JSON.stringify(firstVersionBackup)], 'old.json', {
     type: 'application/json',
   });
-  await user.upload(await screen.findByLabelText('Backup file'), file);
+  await user.upload(await screen.findByLabelText('Backup file', { selector: 'input' }), file);
   await screen.findByText(/2 slips will be new on this device/);
   expect(await db.receipts.count()).toBe(0);
   await user.click(screen.getByRole('button', { name: 'Add to this device' }));

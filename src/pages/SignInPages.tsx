@@ -1,16 +1,16 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
-import { BrandMark } from '../components/Brand';
+import { BrandMark, BrandName } from '../components/Brand';
 import { Field } from '../components/Field';
 import { InstallButton } from '../components/InstallButton';
-import { PipeYard } from '../components/PipeYard';
+import { PrintingSlip } from '../components/PrintingSlip';
 import { setUpDevice, signIn } from '../data/accounts';
 import { messageOf, UserError } from '../data/errors';
 import { useSession } from '../session';
 
 interface EntrancePageProps {
   title: string;
-  intro?: ReactNode;
+  intro: string;
   action: string;
   busyAction: string;
   passwordAutoComplete: 'new-password' | 'current-password';
@@ -19,7 +19,6 @@ interface EntrancePageProps {
 
 function EntrancePage(props: EntrancePageProps) {
   const [busy, setBusy] = useState(false);
-  const [passwordShown, setPasswordShown] = useState(false);
   const [error, setError] = useState<{ message: string; field?: string | undefined }>();
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -42,24 +41,16 @@ function EntrancePage(props: EntrancePageProps) {
   const errorFor = (field: string) => (error?.field === field ? error.message : undefined);
 
   return (
-    <div
-      className="edge relative isolate grid min-h-dvh items-center gap-x-10 gap-y-7 overflow-clip py-10 max-lg:content-start lg:grid-cols-[1.2fr_1fr]"
-      data-busy={busy}
-    >
-      <div className="scene fixed inset-0 -z-20" />
-      <PipeYard className="absolute inset-x-0 bottom-0 -z-10" />
-      <header className="grid w-full gap-4 self-start text-white max-lg:justify-items-center max-lg:text-center lg:pt-[9vh] lg:pl-[3vw]">
-        <BrandMark white className="size-16 sm:size-20" />
-        <p className="text-[clamp(2.3rem,4.1vw,4.7rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance lg:whitespace-nowrap">
-          RPP Infra Projects Limited
-        </p>
-        <p className="text-[clamp(1.35rem,2.4vw,2.2rem)] font-normal tracking-[-0.02em] text-white/90">
-          Material Management
-        </p>
-      </header>
-      <main className="card glass-strong mx-auto grid w-full max-w-104 gap-4">
-        <h1 className="text-3xl tracking-[-0.03em] sm:text-3xl">{props.title}</h1>
-        {props.intro}
+    <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
+      <main className="mx-auto grid w-full max-w-md content-center gap-9 px-6 py-12">
+        <div className="flex items-center gap-2.5">
+          <BrandMark />
+          <BrandName />
+        </div>
+        <div className="grid gap-2">
+          <h1>{props.title}</h1>
+          <p className="text-sm leading-relaxed text-neutral-500">{props.intro}</p>
+        </div>
         <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
           <Field
             label="User name"
@@ -73,31 +64,30 @@ function EntrancePage(props: EntrancePageProps) {
           <Field
             label="Password"
             name="password"
-            type={passwordShown ? 'text' : 'password'}
+            type="password"
             required
             autoComplete={props.passwordAutoComplete}
             error={errorFor('password')}
           />
-          <label className="flex items-center gap-2.5">
-            <input
-              type="checkbox"
-              className="size-5 accent-ink"
-              checked={passwordShown}
-              onChange={(event) => setPasswordShown(event.target.checked)}
-            />
-            Show password
-          </label>
           {error && !error.field && (
-            <p role="alert" className="font-medium text-bad">
+            <p role="alert" className="text-sm font-medium text-red-600">
               {error.message}
             </p>
           )}
-          <button className="btn btn-main min-h-13 text-lg" disabled={busy}>
+          <button className="btn btn-main mt-1" disabled={busy}>
             {busy ? props.busyAction : props.action}
           </button>
         </form>
         <InstallButton />
+        <p className="text-xs text-neutral-500">
+          College project demo. Interface built with{' '}
+          <a className="link" href="https://opensourceui.in" rel="noreferrer">
+            OpenSourceUI
+          </a>
+          .
+        </p>
       </main>
+      <PrintingSlip />
     </div>
   );
 }
@@ -108,6 +98,7 @@ export function SignInPage() {
   return (
     <EntrancePage
       title="Sign in"
+      intro="Slips and stock for every site, with or without internet."
       action="Sign in"
       busyAction="Signing in…"
       passwordAutoComplete="current-password"
@@ -122,12 +113,7 @@ export function SetUpPage() {
   return (
     <EntrancePage
       title="Set up this device"
-      intro={
-        <p className="text-soft">
-          Create the administrator login. You can then add sites and their logins, or add a backup
-          file from another device. Keep the password safe, because it cannot be recovered.
-        </p>
-      }
+      intro="Create the administrator login. You can then add sites and their logins, or add a backup file from another device. Keep the password safe, because it cannot be recovered."
       action="Create administrator"
       busyAction="Creating…"
       passwordAutoComplete="new-password"

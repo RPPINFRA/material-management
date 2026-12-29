@@ -16,7 +16,7 @@ import { SessionContext, useSession } from './session';
 
 const HOME = { admin: '/admin', site: '/site' } as const;
 
-const Opening = () => <p className="p-6">Opening…</p>;
+const Opening = () => <p className="p-6 text-sm text-neutral-500">Opening…</p>;
 
 function Root() {
   const session = useLiveQuery(async () => {

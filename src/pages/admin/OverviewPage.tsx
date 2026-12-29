@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router';
 import { BackupNotice } from '../../components/BackupNotice';
+import { Card } from '../../components/Card';
 import { MonthChart } from '../../components/MonthChart';
-import { ShareBar } from '../../components/ShareBar';
+import { Rupee } from '../../components/Rupee';
+import { ThermalReceiptCard } from '../../components/opensource-ui/thermal-receipt-card';
 import {
   countSlips,
   formatMrlNo,
@@ -22,112 +24,111 @@ import {
 import { ReportPage } from './ReportPage';
 
 const TOP = 5;
+const TOP_SUPPLIERS = 4;
 
 export function OverviewPage() {
   return (
-    <ReportPage title="Overview" intro={<BackupNotice />}>
+    <ReportPage intro={<BackupNotice />}>
       {({ lines, changes }) => (
-        <div className="grid gap-5">
-          <Totals lines={lines} />
-          <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
-            <Section title="Value by month">
-              <MonthChart months={sumByMonth(lines, changes)} />
-            </Section>
+        <>
+          <div className="grid items-start gap-x-14 gap-y-10 grid-cols-[minmax(0,1fr)] pt-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid min-w-0 gap-12">
+              <Headline lines={lines} />
+              <Card title="Value by month" note="Without GST">
+                <MonthChart months={sumByMonth(lines, changes)} />
+              </Card>
+            </div>
+            <div className="grid gap-12">
+              <Bill lines={lines} />
+              <TopSuppliers lines={lines} />
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2">
             <Shortages lines={lines} />
-          </div>
-          <SiteTable lines={lines} />
-          <div className="grid items-start gap-5 xl:grid-cols-2">
             <TopStock lines={lines} />
-            <TopSuppliers lines={lines} />
           </div>
-          <p className="text-center text-sm text-soft">
-            Values are without GST unless they say so.
-          </p>
-        </div>
+          <div className="mt-6">
+            <SiteTable lines={lines} />
+          </div>
+        </>
       )}
     </ReportPage>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="card grid content-start gap-4">
-      <h2>{title}</h2>
-      {children}
-    </section>
-  );
-}
+const marker = (color: string) => ({ '--marker': color }) as CSSProperties;
 
-function TableSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="table-box pb-2">
-      <h2 className="sticky left-0 w-fit px-5 pt-6 pb-1 sm:px-7">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Totals({ lines }: { lines: Line[] }) {
-  const totals = sumLines(lines);
-  const percent = (part: number) => (totals.value ? (part / totals.value) * 100 : 0);
+function Headline({ lines }: { lines: Line[] }) {
+  const { value, issuedValue, stockValue } = sumLines(lines);
+  const issuedPercent = value ? Math.round((issuedValue / value) * 100) : 0;
   const parts = [
-    { label: 'Issued', paise: totals.issuedValue, color: 'bg-issued' },
-    { label: 'Stock in hand', paise: totals.stockValue, color: 'bg-stock' },
+    { label: 'Issued', paise: issuedValue, percent: issuedPercent, color: 'bg-issued' },
+    { label: 'In stock', paise: stockValue, percent: 100 - issuedPercent, color: 'bg-stock' },
   ];
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.9fr_1fr]">
-      <dl className="card grid content-between gap-8 sm:p-9">
-        <div>
-          <dt className="text-lg text-soft">Material received</dt>
-          <dd className="mt-2 text-[clamp(2.6rem,6.2vw,5.4rem)] leading-none font-semibold tracking-[-0.035em]">
-            ₹{formatWholeRupees(totals.value)}
-          </dd>
+    <div className="grid gap-7">
+      <h1 className="text-[clamp(2.1rem,5vw,3.9rem)]! leading-[1.14]!">
+        <span className="block">
+          <span className="marker" style={marker('#a5f3fc')}>
+            <Rupee />
+            {formatWholeRupees(value)}
+          </span>{' '}
+          of material received,
+        </span>
+        <span className="block">
+          <span className="marker" style={marker('#a7f3d0')}>
+            <Rupee />
+            {formatWholeRupees(stockValue)}
+          </span>{' '}
+          still in stock.
+        </span>
+      </h1>
+      <div className="grid gap-3">
+        <div className="flex h-2 gap-0.5" aria-hidden="true">
+          {parts.map(({ label, percent, color }) => (
+            <span
+              key={label}
+              className={`first:rounded-l-full last:rounded-r-full ${color}`}
+              style={{ width: `${percent}%` }}
+            />
+          ))}
         </div>
-        <div className="grid gap-5">
-          <div className="flex h-4 gap-1" aria-hidden="true">
-            {parts.map(({ label, paise, color }) => (
-              <span
-                key={label}
-                className={`rounded-full ${color}`}
-                style={{ width: `${percent(paise)}%` }}
-              />
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-14 gap-y-4">
-            {parts.map(({ label, paise, color }) => (
-              <div key={label}>
-                <dt className="flex items-center gap-2 text-soft">
-                  <span className={`size-2.5 rounded-full ${color}`} />
-                  {label}, {Math.round(percent(paise))}%
-                </dt>
-                <dd className="mt-0.5 text-2xl font-semibold tracking-[-0.02em]">
-                  ₹{formatWholeRupees(paise)}
-                </dd>
-              </div>
-            ))}
-          </div>
-        </div>
-      </dl>
-      <dl className="card grid content-between gap-6 sm:p-9">
-        <div className="text-lg text-soft">Billed on {countSlips(totals.slips)}</div>
-        <div className="grid gap-3.5 tabular-nums">
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-soft">Material</dt>
-            <dd>₹{formatPaise(totals.value)}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-soft">GST</dt>
-            <dd>₹{formatPaise(totals.gst)}</dd>
-          </div>
-          <div className="mt-1 border-t border-line pt-4">
-            <dt className="text-soft">Total with GST</dt>
-            <dd className="mt-0.5 text-3xl font-semibold tracking-[-0.02em] [font-variant-numeric:normal]">
-              ₹{formatPaise(totals.total)}
-            </dd>
-          </div>
-        </div>
-      </dl>
+        <dl className="flex flex-wrap gap-x-8 gap-y-1 text-xs">
+          {parts.map(({ label, paise, percent, color }) => (
+            <div key={label} className="flex items-center gap-2">
+              <span className={`size-2 rounded-full ${color}`} />
+              <dt className="text-neutral-600">{label}</dt>
+              <dd className="font-mono">
+                ₹{formatWholeRupees(paise)}, {percent}%
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
+  );
+}
+
+function Bill({ lines }: { lines: Line[] }) {
+  const totals = sumLines(lines);
+  return (
+    <ThermalReceiptCard
+      className="mx-auto lg:rotate-1"
+      title="Total bill"
+      subtitle="RPP Infra Projects Limited"
+      meta={countSlips(totals.slips)}
+      items={sumBySite(lines).map((site) => ({
+        key: site.siteId,
+        name: site.name,
+        detail: countSlips(site.totals.slips),
+        price: formatPaise(site.totals.value),
+      }))}
+      totals={[
+        { label: 'Material', value: formatPaise(totals.value) },
+        { label: 'GST', value: formatPaise(totals.gst) },
+        { label: 'TOTAL ₹', value: formatPaise(totals.total), isStrong: true },
+      ]}
+    />
   );
 }
 
@@ -135,133 +136,135 @@ function Shortages({ lines }: { lines: Line[] }) {
   const shortages = findShortages(lines);
   const total = shortages.reduce((sum, { value }) => sum + value, 0);
   return (
-    <Section title="Received less than billed">
-      {shortages.length === 0 ? (
-        <p className="text-soft">Every delivery has at least the quantity on its bill.</p>
-      ) : (
-        <>
-          <p>
-            Material worth <b>₹{formatPaise(total)}</b> was billed but did not arrive.
-          </p>
-          {shortages.length > TOP && (
-            <p className="-mt-3 text-sm text-soft">
-              The {TOP} largest of {shortages.length}
-            </p>
-          )}
-          <ul className="grid divide-y divide-line">
-            {shortages.slice(0, TOP).map(({ line, missing, value }) => (
-              <li key={line.item.id} className="grid grid-cols-[1fr_auto] gap-x-4 py-3">
-                <span className="font-medium">{line.item.material}</span>
-                <span className="text-right font-medium">
-                  {formatQty(missing)} {line.item.unit} short
-                </span>
-                <span className="text-soft">
-                  {line.receipt.supplier}, {formatMrlNo(line.receipt.mrlNo)}, {line.siteName}
-                </span>
-                <span className="text-right text-soft">₹{formatPaise(value)}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </Section>
-  );
-}
-
-function SiteTable({ lines }: { lines: Line[] }) {
-  return (
-    <TableSection title="Sites">
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Site</th>
-            <th className="num">Slips</th>
-            <th className="num">Material value ₹</th>
-            <th className="num">GST ₹</th>
-            <th className="num">Total with GST ₹</th>
-            <th className="num">Issued ₹</th>
-            <th className="num">Stock ₹</th>
-            <th>Still in stock</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sumBySite(lines).map(({ siteId, name, totals }) => (
-            <tr key={siteId}>
-              <th scope="row">{name}</th>
-              <td className="num">{formatQty(totals.slips)}</td>
-              <td className="num">{formatPaise(totals.value)}</td>
-              <td className="num">{formatPaise(totals.gst)}</td>
-              <td className="num">{formatPaise(totals.total)}</td>
-              <td className="num">{formatPaise(totals.issuedValue)}</td>
-              <td className="num">{formatPaise(totals.stockValue)}</td>
-              <td>
-                <ShareBar
-                  percent={totals.value ? Math.round((totals.stockValue / totals.value) * 100) : 0}
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </TableSection>
+    <Card
+      title="Received less than billed"
+      note={
+        shortages.length === 0 ? (
+          'Every delivery has at least the quantity on its bill.'
+        ) : (
+          <>
+            <span className="font-mono text-rose-700">₹{formatPaise(total)}</span> billed but not
+            delivered, on {shortages.length} {shortages.length === 1 ? 'line' : 'lines'}
+          </>
+        )
+      }
+    >
+      <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
+        {shortages.slice(0, TOP).map(({ line, missing, value }) => (
+          <li key={line.item.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3">
+            <span className="text-[13px] font-medium">{line.item.material}</span>
+            <span className="text-right font-mono text-xs font-medium text-rose-700">
+              −{formatQty(missing)} {line.item.unit}
+            </span>
+            <span className="text-xs text-neutral-500">
+              {line.receipt.supplier}, {formatMrlNo(line.receipt.mrlNo)}, {line.siteName}
+            </span>
+            <span className="text-right font-mono text-xs text-neutral-500">
+              ₹{formatPaise(value)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
 function TopStock({ lines }: { lines: Line[] }) {
   const { search } = useLocation();
   const materials = sumByMaterial(lines).filter(({ stock }) => stock > 0);
+  const largest = materials[0]?.stockValue ?? 1;
   return (
-    <TableSection title="Most valuable stock">
-      <table className="table">
-        <thead>
-          <tr>
-            <th className="w-full">Material</th>
-            <th className="num">Stock</th>
-            <th className="num">Value ₹</th>
-          </tr>
-        </thead>
-        <tbody>
-          {materials.slice(0, TOP).map((material) => (
-            <tr key={material.key}>
-              <td className="whitespace-normal!">{material.material}</td>
-              <td className="num">
+    <Card
+      title="Most valuable stock"
+      note="Without GST"
+      action={
+        <Link className="link text-xs" to={{ pathname: '/admin/stock', search }}>
+          See all stock
+        </Link>
+      }
+    >
+      <ul className="divide-y divide-neutral-100 border-y border-neutral-100">
+        {materials.slice(0, TOP).map((material) => (
+          <li key={material.key} className="grid gap-2 py-3">
+            <div className="flex justify-between gap-4">
+              <span className="text-[13px] font-medium">{material.material}</span>
+              <span className="font-mono text-xs">
                 {formatQty(material.stock)} {material.unit}
-              </td>
-              <td className="num">{formatPaise(material.stockValue)}</td>
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="h-1.5 flex-1 rounded-full bg-neutral-100">
+                <span
+                  className="block h-full rounded-full bg-stock"
+                  style={{ width: `${(material.stockValue / largest) * 100}%` }}
+                />
+              </span>
+              <span className="w-24 text-right font-mono text-xs text-neutral-500">
+                ₹{formatWholeRupees(material.stockValue)}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function SiteTable({ lines }: { lines: Line[] }) {
+  const id = useId();
+  return (
+    <Card title="Sites" note="Without GST">
+      <div className="overflow-x-auto">
+        <table className="table" id={id}>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th className="text-right">Slips</th>
+              <th className="text-right">Received ₹</th>
+              <th className="text-right">Issued ₹</th>
+              <th className="text-right">Stock ₹</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="px-5 py-4 sm:px-7">
-        <Link to={{ pathname: '/admin/stock', search }}>See all stock</Link>
-      </p>
-    </TableSection>
+          </thead>
+          <tbody>
+            {sumBySite(lines).map(({ siteId, name, totals }) => (
+              <tr key={siteId}>
+                <th scope="row" className="font-medium!">
+                  {name}
+                </th>
+                <td className="num">{formatQty(totals.slips)}</td>
+                <td className="num">{formatWholeRupees(totals.value)}</td>
+                <td className="num">{formatWholeRupees(totals.issuedValue)}</td>
+                <td className="num font-semibold!">{formatWholeRupees(totals.stockValue)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }
 
 function TopSuppliers({ lines }: { lines: Line[] }) {
   return (
-    <TableSection title="Largest suppliers">
+    <Card title="Largest suppliers" note="With GST">
       <table className="table">
         <thead>
           <tr>
-            <th className="w-full">Supplier</th>
-            <th className="num">Slips</th>
-            <th className="num">Total with GST ₹</th>
+            <th>Supplier</th>
+            <th className="text-right">Total ₹</th>
           </tr>
         </thead>
         <tbody>
           {sumBySupplier(lines)
-            .slice(0, TOP)
+            .slice(0, TOP_SUPPLIERS)
             .map(({ key, name, totals }) => (
               <tr key={key}>
                 <td className="whitespace-normal!">{name}</td>
-                <td className="num">{formatQty(totals.slips)}</td>
-                <td className="num">{formatPaise(totals.total)}</td>
+                <td className="num font-semibold!">{formatWholeRupees(totals.total)}</td>
               </tr>
             ))}
         </tbody>
       </table>
-    </TableSection>
+    </Card>
   );
 }

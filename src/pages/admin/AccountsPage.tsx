@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { Field } from '../../components/Field';
+import { SelectFieldInput } from '../../components/opensource-ui/select-field-input';
+import { StatusBadge } from '../../components/StatusBadge';
 import {
   addSite,
   addUser,
@@ -25,8 +27,8 @@ export function AccountsPage() {
 
   return (
     <>
-      <h1 className="mb-1">Sites and logins</h1>
-      <div className="grid items-start gap-x-5 gap-y-10 lg:grid-cols-2">
+      <h1>Sites and logins</h1>
+      <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-2">
         <section className="grid gap-4">
           <h2>Sites</h2>
           {sites.length > 0 && <SiteList sites={sites} />}
@@ -71,25 +73,24 @@ export function AccountsPage() {
             {(errorFor) => (
               <>
                 {sites.length === 0 && (
-                  <p className="rounded-2xl bg-band px-4 py-3">
+                  <p className="rounded-[12px] bg-amber-50 px-4 py-2.5 text-[13px] text-amber-950">
                     Add a site first. You can then choose it here, to make a login for the people
                     who enter its slips.
                   </p>
                 )}
-                <label className="block text-sm font-medium">
-                  Can open
-                  <select className="input" name="siteId" required defaultValue="">
-                    <option value="" disabled>
-                      Choose…
-                    </option>
-                    {sites.map((site) => (
-                      <option key={site.id} value={site.id}>
-                        {site.name}
-                      </option>
-                    ))}
-                    <option value={ADMINISTRATOR}>Everything, as administrator</option>
-                  </select>
-                </label>
+                <SelectFieldInput
+                  label="Can open"
+                  name="siteId"
+                  required
+                  placeholder="Choose…"
+                  errorMessage={errorFor('siteId') ?? 'Choose what this login can open.'}
+                  error={Boolean(errorFor('siteId'))}
+                  containerClassName="max-w-none"
+                  options={[
+                    ...sites.map((site) => ({ value: site.id, label: site.name })),
+                    { value: ADMINISTRATOR, label: 'Everything, as administrator' },
+                  ]}
+                />
                 <Field
                   label="User name"
                   name="username"
@@ -147,17 +148,20 @@ function AccountForm({ legend, action, onSubmit, children }: AccountFormProps) {
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <fieldset className="group-box grid gap-4" disabled={busy}>
-        <legend>{legend}</legend>
+      <fieldset
+        className="grid min-w-0 gap-4 rounded-2xl p-5 shadow-[0_0_0_1px_#f0f0f0,0_16px_36px_-24px_rgba(24,24,27,0.2)]"
+        disabled={busy}
+      >
+        <legend className="float-left text-sm font-semibold tracking-tight">{legend}</legend>
         {children((field) => (error?.field === field ? error.message : undefined))}
         {error && !error.field && (
-          <p role="alert" className="font-medium text-bad">
+          <p role="alert" className="text-sm font-medium text-red-600">
             {error.message}
           </p>
         )}
         <button className="btn btn-main justify-self-start">{action}</button>
         {done && (
-          <p role="status" className="font-medium text-good">
+          <p role="status" className="text-sm font-medium text-emerald-700">
             {done}
           </p>
         )}
@@ -168,7 +172,7 @@ function AccountForm({ legend, action, onSubmit, children }: AccountFormProps) {
 
 function SiteList({ sites }: { sites: Site[] }) {
   return (
-    <div className="table-box">
+    <div className="overflow-x-auto">
       <table className="table">
         <thead>
           <tr>
@@ -179,7 +183,7 @@ function SiteList({ sites }: { sites: Site[] }) {
         <tbody>
           {sites.map((site) => (
             <tr key={site.id}>
-              <td>{site.name}</td>
+              <td className="font-medium">{site.name}</td>
               <td>{site.place}</td>
             </tr>
           ))}
@@ -196,24 +200,30 @@ function UserList({ users, sites }: { users: User[]; sites: Site[] }) {
 
   return (
     <>
-      <div className="table-box">
+      <div className="overflow-x-auto">
         <table className="table">
           <thead>
             <tr>
               <th>User name</th>
+              <th>Type</th>
               <th>Can open</th>
-              <th>Change</th>
+              <th>
+                <span className="sr-only">Change</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {users.map((user) => (
               <tr key={user.key}>
-                <td>{user.username}</td>
+                <td className="font-medium">{user.username}</td>
+                <td>
+                  <StatusBadge>{user.siteId === null ? 'Administrator' : 'Site login'}</StatusBadge>
+                </td>
                 <td>{user.siteId === null ? 'Everything' : siteNames.get(user.siteId)}</td>
-                <td className="py-1!">
+                <td className="py-1.5! text-right">
                   <button
                     type="button"
-                    className="btn"
+                    className="btn h-8 px-3 text-xs"
                     aria-label={`Change ${user.username}`}
                     onClick={() => setSelected(user)}
                   >
@@ -248,7 +258,7 @@ function UserList({ users, sites }: { users: User[]; sites: Site[] }) {
             )}
           </AccountForm>
           {selected.key === profile?.key && (
-            <p className="text-soft">
+            <p className="text-sm text-neutral-500">
               You are signed in with this login. To remove it, sign in as another administrator.
             </p>
           )}
@@ -256,7 +266,7 @@ function UserList({ users, sites }: { users: User[]; sites: Site[] }) {
             {selected.key !== profile?.key && (
               <button
                 type="button"
-                className="btn border-bad text-bad"
+                className="btn bg-rose-50 text-rose-700 hover:bg-rose-100"
                 onClick={() => void removeUser(selected.key).then(() => setSelected(undefined))}
               >
                 Remove login {selected.username}

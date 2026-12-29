@@ -11,13 +11,13 @@ export function DemoBar() {
   return (
     <aside
       aria-label="Demo"
-      className="edge relative z-40 flex items-center justify-center gap-x-3 sm:gap-x-5 bg-ink py-1.5 text-sm text-canvas"
+      className="flex items-center justify-center gap-x-3 bg-neutral-950 px-4 py-1.5 text-xs text-white md:gap-x-5"
     >
       <p>Sample data</p>
       <label className="flex items-center gap-2">
-        <span className="max-sm:sr-only">View as</span>
+        <span className="max-md:sr-only">View as</span>
         <select
-          className="min-w-0 cursor-pointer rounded-full border border-canvas/35 bg-ink px-3 py-1.5"
+          className="min-w-0 cursor-pointer rounded-full border border-white/30 bg-neutral-950 px-3 py-1.5"
           value={data?.current ?? ''}
           onChange={(event) => void setMeta('session', event.target.value)}
         >
@@ -31,7 +31,7 @@ export function DemoBar() {
       </label>
       <button
         type="button"
-        className="cursor-pointer rounded-full border border-canvas/35 px-3.5 py-1.5"
+        className="cursor-pointer rounded-full border border-white/30 px-3.5 py-1.5"
         onClick={() => void fillWithSampleData()}
       >
         Reset

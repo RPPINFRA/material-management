@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Field } from '../components/Field';
+import { SwitchFieldInput } from '../components/opensource-ui/switch-field-input';
+import { ThermalReceiptCard } from '../components/opensource-ui/thermal-receipt-card';
 import { messageOf, UserError } from '../data/errors';
 import {
   deleteDraft,
@@ -14,18 +16,19 @@ import {
   suggestMrlNo,
 } from '../data/receipts';
 import type { SiteProfile } from '../data/types';
-import { formatPaise } from '../lib/format';
+import { formatDate, formatPaise, formatQty, formatRate } from '../lib/format';
 import { useSiteProfile } from '../session';
 import {
   emptyItem,
   emptySlip,
-  slipTotal,
+  priceSlip,
   toNewReceipt,
   type ItemForm,
   type SlipForm,
 } from './slipForm';
 
 const DRAFT_DELAY_MS = 300;
+const FIELDS = 'grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-3';
 const NUMBER = {
   type: 'number',
   inputMode: 'decimal',
@@ -125,127 +128,158 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
     }
   }
 
-  const total = slipTotal(form);
-
   return (
-    <form ref={formRef} className="grid gap-5" onSubmit={(event) => void submit(event)}>
-      <h1 className="mb-1">Add received material</h1>
-
-      <fieldset className="group-box" disabled={saving}>
-        <legend>Slip</legend>
-        <div className="fields">
-          <Field
-            label={suggested ? 'MRL number' : 'MRL number, type the first one'}
-            required
-            maxLength={40}
-            {...slipField('mrlNo')}
-          />
-          <Field label="Received date" type="date" required {...slipField('receivedDate')} />
-          <Field label="Place" maxLength={200} {...slipField('place')} />
-          <Field label="Bill number" required maxLength={60} {...slipField('billNo')} />
-          <Field label="Bill date" type="date" {...slipField('billDate')} />
-          <Field label="Purchase order number" required maxLength={60} {...slipField('poNo')} />
-          <Field label="Purchase order date" type="date" {...slipField('poDate')} />
-          <Field label="Supplier name" required maxLength={200} {...slipField('supplier')} />
-          <label className="block text-sm font-medium">
-            Dealer
-            <select
-              className="input"
-              value={form.registered ? 'yes' : 'no'}
-              onChange={(event) => change({ registered: event.target.value === 'yes' })}
-            >
-              <option value="yes">Registered for GST</option>
-              <option value="no">Not registered</option>
-            </select>
-          </label>
-          {form.registered && (
+    <form
+      ref={formRef}
+      className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[1fr_20rem]"
+      onSubmit={(event) => void submit(event)}
+      onInvalidCapture={(event) => {
+        const first = event.currentTarget.querySelector<HTMLElement>('input:invalid');
+        if (first === event.target) first.focus();
+      }}
+    >
+      <div className="grid min-w-0 gap-9">
+        <h1>Add received material</h1>
+        <fieldset className="min-w-0" disabled={saving}>
+          <legend className="mb-4 text-sm font-semibold tracking-tight">Slip</legend>
+          <div className={FIELDS}>
             <Field
-              label="Supplier GST number"
+              label={suggested ? 'MRL number' : 'MRL number, type the first one'}
               required
-              maxLength={20}
-              autoCapitalize="characters"
-              {...slipField('supplierGst')}
+              maxLength={40}
+              {...slipField('mrlNo')}
             />
-          )}
-          <Field label="Transport" maxLength={200} {...slipField('transport')} />
-          <Field label="Unloading site" maxLength={200} {...slipField('unloading')} />
-        </div>
-      </fieldset>
-
-      <datalist id={materialListId}>
-        {materialNames.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
-      {form.items.map((item, index) => (
-        <fieldset key={item.id} className="group-box" disabled={saving}>
-          <legend>{form.items.length === 1 ? 'Material' : `Material ${index + 1}`}</legend>
-          <div className="fields">
-            <Field
-              label="Material description"
-              required
-              maxLength={300}
-              list={materialListId}
-              {...itemField(item, index, 'material')}
-            />
-            <Field label="Unit" required maxLength={12} {...itemField(item, index, 'unit')} />
-            <Field label="Bill quantity" {...NUMBER} {...itemField(item, index, 'billQty')} />
-            <Field
-              label="Received quantity"
-              {...NUMBER}
-              min="0.001"
-              {...itemField(item, index, 'received')}
-            />
-            <Field label="Rate ₹" {...NUMBER} {...itemField(item, index, 'rate')} />
+            <Field label="Received date" type="date" required {...slipField('receivedDate')} />
+            <Field label="Place" maxLength={200} {...slipField('place')} />
+            <Field label="Bill number" required maxLength={60} {...slipField('billNo')} />
+            <Field label="Bill date" type="date" {...slipField('billDate')} />
+            <Field label="Purchase order number" required maxLength={60} {...slipField('poNo')} />
+            <Field label="Purchase order date" type="date" {...slipField('poDate')} />
+            <Field label="Supplier name" required maxLength={200} {...slipField('supplier')} />
             {form.registered && (
-              <Field label="GST %" {...NUMBER} max="100" {...itemField(item, index, 'gst')} />
+              <Field
+                label="Supplier GST number"
+                required
+                maxLength={20}
+                autoCapitalize="characters"
+                {...slipField('supplierGst')}
+              />
             )}
-            <Field
-              label="Test certificate number, if any"
-              maxLength={80}
-              {...itemField(item, index, 'tcNo')}
-            />
-            <Field label="Remarks" maxLength={200} {...itemField(item, index, 'remarks')} />
+            <Field label="Transport" maxLength={200} {...slipField('transport')} />
+            <Field label="Unloading site" maxLength={200} {...slipField('unloading')} />
           </div>
-          {form.items.length > 1 && (
-            <button
-              type="button"
-              className="btn mt-4"
-              onClick={() => change({ items: form.items.filter(({ id }) => id !== item.id) })}
-            >
-              Remove material {index + 1}
-            </button>
-          )}
+          <div className="mt-5">
+            <SwitchFieldInput
+              label="Supplier is registered for GST"
+              hint="Turn this off if the supplier has no GST number."
+              containerClassName="max-w-sm"
+              checked={form.registered}
+              onCheckedChange={(registered) => change({ registered })}
+            />
+          </div>
         </fieldset>
-      ))}
 
-      <button
-        type="button"
-        className="btn justify-self-start"
-        disabled={saving || form.items.length >= MAX_ITEMS}
-        onClick={() => change({ items: [...form.items, emptyItem()] })}
-      >
-        Add another material
-      </button>
-
-      {error && !error.field && (
-        <p role="alert" className="font-medium text-bad">
-          {error.message}
-        </p>
-      )}
-      <div className="glass glass-strong sticky bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[1.9rem] p-2 pl-6">
-        <Link to="/site" className="mr-auto">
-          Back to the slips
-        </Link>
-        {total !== undefined && (
-          <p className="text-soft">
-            Slip total with GST <b className="text-lg text-ink">₹{formatPaise(total)}</b>
-          </p>
-        )}
-        <button className="btn btn-main min-h-12 px-7" disabled={saving}>
-          {saving ? 'Saving…' : 'Save slip'}
+        <datalist id={materialListId}>
+          {materialNames.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+        {form.items.map((item, index) => (
+          <fieldset
+            key={item.id}
+            className="min-w-0 border-t border-neutral-100 pt-7"
+            disabled={saving}
+          >
+            <legend className="float-left mb-4 w-full text-sm font-semibold tracking-tight">
+              {form.items.length === 1 ? 'Material' : `Material ${index + 1}`}
+            </legend>
+            <div className={`${FIELDS} clear-both`}>
+              <Field
+                label="Material description"
+                required
+                maxLength={300}
+                list={materialListId}
+                {...itemField(item, index, 'material')}
+              />
+              <Field label="Unit" required maxLength={12} {...itemField(item, index, 'unit')} />
+              <Field label="Rate ₹" {...NUMBER} {...itemField(item, index, 'rate')} />
+              <Field label="Bill quantity" {...NUMBER} {...itemField(item, index, 'billQty')} />
+              <Field
+                label="Received quantity"
+                {...NUMBER}
+                min="0.001"
+                {...itemField(item, index, 'received')}
+              />
+              {form.registered && (
+                <Field label="GST %" {...NUMBER} max="100" {...itemField(item, index, 'gst')} />
+              )}
+              <Field
+                label="Test certificate number, if any"
+                maxLength={80}
+                {...itemField(item, index, 'tcNo')}
+              />
+              <Field label="Remarks" maxLength={200} {...itemField(item, index, 'remarks')} />
+            </div>
+            {form.items.length > 1 && (
+              <button
+                type="button"
+                className="btn mt-4"
+                onClick={() => change({ items: form.items.filter(({ id }) => id !== item.id) })}
+              >
+                Remove material {index + 1}
+              </button>
+            )}
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          className="btn justify-self-start"
+          disabled={saving || form.items.length >= MAX_ITEMS}
+          onClick={() => change({ items: [...form.items, emptyItem()] })}
+        >
+          Add another material
         </button>
       </div>
+
+      <div className="grid justify-items-center gap-5 lg:sticky lg:top-8">
+        <DraftReceipt form={form} siteName={profile.site.name} />
+        {error && !error.field && (
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {error.message}
+          </p>
+        )}
+        <div className="grid w-full max-w-xs gap-3 text-center">
+          <button className="btn btn-main" disabled={saving}>
+            {saving ? 'Saving…' : 'Save slip'}
+          </button>
+          <Link className="link text-sm" to="/site">
+            Back to the slips
+          </Link>
+        </div>
+      </div>
     </form>
+  );
+}
+
+function DraftReceipt({ form, siteName }: { form: SlipForm; siteName: string }) {
+  const { lines, value, gst } = priceSlip(form);
+  return (
+    <ThermalReceiptCard
+      title={form.mrlNo || 'New slip'}
+      subtitle={form.supplier || 'Supplier'}
+      meta={`${siteName}, ${formatDate(form.receivedDate)}`}
+      items={lines.map((line) => ({
+        key: line.id,
+        name: line.material || 'Material',
+        detail: `${formatQty(Number(line.received))} ${line.unit} × ₹${formatRate(Number(line.rate))}`,
+        price: formatPaise(line.value),
+      }))}
+      totals={[
+        { label: 'Material', value: formatPaise(value) },
+        { label: 'GST', value: formatPaise(gst) },
+        { label: 'TOTAL ₹', value: formatPaise(value + gst), isStrong: true },
+      ]}
+      footer="Check it against the supplier's bill"
+    />
   );
 }

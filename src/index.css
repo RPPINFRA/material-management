@@ -1,341 +1,106 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/google-sans-flex/wght.css';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import '@fontsource/instrument-serif/400.css';
 @import '@fontsource-variable/anek-tamil/wght.css';
 
 @theme {
-  --font-sans: 'Google Sans Flex Variable', 'Anek Tamil Variable', system-ui, sans-serif;
-
-  --color-canvas: light-dark(#eef4ff, #070a14);
-  --color-paper: light-dark(#ffffff, #17191f);
-  --color-band: light-dark(rgb(24 60 150 / 0.06), rgb(255 255 255 / 0.07));
-  --color-ink: light-dark(#121317, #f2f4f8);
-  --color-soft: light-dark(#4d5670, #aab4cc);
-  --color-line: light-dark(rgb(18 24 40 / 0.1), rgb(255 255 255 / 0.11));
-  --color-edge: light-dark(#878e9c, #6d7484);
-  --color-link: light-dark(#0b57e0, #86b6ff);
-  --color-received: light-dark(#0b63f6, #3d8bff);
-  --color-issued: light-dark(#ee6c00, #ee7410);
-  --color-stock: light-dark(#00996b, #12b07f);
-  --color-bad: light-dark(#b3201a, #ff8d85);
-  --color-good: light-dark(#0b6b4f, #7fd6b4);
-
-  --radius-card: 1.75rem;
+  --font-sans: 'Geist Variable', 'Anek Tamil Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Geist Variable', Georgia, serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --color-field: #f4f3ef;
+  --color-received: #2b7fff;
+  --color-issued: #e17100;
+  --color-stock: #009966;
 }
 
 @layer base {
   :root {
-    color-scheme: light dark;
-    --glass: light-dark(rgb(255 255 255 / 0.5), rgb(30 40 72 / 0.42));
-    --glass-strong: light-dark(rgb(255 255 255 / 0.6), rgb(18 24 46 / 0.62));
-    --glass-shine: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.22));
-    --glass-rim: light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.13));
-    --glass-low: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.05));
-    --glass-glow: light-dark(rgb(255 255 255 / 0.5), rgb(120 160 255 / 0.05));
-    --glass-shadow: light-dark(rgb(20 60 160 / 0.26), rgb(0 0 0 / 0.65));
+    overflow-x: clip;
+    color-scheme: light;
   }
 
   body {
-    @apply bg-canvas font-sans text-ink antialiased;
+    @apply bg-white font-sans text-neutral-900 antialiased;
     overflow-x: clip;
   }
 
   h1 {
-    @apply text-4xl leading-none font-semibold tracking-[-0.035em] sm:text-[3.4rem];
+    @apply font-serif text-4xl leading-tight font-normal tracking-[-0.01em] md:text-5xl;
   }
 
   h2 {
-    @apply text-xl font-semibold tracking-[-0.02em];
+    @apply text-sm font-semibold tracking-tight text-neutral-900;
   }
 
-  b {
-    @apply font-semibold;
-  }
-
-  a {
-    @apply text-link underline decoration-1 underline-offset-4;
+  ::placeholder {
+    color: #737373 !important;
+    opacity: 1 !important;
   }
 
   ::selection {
-    background: rgb(75 139 245 / 0.3);
+    background: #a5f3fc;
   }
 
   :focus-visible {
-    outline: 3px solid #6b8ff0;
+    outline: 2px solid #171717;
     outline-offset: 2px;
   }
 }
 
-@utility glass {
-  background: var(--glass);
-  border: 1px solid var(--glass-rim);
-  box-shadow:
-    inset 1.5px 1.5px 0.5px -0.5px var(--glass-shine),
-    inset -1.5px -1.5px 0.5px -0.5px var(--glass-low),
-    inset 0 0 26px var(--glass-glow),
-    0 1px 2px rgb(20 28 48 / 0.03),
-    0 18px 40px -28px var(--glass-shadow),
-    0 48px 90px -56px var(--glass-shadow);
-  backdrop-filter: blur(26px) saturate(1.9);
-}
-
-@utility card {
-  @apply glass rounded-card p-5 sm:p-7;
-}
-
-@utility glass-strong {
-  background: var(--glass-strong);
-}
-
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-line bg-band px-5 py-1.5 font-medium text-inherit no-underline transition-colors hover:border-edge disabled:cursor-default disabled:opacity-50;
+    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-neutral-100/90 px-4 text-sm font-medium text-neutral-800 no-underline transition-colors hover:bg-neutral-200/80 disabled:cursor-default disabled:opacity-50;
   }
 
   .btn-main {
-    @apply border-transparent bg-[#0b5cf0] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_24px_-12px_rgb(11_92_240/0.8)] hover:border-transparent hover:bg-[#0a4fd0];
+    @apply h-11 rounded-[12px] bg-neutral-950 px-5 text-white hover:bg-neutral-800;
   }
 
-  .input {
-    @apply mt-1.5 block min-h-11 w-full rounded-xl border border-edge/70 bg-paper/70 px-3.5 py-1.5 text-base font-normal transition-colors placeholder:text-soft hover:border-edge focus:border-link focus:outline-2 focus:outline-offset-0 aria-invalid:border-bad;
-  }
-
-  select.input {
-    @apply cursor-pointer appearance-none pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808796' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
-    background-position: right 1rem center;
-    background-repeat: no-repeat;
-  }
-
-  select.input option {
-    @apply bg-paper text-ink;
-  }
-
-  .segment {
-    @apply relative flex flex-col justify-center rounded-2xl px-4 py-2 transition-colors focus-within:bg-paper/70 hover:bg-band;
-
-    & > span {
-      @apply text-xs text-soft;
-    }
-
-    & :is(input, select) {
-      @apply w-full appearance-none bg-transparent text-base outline-none placeholder:text-soft;
-    }
-
-    & select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808796' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
-      background-position: right 0.25rem center;
-      background-repeat: no-repeat;
-    }
-
-    & select option {
-      @apply bg-paper text-ink;
-    }
-  }
-
-  .segment:focus-within {
-    outline: 2px solid #6b8ff0;
-    outline-offset: -2px;
-  }
-
-  .fields {
-    @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.75rem),1fr))] gap-x-4 gap-y-4.5;
-  }
-
-  .group-box {
-    @apply card relative min-w-0;
-
-    & > legend {
-      @apply float-left mb-4 w-full text-xl font-medium tracking-[-0.015em];
-    }
-
-    &.grid > legend {
-      @apply mb-0;
-    }
-
-    & > legend + * {
-      @apply clear-both;
-    }
-  }
-
-  .table-box {
-    @apply glass overflow-x-auto rounded-card;
+  .link {
+    @apply font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900;
   }
 
   .table {
-    @apply w-full border-collapse tabular-nums;
+    @apply w-full border-collapse text-left text-[13px] whitespace-nowrap;
+
+    & thead tr {
+      @apply bg-neutral-50/80 text-[11px] font-medium tracking-wider text-neutral-500 uppercase;
+    }
 
     & :is(th, td) {
-      @apply border-b border-line px-3 py-3.5 text-left font-normal whitespace-nowrap;
-    }
-
-    & :is(th, td):first-child {
-      @apply pl-5 sm:pl-7;
-    }
-
-    & :is(th, td):last-child {
-      @apply pr-5 sm:pr-7;
+      @apply px-2 font-normal md:px-3;
     }
 
     & thead th {
-      @apply py-3.5 text-sm text-soft;
+      @apply py-2.5 font-medium;
     }
 
-    & tbody th {
-      @apply font-medium;
+    & tbody :is(th, td) {
+      @apply py-3.5;
     }
 
     & tbody tr {
-      @apply transition-colors hover:bg-band;
-    }
-
-    & tbody tr:last-child > * {
-      @apply border-b-0;
+      @apply border-b border-neutral-100/80;
     }
 
     & .num {
-      @apply text-right;
-    }
-
-    & .wide {
-      @apply min-w-50 whitespace-normal;
+      @apply text-right font-mono text-xs tabular-nums;
     }
   }
 
-  .edge {
-    padding-inline: max(clamp(14px, 3vw, 48px), env(safe-area-inset-left));
-  }
-
-  .glow {
-    background:
-      radial-gradient(
-        48rem 34rem at 96% -4%,
-        light-dark(rgb(64 140 255 / 0.62), rgb(32 90 230 / 0.5)),
-        transparent 70%
-      ),
-      radial-gradient(
-        40rem 34rem at 46% 22%,
-        light-dark(rgb(150 120 255 / 0.3), rgb(110 70 230 / 0.26)),
-        transparent 70%
-      ),
-      radial-gradient(
-        44rem 38rem at -4% 58%,
-        light-dark(rgb(38 208 206 / 0.42), rgb(0 150 160 / 0.28)),
-        transparent 70%
-      ),
-      radial-gradient(
-        46rem 34rem at 88% 104%,
-        light-dark(rgb(255 160 90 / 0.5), rgb(220 100 30 / 0.26)),
-        transparent 70%
-      );
-  }
-
-  .scene {
-    background:
-      radial-gradient(60rem 26rem at 72% 104%, rgb(255 150 70 / 0.55), transparent 72%),
-      radial-gradient(50rem 38rem at 100% 0%, rgb(110 205 255 / 0.75), transparent 70%),
-      radial-gradient(46rem 40rem at 0% 0%, rgb(70 60 235 / 0.65), transparent 70%),
-      linear-gradient(160deg, #0a3fd8, #1273ff 58%, #3f9bff);
-  }
-
-  .pipe-yard {
-    --size: clamp(5.2rem, min(12vw, 18.5vh), 12rem);
-    overflow: hidden;
-    height: calc(var(--size) * 2.75);
-
-    &::after {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(transparent 45%, rgb(3 12 48 / 0.5));
-      content: '';
-    }
-  }
-
-  .pipe-row {
-    position: absolute;
-    bottom: calc(var(--row) * var(--size) * 0.866);
-    left: calc(var(--row) * var(--size) * 0.5);
-    display: flex;
-  }
-
-  .pipe {
-    position: relative;
-    flex: none;
-    width: var(--size);
-    height: var(--size);
-    border-radius: 50%;
-    background: conic-gradient(
-      from 205deg,
-      #7d8aa5,
-      #dfe6f1 9%,
-      #ffffff 15%,
-      #aab6cb 24%,
-      #4a566f 38%,
-      #8e9bb4 47%,
-      #eef2f9 54%,
-      #7c89a4 66%,
-      #2c3549 82%,
-      #5b6780 93%,
-      #7d8aa5
-    );
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.35),
-      0 10px 24px -8px rgb(2 14 60 / 0.55);
-
-    &::before {
-      position: absolute;
-      inset: 14%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 116%, #3f8bff, #0f3aa6 38%, #061645 72%, #020a26);
-      box-shadow:
-        inset 0 10px 22px rgb(0 4 24 / 0.85),
-        0 0 0 1.5px rgb(255 255 255 / 0.4);
-      content: '';
-    }
-
-    &::after {
-      position: absolute;
-      inset: 4.5%;
-      rotate: var(--turn, 0deg);
-      border-radius: 50%;
-      background: repeating-conic-gradient(#ff8a1f 0 15deg, transparent 15deg 90deg);
-      mask: radial-gradient(closest-side, transparent 86.5%, #000 87.5% 98.5%, transparent 100%);
-      content: '';
-    }
-  }
-
-  .pipe-small {
-    position: absolute;
-    bottom: 15%;
-    left: 27%;
-    z-index: 1;
-    width: 46%;
-    height: 46%;
-
-    &::after {
-      background: repeating-conic-gradient(#35d6ff 0 15deg, transparent 15deg 90deg);
-    }
+  .marker {
+    @apply bg-no-repeat;
+    background-image: linear-gradient(var(--marker), var(--marker));
+    background-position: 0 88%;
+    background-size: 100% 0.34em;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pipe-row {
-    animation: pipes-arrive 2.1s calc(var(--row) * 130ms) cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
-  }
-
-  .pipe::after {
-    animation:
-      pipes-roll 2.3s cubic-bezier(0.16, 0.84, 0.3, 1) backwards,
-      turn 38s 2.3s linear infinite;
-  }
-
-  @media (width < 64rem) {
-    .pipe::after {
-      animation: pipes-roll 2.3s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
-    }
-  }
-
-  [data-busy='true'] .pipe::after {
-    animation: turn 1.5s linear infinite;
+  .marker {
+    animation: mark 0.9s 0.25s var(--ease-smooth) backwards;
   }
 
   .logo-orbit {
@@ -348,15 +113,9 @@
   }
 }
 
-@keyframes pipes-arrive {
+@keyframes mark {
   from {
-    transform: translateX(70vw);
-  }
-}
-
-@keyframes pipes-roll {
-  from {
-    transform: rotate(620deg);
+    background-size: 0 0.34em;
   }
 }
 
@@ -384,12 +143,5 @@
 
   100% {
     transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--color-paper);
-    backdrop-filter: none;
   }
 }

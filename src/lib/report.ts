@@ -39,17 +39,17 @@ export function toLines(receipts: Receipt[], sites: Site[]): Line[] {
 
 export interface Filter {
   words: string;
-  siteId: string;
+  siteIds: string[];
   from: string;
   to: string;
 }
 
-export const NO_FILTER: Filter = { words: '', siteId: '', from: '', to: '' };
+export const NO_FILTER: Filter = { words: '', siteIds: [], from: '', to: '' };
 
-export function filterLines(lines: Line[], { words, siteId, from, to }: Filter): Line[] {
+export function filterLines(lines: Line[], { words, siteIds, from, to }: Filter): Line[] {
   const wanted = words.toLowerCase().split(/\s+/).filter(Boolean);
   return lines.filter(({ receipt, item, siteName }) => {
-    if (siteId && receipt.siteId !== siteId) return false;
+    if (siteIds.length > 0 && !siteIds.includes(receipt.siteId)) return false;
     if (from && receipt.receivedDate < from) return false;
     if (to && receipt.receivedDate > to) return false;
     const text = [
@@ -170,3 +170,27 @@ export function sumByMonth(lines: Line[], changes: IssueChange[]) {
   for (let month = used[0]!; month < last; month = nextMonth(month)) at(month);
   return [...months.values()].sort((a, b) => a.month.localeCompare(b.month)).slice(-MONTHS_SHOWN);
 }
+
+export type SlipStatus = 'In stock' | 'Partly issued' | 'Used up';
+
+export function statusOf(received: number, stock: number): SlipStatus {
+  if (stock <= 0) return 'Used up';
+  return stock < received ? 'Partly issued' : 'In stock';
+}
+
+export function groupBySlip(lines: Line[]) {
+  return [...Map.groupBy(lines, (line) => line.receipt.id)].map(([id, group]) => ({
+    id,
+    receipt: group[0]!.receipt,
+    siteName: group[0]!.siteName,
+    lines: group,
+    totals: sumLines(group),
+    isShort: findShortages(group).length > 0,
+    status: statusOf(
+      group.reduce((sum, line) => sum + line.item.received, 0),
+      group.reduce((sum, line) => sum + line.stock, 0),
+    ),
+  }));
+}
+
+export type Slip = ReturnType<typeof groupBySlip>[number];

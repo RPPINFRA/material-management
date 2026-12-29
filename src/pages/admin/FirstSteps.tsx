@@ -25,37 +25,44 @@ export function FirstSteps({ hasSite, hasSiteLogin }: FirstStepsProps) {
   ];
   const current = steps.findIndex((step) => !step.done);
   return (
-    <section className="grid max-w-2xl gap-4">
-      <h2>No slips yet. Three steps to the first one:</h2>
-      <ol className="grid gap-3">
-        {steps.map((step, index) => (
-          <li
-            key={step.title}
-            className={`card flex gap-4 ${index === current ? '' : 'opacity-65'}`}
-          >
-            <span
-              className={`grid size-8 shrink-0 place-items-center rounded-full font-medium ${step.done ? 'bg-stock text-white' : index === current ? 'bg-ink text-canvas' : 'bg-band'}`}
-              aria-hidden="true"
+    <section className="mx-auto grid w-full max-w-xl gap-8 pt-6">
+      <h1>Three steps to the first slip</h1>
+      <ol className="grid">
+        {steps.map((step, index) => {
+          const isCurrent = index === current;
+          return (
+            <li
+              key={step.title}
+              className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-t border-neutral-100 py-5"
             >
-              {step.done ? '✓' : index + 1}
-            </span>
-            <div className="grid justify-items-start gap-1">
-              <h3 className="text-lg font-medium">
-                {step.title}
-                {step.done && <span className="font-normal text-good"> Done</span>}
-              </h3>
-              <p className="text-soft">{step.text}</p>
-              {index === current && index < 2 && (
-                <Link className="btn btn-main mt-1.5" to="/admin/accounts">
+              <span
+                className={`grid size-9 place-items-center rounded-full font-mono text-sm ${step.done ? 'bg-emerald-50 text-emerald-700' : isCurrent ? 'bg-neutral-950 text-white' : 'bg-neutral-100 text-neutral-500'}`}
+                aria-hidden="true"
+              >
+                {step.done ? '✓' : index + 1}
+              </span>
+              <div className="grid justify-items-start gap-1">
+                <h2 className={isCurrent || step.done ? '' : 'text-neutral-500!'}>
                   {step.title}
-                </Link>
-              )}
-            </div>
-          </li>
-        ))}
+                  {step.done && <span className="font-normal text-emerald-700"> Done</span>}
+                </h2>
+                <p className="text-sm text-neutral-500">{step.text}</p>
+                {isCurrent && index < 2 && (
+                  <Link className="btn btn-main mt-3" to="/admin/accounts">
+                    {step.title}
+                  </Link>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ol>
-      <p>
-        Slips on another device? <Link to="/admin/backup">Add its backup file</Link>.
+      <p className="text-sm text-neutral-600">
+        Slips on another device?{' '}
+        <Link className="link" to="/admin/backup">
+          Add its backup file
+        </Link>
+        .
       </p>
     </section>
   );

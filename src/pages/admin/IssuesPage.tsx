@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Card } from '../../components/Card';
 import { ShowMore } from '../../components/ShowMore';
 import { formatDateTime, formatMrlNo, formatQty } from '../../lib/format';
 import { roundQty } from '../../lib/money';
@@ -14,13 +15,14 @@ export function IssuesPage() {
 function ChangeTable({ lines, changes }: ReportData) {
   const [shown, setShown] = useState(PAGE_SIZE);
   const rows = joinChanges(lines, changes);
-  if (rows.length === 0) return <p className="text-soft">Nothing has been issued yet.</p>;
+  if (rows.length === 0)
+    return <p className="text-sm text-neutral-500">Nothing has been issued yet.</p>;
   return (
-    <>
-      <p className="max-w-prose text-soft">
-        Every change of an issued quantity. A change with a minus is a correction or a return.
-      </p>
-      <div className="table-box">
+    <Card
+      title="Changes"
+      note="Every change of an issued quantity. A change with a minus is a correction or a return."
+    >
+      <div className="overflow-x-auto">
         <table className="table">
           <thead>
             <tr>
@@ -28,8 +30,8 @@ function ChangeTable({ lines, changes }: ReportData) {
               <th>Site</th>
               <th>Material</th>
               <th>MRL number</th>
-              <th className="num">Change</th>
-              <th className="num">Issued in total</th>
+              <th className="text-right">Change</th>
+              <th className="text-right">Issued in total</th>
               <th>By</th>
             </tr>
           </thead>
@@ -40,9 +42,9 @@ function ChangeTable({ lines, changes }: ReportData) {
                 <tr key={change.id}>
                   <td>{formatDateTime(change.at)}</td>
                   <td>{line.siteName}</td>
-                  <td className="wide">{line.item.material}</td>
-                  <td>{formatMrlNo(line.receipt.mrlNo)}</td>
-                  <td className="num font-semibold">
+                  <td className="min-w-40 font-medium whitespace-normal!">{line.item.material}</td>
+                  <td className="font-mono text-xs">{formatMrlNo(line.receipt.mrlNo)}</td>
+                  <td className="num font-semibold!">
                     {difference > 0 ? '+' : '−'}
                     {formatQty(Math.abs(difference))} {line.item.unit}
                   </td>
@@ -56,7 +58,9 @@ function ChangeTable({ lines, changes }: ReportData) {
           </tbody>
         </table>
       </div>
-      <ShowMore shown={shown} total={rows.length} step={PAGE_SIZE} onMore={setShown} />
-    </>
+      <div className="pt-4">
+        <ShowMore shown={shown} total={rows.length} step={PAGE_SIZE} onMore={setShown} />
+      </div>
+    </Card>
   );
 }
