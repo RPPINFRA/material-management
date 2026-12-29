@@ -103,3 +103,12 @@ export const SiteIcon = () => (
     <circle cx="12" cy="10" r="2.5" />
   </Icon>
 );
+
+export const SupplierIcon = () => (
+  <Icon>
+    <path d="M2.5 6h11v10h-11z" fill="currentColor" fillOpacity="0.14" />
+    <path d="M13.5 9.5h4l4 3.5v3h-8M2.5 6h11v10h-11z" />
+    <circle cx="7" cy="17.5" r="2" />
+    <circle cx="17" cy="17.5" r="2" />
+  </Icon>
+);

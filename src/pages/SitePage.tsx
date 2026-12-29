@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { SearchInput } from '../components/opensource-ui/search-input';
 import { SlipsTable } from '../components/SlipsTable';
 import { messageOf } from '../data/errors';
@@ -13,7 +13,10 @@ export function SitePage() {
   const profile = useSiteProfile();
   const { site } = profile;
   const saved = (useLocation().state as { saved?: string } | null)?.saved;
-  const [words, setWords] = useState('');
+  const [params, setParams] = useSearchParams();
+  const words = params.get('words') ?? '';
+  const setWords = (next: string) =>
+    setParams(next ? { words: next } : {}, { replace: true, preventScrollReset: true });
   const receipts = useLiveQuery(() => listReceipts(site.id), [site.id]);
   const slips = groupBySlip(filterLines(toLines(receipts ?? [], [site]), { ...NO_FILTER, words }));
 

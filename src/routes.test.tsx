@@ -203,6 +203,22 @@ it('sums all sites on the dashboard and filters them', async () => {
   await screen.findByText('Nothing matches these filters.');
 });
 
+it('finds a material from anywhere with the keyboard', async () => {
+  const south = await createSiteProfile('South');
+  await saveReceipt(south, newReceipt({ mrlNo: '1', items: [newItem({ material: 'Valve' })] }));
+  await saveReceipt(south, newReceipt());
+  await signInAsAdmin();
+  const user = open('/admin/accounts');
+  await screen.findByRole('heading', { name: 'Sites and logins' });
+  await user.keyboard('{Control>}k{/Control}');
+  await user.type(await screen.findByRole('combobox', { name: 'Find anything' }), 'valv');
+  await screen.findByRole('option', { name: /Valve/ });
+  await user.keyboard('{Enter}');
+  await screen.findByRole('heading', { name: 'Stock' });
+  expect(screen.getByRole('rowheader', { name: /Valve/ })).toBeInTheDocument();
+  expect(screen.queryByText('MS Pipe 50 x 3 mm')).not.toBeInTheDocument();
+});
+
 it('adds a backup file after showing what is in it', async () => {
   await signInAsAdmin();
   const user = open('/admin/backup');

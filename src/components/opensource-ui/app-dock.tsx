@@ -278,6 +278,7 @@ export type AppDockProps = Readonly<
     defaultActiveId?: string;
     onActiveChange?: (id: string) => void;
     expandActive?: boolean;
+    isVertical?: boolean;
     dockClassName?: string;
   } & Omit<ComponentPropsWithoutRef<'div'>, 'children'>
 >;
@@ -316,11 +317,16 @@ const DEFAULT_ITEMS: readonly AppDockItem[] = [
   },
 ];
 
+const SLIM_WIDTH = 60;
+const OPEN_WIDTH = 214;
+
 interface DockActionProps {
   item: AppDockItem;
   isActive: boolean;
   isHovered: boolean;
   expandActive: boolean;
+  isVertical: boolean;
+  showLabels: boolean;
   activePillId: string;
   hoverPillId: string;
   reducedMotion: boolean;
@@ -335,6 +341,8 @@ function DockAction({
   isActive,
   isHovered,
   expandActive,
+  isVertical,
+  showLabels,
   activePillId,
   hoverPillId,
   reducedMotion,
@@ -343,7 +351,8 @@ function DockAction({
   onFocusItem,
   onKeyDown,
 }: DockActionProps) {
-  const showTooltip = isHovered && (!isActive || !expandActive);
+  const showTooltip = !isVertical && isHovered && (!isActive || !expandActive);
+  const showLabel = isVertical ? showLabels : isActive;
   const renderedIcon =
     typeof item.icon === 'function' ? item.icon({ active: isActive }) : item.icon;
 
@@ -374,7 +383,7 @@ function DockAction({
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={reducedMotion ? undefined : { opacity: 0, y: 3, x: '-50%' }}
             transition={{ duration: 0.15, ease: EASE_OUT }}
-            className="pointer-events-none absolute -top-9 left-1/2 lg:hidden z-30 block w-fit rounded-[7px] bg-neutral-950 px-2.5 py-1 text-fine leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.32)]"
+            className="pointer-events-none absolute -top-9 left-1/2 z-30 block w-fit rounded-[7px] bg-neutral-950 px-2.5 py-1 text-fine leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.32)]"
           >
             {item.title}
           </motion.span>
@@ -384,7 +393,6 @@ function DockAction({
         className={cx(
           'relative z-10 flex items-center justify-center px-2.5 transition-transform duration-150 group-active:translate-y-[0.5px]',
           isActive && expandActive && 'pr-3',
-          expandActive && 'lg:pr-3',
         )}
       >
         <span
@@ -400,8 +408,8 @@ function DockAction({
           <motion.span
             initial={false}
             animate={{
-              width: isActive ? 'auto' : 0,
-              opacity: isActive ? 1 : 0,
+              width: isVertical || isActive ? 'auto' : 0,
+              opacity: showLabel ? 1 : 0,
             }}
             transition={{
               width: {
@@ -409,12 +417,12 @@ function DockAction({
                 ease: EASE_OUT,
               },
               opacity: {
-                duration: reducedMotion ? 0 : isActive ? 0.2 : 0.1,
-                delay: reducedMotion ? 0 : isActive ? 0.05 : 0,
+                duration: reducedMotion ? 0 : showLabel ? 0.2 : 0.1,
+                delay: reducedMotion ? 0 : showLabel ? 0.05 : 0,
               },
             }}
             aria-hidden
-            className="inline-flex overflow-hidden lg:w-auto! lg:opacity-100!"
+            className="inline-flex overflow-hidden"
           >
             <span className="pl-2 text-body leading-5 font-medium tracking-[-0.015em] whitespace-nowrap text-current">
               {item.title}
@@ -426,7 +434,8 @@ function DockAction({
   );
 
   const sharedClassName =
-    'group relative flex h-10 min-w-10 cursor-pointer items-center justify-center lg:h-11 lg:justify-start lg:px-1 rounded-[13px] outline-none select-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-1';
+    'group relative flex cursor-pointer items-center rounded-[13px] outline-none select-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-1 ' +
+    (isVertical ? 'h-11 justify-start px-[3px]' : 'h-10 min-w-10 justify-center');
 
   const isRealLink = Boolean(item.href && item.href !== '#');
 
@@ -475,6 +484,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
       defaultActiveId,
       onActiveChange,
       expandActive = true,
+      isVertical = false,
       ...props
     },
     ref,
@@ -483,6 +493,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
       () => defaultActiveId ?? items[0]?.id ?? '',
     );
     const [hoveredId, setHoveredId] = useState<string | null>(null);
+    const [isWideOpen, setIsWideOpen] = useState(false);
 
     const isControlled = controlledActiveId !== undefined;
     const activeId = isControlled ? controlledActiveId : uncontrolledActiveId;
@@ -562,9 +573,19 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
         <LayoutGroup id={`app-dock-group-${safeId}`}>
           <motion.nav
             ref={navRef}
-            layout={!reducedMotion}
+            layout={!reducedMotion && !isVertical}
+            animate={isVertical ? { width: isWideOpen ? OPEN_WIDTH : SLIM_WIDTH } : undefined}
+            initial={false}
+            onPointerEnter={() => setIsWideOpen(true)}
+            onPointerLeave={() => setIsWideOpen(false)}
+            onFocus={(event) => {
+              if (event.target.matches(':focus-visible')) setIsWideOpen(true);
+            }}
             transition={{
               layout: { duration: reducedMotion ? 0 : 0.28, ease: EASE_OUT },
+              width: reducedMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 380, damping: 34, mass: 0.8 },
             }}
             aria-label="App navigation"
             onMouseMove={handleNavMouseMove}
@@ -572,6 +593,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
             onBlur={(event) => {
               if (!navRef.current?.contains(event.relatedTarget)) {
                 setHoveredId(null);
+                setIsWideOpen(false);
               }
             }}
             style={
@@ -580,7 +602,11 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
               } as React.CSSProperties
             }
             className={cx(
-              'relative mx-auto flex w-fit items-center gap-1 rounded-[18px] bg-track lg:w-52 lg:flex-col lg:items-stretch lg:rounded-[22px] lg:p-2 p-1.5 backdrop-blur-2xl',
+              'relative flex gap-1 backdrop-blur-2xl transition-colors duration-200',
+              isVertical
+                ? 'flex-col items-stretch overflow-hidden rounded-[22px] p-2'
+                : 'mx-auto w-fit items-center rounded-[18px] p-1.5',
+              isVertical && isWideOpen ? 'bg-white/88' : 'bg-track',
               'shadow-[0_18px_40px_-14px_rgba(24,24,27,0.14),0_4px_12px_-3px_rgba(24,24,27,0.06),inset_0_1px_0_var(--sheen),inset_0_-1px_2px_rgba(24,24,27,0.04)]',
               '',
               dockClassName,
@@ -597,11 +623,17 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
               const isHovered = item.id === hoveredId;
 
               return (
-                <div key={item.id} className="flex items-center lg:flex-col lg:items-stretch">
+                <div
+                  key={item.id}
+                  className={isVertical ? 'grid grid-cols-[minmax(0,1fr)]' : 'flex items-center'}
+                >
                   {item.dividerBefore && index > 0 && (
                     <span
                       aria-hidden="true"
-                      className="mx-1.5 h-5 w-px rounded-full bg-neutral-900/10 lg:mx-3 lg:my-2 lg:h-px lg:w-auto"
+                      className={cx(
+                        'rounded-full bg-neutral-900/10',
+                        isVertical ? 'mx-2.5 my-2 h-px' : 'mx-1.5 h-5 w-px',
+                      )}
                     />
                   )}
                   <DockAction
@@ -609,6 +641,8 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
                     isActive={isActive}
                     isHovered={isHovered}
                     expandActive={expandActive}
+                    isVertical={isVertical}
+                    showLabels={isWideOpen}
                     activePillId={activePillId}
                     hoverPillId={hoverPillId}
                     reducedMotion={reducedMotion}

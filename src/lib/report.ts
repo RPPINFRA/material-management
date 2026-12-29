@@ -47,7 +47,9 @@ export interface Filter {
 export const NO_FILTER: Filter = { words: '', siteIds: [], from: '', to: '' };
 
 export function filterLines(lines: Line[], { words, siteIds, from, to }: Filter): Line[] {
-  const wanted = words.toLowerCase().split(/\s+/).filter(Boolean);
+  const typed = words.trim().replace(/\s+/g, ' ').toLowerCase();
+  const exact = /^".+"$/.test(typed) ? typed.slice(1, -1) : '';
+  const exactKey = exact && materialKey(exact);
   return lines.filter(({ receipt, item, siteName }) => {
     if (siteIds.length > 0 && !siteIds.includes(receipt.siteId)) return false;
     if (from && receipt.receivedDate < from) return false;
@@ -63,8 +65,10 @@ export function filterLines(lines: Line[], { words, siteIds, from, to }: Filter)
       item.tcNo,
     ]
       .join(' ')
+      .replace(/\s+/g, ' ')
       .toLowerCase();
-    return wanted.every((word) => text.includes(word));
+    if (exact) return text.includes(exact) || materialKey(item.material) === exactKey;
+    return typed.split(' ').every((word) => text.includes(word));
   });
 }
 

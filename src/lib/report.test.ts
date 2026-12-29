@@ -4,8 +4,10 @@ import { newItem, newReceipt } from '../test/helpers';
 import { toCsv } from './csv';
 import { formatMonth, formatShortPaise } from './format';
 import {
+  filterLines,
   findShortages,
   joinChanges,
+  NO_FILTER,
   sumByMaterial,
   sumByMonth,
   sumBySupplier,
@@ -108,4 +110,20 @@ it('writes short amounts and months', () => {
 
 it('writes CSV that is safe to open in a spreadsheet', () => {
   expect(toCsv([['Pipe 2", long', 5, '=1+1', -3]])).toBe('\uFEFF"Pipe 2"", long",5,\'=1+1,-3\r\n');
+});
+
+it('finds only the material in quotes, however it was spelled', () => {
+  const lines = toLines(
+    [
+      slip('1', 'North', { billNo: '50 x 3' }, { material: 'MS Pipe 50 x 3 mm' }),
+      slip('2', 'North', { billNo: '50 x 3' }, { material: 'MS Pipe 100 x 4.5 mm' }),
+      slip('3', 'North', {}, { material: 'MS PIPE 50x3 MM' }),
+    ],
+    sites,
+  );
+  const find = (words: string) =>
+    filterLines(lines, { ...NO_FILTER, words }).map(({ receipt }) => receipt.id);
+  expect(find('ms pipe 50 x 3 mm')).toHaveLength(3);
+  expect(find('"MS Pipe 50 x 3 mm"')).toEqual(['1', '3']);
+  expect(find('')).toHaveLength(3);
 });
