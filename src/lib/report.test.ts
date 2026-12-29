@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IssueChange, Item, Receipt, Site } from '../data/types';
 import { newItem, newReceipt } from '../test/helpers';
-import { toCsv } from './csv';
 import { formatMonth, formatShortPaise } from './format';
 import {
   filterLines,
@@ -106,10 +105,6 @@ it('writes short amounts and months', () => {
   expect(formatShortPaise(2_500_000_000)).toBe('2.5 crore');
   expect(formatShortPaise(50_000)).toBe('500');
   expect(formatMonth('2026-12')).toBe('Dec 2026');
-});
-
-it('writes CSV that is safe to open in a spreadsheet', () => {
-  expect(toCsv([['Pipe 2", long', 5, '=1+1', -3]])).toBe('\uFEFF"Pipe 2"", long",5,\'=1+1,-3\r\n');
 });
 
 it('finds only the material in quotes, however it was spelled', () => {

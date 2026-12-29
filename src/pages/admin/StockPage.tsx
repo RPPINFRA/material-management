@@ -4,20 +4,14 @@ import { SegmentTabs } from '../../components/opensource-ui/segment-tabs';
 import { ShowMore } from '../../components/ShowMore';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatPaise, formatQty } from '../../lib/format';
-import { sumByMaterial, type Line } from '../../lib/report';
+import { stockStatus, sumByMaterial, type Line } from '../../lib/report';
 import { ReportPage } from './ReportPage';
 
 const PAGE_SIZE = 100;
-const LOW_SHARE = 0.25;
 const TABS = ['All', 'In stock', 'Low', 'Used up'] as const;
 type Tab = (typeof TABS)[number];
 type Material = ReturnType<typeof sumByMaterial>[number];
 type SortKey = 'material' | 'stock' | 'stockValue';
-
-function statusOf({ stock, received }: Material): Exclude<Tab, 'All'> {
-  if (stock <= 0) return 'Used up';
-  return stock / received < LOW_SHARE ? 'Low' : 'In stock';
-}
 
 export function StockPage() {
   return <ReportPage title="Stock">{({ lines }) => <StockTable lines={lines} />}</ReportPage>;
@@ -32,7 +26,7 @@ function StockTable({ lines }: { lines: Line[] }) {
   const [shown, setShown] = useState(PAGE_SIZE);
   const all = sumByMaterial(lines);
   const isIn = (material: Material, wanted: Tab) =>
-    wanted === 'All' || statusOf(material) === wanted;
+    wanted === 'All' || stockStatus(material) === wanted;
   const materials = all
     .filter((material) => isIn(material, tab))
     .sort((a, b) => {
@@ -106,7 +100,7 @@ function StockTable({ lines }: { lines: Line[] }) {
                     </span>
                   </th>
                   <td>
-                    <StatusBadge>{statusOf(material)}</StatusBadge>
+                    <StatusBadge>{stockStatus(material)}</StatusBadge>
                   </td>
                   <td className="num">{formatQty(material.received)}</td>
                   <td className="num">{formatQty(material.issued)}</td>

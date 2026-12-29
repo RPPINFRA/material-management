@@ -1,11 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { listUsers } from '../data/accounts';
 import { getMeta, setMeta } from '../data/db';
-import { setDockStyle, useDockStyle } from '../dockStyle';
 import { setTheme, useTheme } from '../theme';
 import { fillWithSampleData } from './startDemo';
 
-const DOCKS = ['App dock', 'Mac dock'] as const;
 const MODES = ['Light', 'Dark'] as const;
 
 interface ChoiceProps<T extends string> {
@@ -35,7 +33,6 @@ function Choice<T extends string>({ label, options, value, onChange }: ChoicePro
 
 export function DemoBar() {
   const theme = useTheme();
-  const dockStyle = useDockStyle();
   const data = useLiveQuery(async () => {
     const [users, current] = await Promise.all([listUsers(), getMeta('session')]);
     return { users, current };
@@ -45,12 +42,6 @@ export function DemoBar() {
       aria-label="Demo"
       className="paper sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 bg-neutral-950 px-3 py-2 text-xs text-[#fff]"
     >
-      <Choice
-        label="Sidebar"
-        options={DOCKS}
-        value={dockStyle === 'mac' ? 'Mac dock' : 'App dock'}
-        onChange={(dock) => setDockStyle(dock === 'Mac dock' ? 'mac' : 'app')}
-      />
       <Choice
         label="Mode"
         options={MODES}

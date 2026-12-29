@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Field } from '../components/Field';
+import { GstField } from '../components/GstField';
+import { SelectFieldInput } from '../components/opensource-ui/select-field-input';
 import { SwitchFieldInput } from '../components/opensource-ui/switch-field-input';
 import { ThermalReceiptCard } from '../components/opensource-ui/thermal-receipt-card';
 import { messageOf, UserError } from '../data/errors';
@@ -23,6 +25,7 @@ import {
   emptySlip,
   priceSlip,
   toNewReceipt,
+  UNITS,
   type ItemForm,
   type SlipForm,
 } from './slipForm';
@@ -48,7 +51,10 @@ export function NewSlipPage() {
     void Promise.all([getDraft(key), suggestMrlNo(site.id)]).then(([draft, suggested]) => {
       if (!current) return;
       const form = { ...emptySlip(site.place), ...(draft as Partial<SlipForm> | undefined) };
-      setStart({ form: { ...form, mrlNo: form.mrlNo || suggested }, suggested });
+      const items = form.items.map((item) =>
+        UNITS.includes(item.unit) ? item : { ...item, unit: '' },
+      );
+      setStart({ form: { ...form, items, mrlNo: form.mrlNo || suggested }, suggested });
     });
     return () => {
       current = false;
@@ -134,8 +140,12 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
       className="grid items-start gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
       onSubmit={(event) => void submit(event)}
       onInvalidCapture={(event) => {
-        const first = event.currentTarget.querySelector<HTMLElement>('input:invalid');
-        if (first === event.target) first.focus();
+        const first = event.currentTarget.querySelector<HTMLElement>(
+          'input:invalid, select:invalid',
+        );
+        if (first !== event.target) return;
+        const box = first.matches('select') ? first.parentElement?.querySelector('button') : first;
+        setTimeout(() => box?.focus());
       }}
     >
       <div className="grid min-w-0 gap-5">
@@ -199,7 +209,18 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
                 list={materialListId}
                 {...itemField(item, index, 'material')}
               />
-              <Field label="Unit" required maxLength={12} {...itemField(item, index, 'unit')} />
+              <SelectFieldInput
+                label="Unit"
+                required
+                placeholder="Choose…"
+                errorMessage={errorFor(`items.${index}.unit`) ?? 'Choose a unit.'}
+                error={Boolean(errorFor(`items.${index}.unit`))}
+                containerClassName="max-w-none"
+                options={UNITS.map((unit) => ({ value: unit, label: unit }))}
+                name={`items.${index}.unit`}
+                value={item.unit}
+                onValueChange={(unit) => changeItem(item.id, { unit })}
+              />
               <Field label="Rate ₹" {...NUMBER} {...itemField(item, index, 'rate')} />
               <Field label="Bill quantity" {...NUMBER} {...itemField(item, index, 'billQty')} />
               <Field
@@ -209,7 +230,12 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
                 {...itemField(item, index, 'received')}
               />
               {form.registered && (
-                <Field label="GST %" {...NUMBER} max="100" {...itemField(item, index, 'gst')} />
+                <GstField
+                  name={`items.${index}.gst`}
+                  value={item.gst}
+                  error={errorFor(`items.${index}.gst`)}
+                  onValueChange={(gst) => changeItem(item.id, { gst })}
+                />
               )}
               <Field
                 label="Test certificate number, if any"

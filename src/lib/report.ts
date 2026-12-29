@@ -182,6 +182,13 @@ export function statusOf(received: number, stock: number): SlipStatus {
   return stock < received ? 'Partly issued' : 'In stock';
 }
 
+const LOW_SHARE = 0.25;
+
+export function stockStatus({ stock, received }: { stock: number; received: number }) {
+  if (stock <= 0) return 'Used up';
+  return stock / received < LOW_SHARE ? 'Low' : 'In stock';
+}
+
 export function groupBySlip(lines: Line[]) {
   return [...Map.groupBy(lines, (line) => line.receipt.id)].map(([id, group]) => ({
     id,

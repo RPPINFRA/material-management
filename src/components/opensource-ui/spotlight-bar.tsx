@@ -21,7 +21,6 @@ const GOOEY = {
 } as const;
 
 const SPRINGS = {
-  center: { type: 'spring' as const, stiffness: 300, damping: 28, mass: 0.85 },
   barOpen: { type: 'spring' as const, stiffness: 260, damping: 17, mass: 0.9 },
   barClose: {
     type: 'spring' as const,
@@ -39,29 +38,6 @@ const SPRINGS = {
 
 function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ');
-}
-
-function CommandDuotoneIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" {...props}>
-      {}
-      <path
-        d="M9 9H6.5A2.5 2.5 0 1 1 9 6.5V9ZM15 9V6.5A2.5 2.5 0 1 1 17.5 9H15ZM15 15H17.5A2.5 2.5 0 1 1 15 17.5V15ZM9 15V17.5A2.5 2.5 0 1 1 6.5 15H9Z"
-        fill="currentColor"
-        fillOpacity="0.18"
-      />
-      {}
-      <rect x="9" y="9" width="6" height="6" fill="currentColor" fillOpacity="0.06" />
-      {}
-      <path
-        d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H17.5A2.5 2.5 0 1 0 15 6.5V17.5A2.5 2.5 0 1 0 17.5 15H6.5A2.5 2.5 0 1 0 9 17.5V9Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 function SearchDuotoneIcon(props: SVGProps<SVGSVGElement>) {
@@ -248,14 +224,9 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
     const { blur, matrix, filterPad, detachGap, dropInset } = GOOEY;
 
     const totalOpenWidth = triggerSize + detachGap + barWidth;
-    const centerShift = (totalOpenWidth - triggerSize) / 2;
+    const reach = totalOpenWidth - triggerSize;
     const closedDropSize = triggerSize - dropInset * 2;
-    const openBarX = triggerSize + detachGap;
     const pillRadius = triggerSize / 2;
-
-    const centerTransition = reducedMotion
-      ? { duration: 0.14, ease: 'easeOut' as const }
-      : SPRINGS.center;
 
     const barTransition = reducedMotion
       ? { duration: 0.16, ease: 'easeOut' as const }
@@ -295,7 +266,7 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
           className="pointer-events-none absolute z-10 [filter:drop-shadow(0_14px_30px_rgba(15,23,42,0.09))_drop-shadow(0_3px_8px_rgba(15,23,42,0.055))_drop-shadow(0_1px_2px_rgba(15,23,42,0.04))]"
           style={{
             top: -filterPad,
-            left: -(centerShift + filterPad),
+            left: -(reach + filterPad),
             width: totalOpenWidth + filterPad * 2,
             height: triggerSize + filterPad * 2,
           }}
@@ -307,16 +278,12 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
             }}
           >
             {}
-            <motion.div
-              initial={false}
-              animate={{ x: isOpen ? 0 : centerShift }}
-              transition={centerTransition}
+            <div
               style={{
                 top: filterPad,
                 left: filterPad,
                 width: totalOpenWidth,
                 height: triggerSize,
-                willChange: 'transform',
               }}
               className="absolute"
             >
@@ -327,7 +294,7 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
                   height: triggerSize,
                   borderRadius: pillRadius,
                 }}
-                className="absolute top-0 left-0 bg-white"
+                className="absolute top-0 right-0 bg-white"
               />
 
               {}
@@ -336,14 +303,14 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
                 animate={
                   isOpen
                     ? {
-                        x: openBarX,
+                        x: 0,
                         y: 0,
                         width: barWidth,
                         height: triggerSize,
                         borderRadius: pillRadius,
                       }
                     : {
-                        x: dropInset,
+                        x: reach + dropInset,
                         y: dropInset,
                         width: closedDropSize,
                         height: closedDropSize,
@@ -354,19 +321,13 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
                 style={{ willChange: 'transform, width, height' }}
                 className="absolute top-0 left-0 bg-white"
               />
-            </motion.div>
+            </div>
           </div>
         </div>
 
         {}
-        <motion.div
-          initial={false}
-          animate={{ x: isOpen ? -centerShift : 0 }}
-          transition={centerTransition}
-          style={{
-            width: totalOpenWidth,
-            height: triggerSize,
-          }}
+        <div
+          style={{ left: -reach, width: totalOpenWidth, height: triggerSize }}
           className="pointer-events-none relative z-20"
         >
           {}
@@ -384,16 +345,9 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
               height: triggerSize,
               borderRadius: pillRadius,
             }}
-            className="pointer-events-auto absolute top-0 left-0 flex cursor-pointer items-center justify-center text-neutral-800 transition-colors duration-150 outline-none hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-2"
+            className="pointer-events-auto absolute top-0 right-0 flex cursor-pointer items-center justify-center text-neutral-800 transition-colors duration-150 outline-none hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-2"
           >
-            <motion.span
-              initial={false}
-              animate={reducedMotion ? undefined : { rotate: isOpen ? 90 : 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center justify-center"
-            >
-              <CommandDuotoneIcon className="h-[20px] w-[20px]" />
-            </motion.span>
+            <SearchDuotoneIcon className="size-5" />
           </motion.button>
 
           {}
@@ -402,7 +356,7 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
             onSubmit={handleFormSubmit}
             aria-hidden={!isOpen}
             initial={false}
-            animate={isOpen ? { opacity: 1, x: 0 } : { opacity: 0, x: reducedMotion ? 0 : -18 }}
+            animate={isOpen ? { opacity: 1, x: 0 } : { opacity: 0, x: reducedMotion ? 0 : 18 }}
             transition={
               isOpen
                 ? reducedMotion
@@ -412,16 +366,14 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
             }
             style={{
               top: 0,
-              left: openBarX,
+              left: 0,
               width: barWidth,
               height: triggerSize,
               borderRadius: pillRadius,
               pointerEvents: isOpen ? 'auto' : 'none',
             }}
-            className="absolute flex items-center gap-2.5 pr-3 pl-4"
+            className="absolute flex items-center gap-2.5 pr-3 pl-5"
           >
-            <SearchDuotoneIcon className="h-[16px] w-[16px] shrink-0 text-neutral-400" />
-
             <input
               ref={inputRef}
               id={inputId}
@@ -482,13 +434,13 @@ export const SpotlightBar = forwardRef<HTMLDivElement, SpotlightBarProps>(
                   : { opacity: 0, y: reducedMotion ? 0 : -10, scale: reducedMotion ? 1 : 0.97 }
               }
               transition={isOpen ? { ...SPRINGS.contentEnter, delay: 0.16 } : SPRINGS.contentExit}
-              style={{ top: triggerSize + 12, width: totalOpenWidth, transformOrigin: '60% 0' }}
+              style={{ top: triggerSize + 12, width: totalOpenWidth, transformOrigin: '100% 0' }}
               className={cx('absolute left-0', isOpen && 'pointer-events-auto')}
             >
               {children}
             </motion.div>
           )}
-        </motion.div>
+        </div>
       </div>
     );
   },

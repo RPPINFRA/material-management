@@ -1,20 +1,23 @@
+import logoUrl from '../../assets/report-logo.png?inline';
 import { SlipsTable } from '../../components/SlipsTable';
-import { toCsv } from '../../lib/csv';
 import { download } from '../../lib/download';
 import { today } from '../../lib/format';
-import { groupBySlip, type Line } from '../../lib/report';
-import { ReportPage } from './ReportPage';
+import { groupBySlip } from '../../lib/report';
+import { createWorkbook } from '../../lib/workbook';
+import { ReportPage, type ReportData } from './ReportPage';
+
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 export function SlipsPage() {
   return (
     <ReportPage title="Slips">
-      {({ lines }) => (
+      {(data) => (
         <SlipsTable
           showSite
-          slips={groupBySlip(lines)}
+          slips={groupBySlip(data.lines)}
           action={
-            <button type="button" className="btn" onClick={() => downloadLines(lines)}>
-              Download for Excel
+            <button type="button" className="btn" onClick={() => downloadReport(data)}>
+              Download Excel report
             </button>
           }
         />
@@ -23,54 +26,13 @@ export function SlipsPage() {
   );
 }
 
-function downloadLines(lines: Line[]) {
-  const header = [
-    'MRL number',
-    'Site',
-    'Received date',
-    'Supplier',
-    'Supplier GST number',
-    'Bill number',
-    'Bill date',
-    'PO number',
-    'PO date',
-    'Material',
-    'Unit',
-    'Bill quantity',
-    'Received quantity',
-    'Issued',
-    'Stock',
-    'Rate',
-    'Value',
-    'GST %',
-    'GST',
-    'Total',
-    'Test certificate',
-    'Remarks',
-  ];
-  const rows = lines.map(({ receipt, item, ...line }) => [
-    receipt.mrlNo,
-    line.siteName,
-    receipt.receivedDate,
-    receipt.supplier,
-    receipt.supplierGst,
-    receipt.billNo,
-    receipt.billDate,
-    receipt.poNo,
-    receipt.poDate,
-    item.material,
-    item.unit,
-    item.billQty,
-    item.received,
-    item.issued,
-    line.stock,
-    item.rate,
-    line.value / 100,
-    item.gst,
-    line.gst / 100,
-    line.total / 100,
-    item.tcNo,
-    item.remarks,
-  ]);
-  download(`material-received-${today()}.csv`, toCsv([header, ...rows]), 'text/csv');
+function downloadReport({ lines, changes, scope }: ReportData) {
+  const logo = Uint8Array.from(atob(logoUrl.slice(logoUrl.indexOf(',') + 1)), (byte) =>
+    byte.charCodeAt(0),
+  );
+  download(
+    `material-received-report-${today()}.xlsx`,
+    createWorkbook(lines, changes, scope, logo),
+    XLSX,
+  );
 }

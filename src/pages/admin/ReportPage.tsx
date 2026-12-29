@@ -7,12 +7,15 @@ import { SiteFilter } from '../../components/SiteFilter';
 import { listSites, listUsers } from '../../data/accounts';
 import { listIssueChanges, listReceipts } from '../../data/receipts';
 import type { IssueChange, Site } from '../../data/types';
+import { describeDates } from '../../lib/format';
+import type { ReportScope } from '../../lib/workbook';
 import { filterLines, NO_FILTER, toLines, type Filter, type Line } from '../../lib/report';
 import { FirstSteps } from './FirstSteps';
 
 export interface ReportData {
   lines: Line[];
   changes: IssueChange[];
+  scope: ReportScope;
 }
 
 interface ReportPageProps {
@@ -67,7 +70,19 @@ export function ReportPage({ title, intro, children }: ReportPageProps) {
       {title && <h1>{title}</h1>}
       <Filters filter={filter} sites={sites} onChange={setFilter} />
       {found.length > 0 ? (
-        children({ lines: found, changes })
+        children({
+          lines: found,
+          changes,
+          scope: {
+            sites:
+              sites
+                .filter(({ id }) => filter.siteIds.includes(id))
+                .map(({ name }) => name)
+                .join(', ') || 'All sites',
+            dates: describeDates(filter.from, filter.to),
+            words: filter.words.trim(),
+          },
+        })
       ) : (
         <p className="text-sm text-neutral-500">
           Nothing matches these filters.{' '}

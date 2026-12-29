@@ -124,8 +124,21 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
     await type('Bill quantity', '10', index);
     await type('Received quantity', '10', index);
     await type('Rate ₹', '100', index);
+    await user.click(screen.getAllByLabelText(named('Unit'), { selector: 'button' })[index]!);
+    await user.click(await screen.findByRole('option', { name: 'mts' }));
   }
   expect(screen.getByText('TOTAL ₹').parentElement).toHaveTextContent('2,360.00');
+  await user.click(screen.getAllByLabelText(named('GST'), { selector: 'button' })[1]!);
+  await user.click(await screen.findByRole('option', { name: 'Custom' }));
+  await type('Custom GST %', '5.5');
+  expect(screen.getByText('TOTAL ₹').parentElement).toHaveTextContent('2,235.00');
+  await type('Bill date', '5 jan 2026');
+  await type('Purchase order date', '31.02.2026');
+  await user.tab();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Type a date like 29.12.2026.');
+  await user.click(screen.getByRole('button', { name: 'Save slip' }));
+  expect(await db.receipts.count()).toBe(0);
+  await type('Purchase order date', '1/2/26');
   await waitFor(async () => expect(await getDraft('north')).toMatchObject({ billNo: 'B7' }));
 
   await user.click(screen.getByRole('button', { name: 'Save slip' }));
@@ -138,6 +151,14 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
   await screen.findByLabelText('Issued, MS Pipe 50 x 3 mm, MRL/001');
   await screen.findByLabelText('Issued, Valve, MRL/001');
   expect(await db.drafts.count()).toBe(0);
+  expect((await db.receipts.toArray())[0]).toMatchObject({
+    billDate: '2026-01-05',
+    poDate: '2026-02-01',
+    items: [
+      { unit: 'mts', gst: 18 },
+      { unit: 'mts', gst: 5.5 },
+    ],
+  });
 }, 20_000);
 
 it('changes an issued quantity and refuses too much', async () => {
@@ -181,7 +202,7 @@ it('keeps the filters when moving between reports', async () => {
   expect(screen.queryByText('MS Pipe 50 x 3 mm')).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('link', { name: 'Slips' }));
-  await screen.findByRole('button', { name: 'Download for Excel' });
+  await screen.findByRole('button', { name: 'Download Excel report' });
   expect(screen.getAllByRole('button', { name: /^Details of/ })).toHaveLength(1);
 
   await user.click(screen.getByRole('link', { name: 'Issue history' }));

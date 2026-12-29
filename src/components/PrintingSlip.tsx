@@ -32,13 +32,13 @@ export function PrintingSlip() {
                 {
                   key: '2',
                   name: 'Cement OPC 53',
-                  detail: '300 Bags × ₹385.00',
+                  detail: '15 MT × ₹7,700.00',
                   price: '1,15,500.00',
                 },
                 {
                   key: '3',
                   name: 'MS Pipe 50 x 3 mm',
-                  detail: '60 Nos × ₹1,450.00',
+                  detail: '60 mts × ₹1,450.00',
                   price: '87,000.00',
                 },
               ]}

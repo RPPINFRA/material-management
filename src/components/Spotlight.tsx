@@ -138,7 +138,6 @@ export function Spotlight({ profile, pages, actions }: SpotlightProps) {
 
   return (
     <SpotlightBar
-      className="shrink-0"
       open={isOpen}
       onOpenChange={changeOpen}
       value={query}
@@ -151,7 +150,7 @@ export function Spotlight({ profile, pages, actions }: SpotlightProps) {
       placeholder="Find a page, slip, material or supplier"
       triggerLabel="Find anything (Ctrl+K)"
       title={isOpen ? undefined : 'Find anything (Ctrl+K)'}
-      triggerSize={46}
+      triggerSize={48}
       barWidth={400}
       inputProps={{
         role: 'combobox',

@@ -50,3 +50,10 @@ const monthName = new Intl.DateTimeFormat('en-IN', {
 });
 
 export const formatMonth = (month: string) => monthName.format(new Date(`${month}-01T00:00:00Z`));
+
+export function describeDates(from: string, to: string): string {
+  if (from && to)
+    return from === to ? formatDate(from) : `${formatDate(from)} to ${formatDate(to)}`;
+  if (from) return `From ${formatDate(from)}`;
+  return to ? `Until ${formatDate(to)}` : 'Any date';
+}

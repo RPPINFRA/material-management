@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
+import { DATE_HELP } from './TypedDateInput';
 import { DateFieldInput } from './opensource-ui/date-field-input';
 import { PasswordFieldInput } from './opensource-ui/password-field-input';
 import { TextFieldInput } from './opensource-ui/text-field-input';
@@ -20,8 +21,8 @@ export function Field({ label, error, type = 'text', ...input }: FieldProps) {
     return (
       <DateFieldInput
         {...shared}
-        errorMessage={error ?? 'Choose a date.'}
-        placeholder="Choose a date"
+        errorMessage={error ?? DATE_HELP}
+        placeholder="dd.mm.yyyy"
         {...(name !== undefined && { name })}
         {...(value !== undefined && { value })}
         {...(required !== undefined && { required })}
