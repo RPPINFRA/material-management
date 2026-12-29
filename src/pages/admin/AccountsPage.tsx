@@ -28,7 +28,7 @@ export function AccountsPage() {
   return (
     <>
       <h1>Sites and logins</h1>
-      <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-2">
+      <div className="grid items-start gap-x-5 gap-y-10 lg:grid-cols-2">
         <section className="grid gap-4">
           <h2>Sites</h2>
           {sites.length > 0 && <SiteList sites={sites} />}
@@ -172,7 +172,7 @@ function AccountForm({ legend, action, onSubmit, children }: AccountFormProps) {
 
 function SiteList({ sites }: { sites: Site[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="surface overflow-x-auto">
       <table className="table">
         <thead>
           <tr>
@@ -200,7 +200,7 @@ function UserList({ users, sites }: { users: User[]; sites: Site[] }) {
 
   return (
     <>
-      <div className="overflow-x-auto">
+      <div className="surface overflow-x-auto">
         <table className="table">
           <thead>
             <tr>
@@ -266,7 +266,7 @@ function UserList({ users, sites }: { users: User[]; sites: Site[] }) {
             {selected.key !== profile?.key && (
               <button
                 type="button"
-                className="btn bg-rose-50 text-rose-700 hover:bg-rose-100"
+                className="btn bg-red-50 text-red-600 hover:bg-red-50"
                 onClick={() => void removeUser(selected.key).then(() => setSelected(undefined))}
               >
                 Remove login {selected.username}

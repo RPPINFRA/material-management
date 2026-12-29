@@ -45,7 +45,7 @@ export function SitePage() {
             label="Search"
             aria-label="Search"
             placeholder="Material, supplier, bill, PO or MRL number"
-            containerClassName="max-w-xl"
+            containerClassName="on-page max-w-xl"
             value={words}
             onChange={setWords}
             onClear={() => setWords('')}

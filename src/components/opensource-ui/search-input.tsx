@@ -255,7 +255,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
         className={cn(
           'relative flex h-11 items-center overflow-hidden rounded-[12px] transition-[background-color,box-shadow] duration-200',
           hasError
-            ? 'bg-red-50/90 shadow-[0_6px_20px_-10px_rgba(239,68,68,0.18)]'
+            ? 'bg-red-50/90 shadow-[0_6px_20px_-10px_rgba(229,9,20,0.18)]'
             : focused
               ? 'bg-white shadow-[0_12px_30px_-12px_rgba(15,23,42,0.14),0_2px_8px_-2px_rgba(15,23,42,0.06)]'
               : 'bg-field hover:bg-field-hover',

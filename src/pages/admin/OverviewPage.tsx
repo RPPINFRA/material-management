@@ -30,25 +30,23 @@ export function OverviewPage() {
     <ReportPage title="Overview" intro={<BackupNotice />}>
       {({ lines, changes }) => (
         <>
-          <div className="grid items-start gap-x-14 gap-y-10 grid-cols-[minmax(0,1fr)] pt-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="grid min-w-0 gap-12">
+          <div className="grid items-start gap-x-5 gap-y-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="grid min-w-0 gap-5">
               <Flow lines={lines} />
               <Card title="Value by month" note="Without GST">
                 <MonthChart months={sumByMonth(lines, changes)} />
               </Card>
             </div>
-            <div className="grid gap-12">
+            <div className="grid gap-7">
               <Bill lines={lines} />
               <TopSuppliers lines={lines} />
             </div>
           </div>
-          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2">
             <Shortages lines={lines} />
             <TopStock lines={lines} />
           </div>
-          <div className="mt-6">
-            <SiteTable lines={lines} />
-          </div>
+          <SiteTable lines={lines} />
         </>
       )}
     </ReportPage>
@@ -133,7 +131,7 @@ function Shortages({ lines }: { lines: Line[] }) {
           'Every delivery has at least the quantity on its bill.'
         ) : (
           <>
-            <span className="figures text-rose-700">₹{formatPaise(total)}</span> billed but not
+            <span className="figures text-red-600">₹{formatPaise(total)}</span> billed but not
             delivered, on {shortages.length} {shortages.length === 1 ? 'line' : 'lines'}
           </>
         )
@@ -143,7 +141,7 @@ function Shortages({ lines }: { lines: Line[] }) {
         {shortages.slice(0, TOP).map(({ line, missing, value }) => (
           <li key={line.item.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3">
             <span className="text-[13px] font-medium">{line.item.material}</span>
-            <span className="text-right figures text-xs font-medium text-rose-700">
+            <span className="text-right figures text-xs font-medium text-red-600">
               −{formatQty(missing)} {line.item.unit}
             </span>
             <span className="text-xs text-neutral-500">

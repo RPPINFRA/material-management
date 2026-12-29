@@ -131,18 +131,20 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
   return (
     <form
       ref={formRef}
-      className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[1fr_20rem]"
+      className="grid items-start gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
       onSubmit={(event) => void submit(event)}
       onInvalidCapture={(event) => {
         const first = event.currentTarget.querySelector<HTMLElement>('input:invalid');
         if (first === event.target) first.focus();
       }}
     >
-      <div className="grid min-w-0 gap-9">
+      <div className="grid min-w-0 gap-5">
         <h1>Add received material</h1>
-        <fieldset className="min-w-0" disabled={saving}>
-          <legend className="mb-4 text-sm font-semibold tracking-tight">Slip</legend>
-          <div className={FIELDS}>
+        <fieldset className="surface min-w-0" disabled={saving}>
+          <legend className="float-left mb-4 w-full text-sm font-semibold tracking-tight">
+            Slip
+          </legend>
+          <div className={`${FIELDS} clear-both`}>
             <Field
               label={suggested ? 'MRL number' : 'MRL number, type the first one'}
               required
@@ -185,11 +187,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
           ))}
         </datalist>
         {form.items.map((item, index) => (
-          <fieldset
-            key={item.id}
-            className="min-w-0 border-t border-neutral-100 pt-7"
-            disabled={saving}
-          >
+          <fieldset key={item.id} className="surface min-w-0" disabled={saving}>
             <legend className="float-left mb-4 w-full text-sm font-semibold tracking-tight">
               {form.items.length === 1 ? 'Material' : `Material ${index + 1}`}
             </legend>
@@ -241,7 +239,7 @@ function SlipEditor({ profile, start, suggested }: SlipEditorProps) {
         </button>
       </div>
 
-      <div className="grid justify-items-center gap-5 lg:sticky lg:top-8">
+      <div className="grid justify-items-center gap-5 xl:sticky xl:top-8">
         <DraftReceipt form={form} siteName={profile.site.name} />
         {error && !error.field && (
           <p role="alert" className="text-sm font-medium text-red-600">

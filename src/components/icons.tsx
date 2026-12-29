@@ -92,3 +92,14 @@ export const SignOutIcon = () => (
     <path d="M10 4H6.500A2.5 2.5 0 0 0 4 6.500v11A2.5 2.5 0 0 0 6.5 20H10M15 8l4 4-4 4M19 12H9.5" />
   </Icon>
 );
+
+export const SiteIcon = () => (
+  <Icon>
+    <path
+      d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11Z"
+      fill="currentColor"
+      fillOpacity="0.14"
+    />
+    <circle cx="12" cy="10" r="2.5" />
+  </Icon>
+);

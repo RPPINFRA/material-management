@@ -9,7 +9,7 @@ interface CardProps {
 
 export function Card({ title, note, action, children }: CardProps) {
   return (
-    <section className="min-w-0">
+    <section className="surface min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5">
         <div>
           <h2>{title}</h2>

@@ -1,0 +1,31 @@
+:root:not([data-theme='dark'])[data-background='slate-solid'] {
+  --backdrop: #f1f5f9;
+}
+
+:root:not([data-theme='dark'])[data-background='slate-gradient'] {
+  --backdrop: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+:root:not([data-theme='dark'])[data-background='glow'] {
+  --backdrop:
+    radial-gradient(52rem 40rem at 6% 0%, rgb(219 234 254 / 0.35), transparent 70%),
+    radial-gradient(52rem 40rem at 94% 96%, rgb(209 250 229 / 0.35), transparent 70%), #f8fafc;
+}
+
+:root:not([data-theme='dark'])[data-background='sand-solid'] {
+  --color-field: #f4f3ef;
+  --color-field-hover: #eeece6;
+  --color-neutral-50: #faf9f7;
+  --color-neutral-100: #f4f3ef;
+  --color-neutral-200: #e9e6df;
+  --backdrop: #f7f6f2;
+}
+
+:root:not([data-theme='dark'])[data-background='sand-gradient'] {
+  --color-field: #f4f3ef;
+  --color-field-hover: #eeece6;
+  --color-neutral-50: #faf9f7;
+  --color-neutral-100: #f4f3ef;
+  --color-neutral-200: #e9e6df;
+  --backdrop: linear-gradient(180deg, #faf9f6 0%, #efece6 100%);
+}

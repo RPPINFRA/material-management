@@ -416,7 +416,7 @@ function DockAction({
             aria-hidden
             className="inline-flex overflow-hidden lg:w-auto! lg:opacity-100!"
           >
-            <span className="pl-2 text-[13px] leading-none font-medium tracking-[-0.015em] whitespace-nowrap text-current">
+            <span className="pl-2 text-[13px] leading-5 font-medium tracking-[-0.015em] whitespace-nowrap text-current">
               {item.title}
             </span>
           </motion.span>
@@ -426,7 +426,7 @@ function DockAction({
   );
 
   const sharedClassName =
-    'group relative flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-[13px] outline-none select-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-1';
+    'group relative flex h-10 min-w-10 cursor-pointer items-center justify-center lg:h-11 lg:justify-start lg:px-1 rounded-[13px] outline-none select-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-1';
 
   const isRealLink = Boolean(item.href && item.href !== '#');
 
@@ -529,9 +529,9 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
       (event: KeyboardEvent<HTMLElement>, index: number) => {
         let nextIndex: number | null = null;
 
-        if (event.key === 'ArrowRight') {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
           nextIndex = (index + 1) % items.length;
-        } else if (event.key === 'ArrowLeft') {
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
           nextIndex = (index - 1 + items.length) % items.length;
         } else if (event.key === 'Home') {
           nextIndex = 0;
@@ -556,7 +556,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
       <div
         ref={ref}
         data-slot="app-dock"
-        className={cx('relative overflow-visible pt-10 ', className)}
+        className={cx('relative overflow-visible pt-10 lg:pt-0 ', className)}
         {...props}
       >
         <LayoutGroup id={`app-dock-group-${safeId}`}>
@@ -580,7 +580,7 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
               } as React.CSSProperties
             }
             className={cx(
-              'relative mx-auto flex w-fit items-center gap-1 rounded-[18px] bg-field/92 p-1.5 backdrop-blur-2xl',
+              'relative mx-auto flex w-fit items-center gap-1 rounded-[18px] bg-track lg:w-52 lg:flex-col lg:items-stretch lg:rounded-[22px] lg:p-2 p-1.5 backdrop-blur-2xl',
               'shadow-[0_18px_40px_-14px_rgba(24,24,27,0.14),0_4px_12px_-3px_rgba(24,24,27,0.06),inset_0_1px_0_var(--sheen),inset_0_-1px_2px_rgba(24,24,27,0.04)]',
               '',
               dockClassName,
@@ -597,11 +597,11 @@ export const AppDock = forwardRef<HTMLDivElement, AppDockProps>(
               const isHovered = item.id === hoveredId;
 
               return (
-                <div key={item.id} className="flex items-center">
+                <div key={item.id} className="flex items-center lg:flex-col lg:items-stretch">
                   {item.dividerBefore && index > 0 && (
                     <span
                       aria-hidden="true"
-                      className="mx-1.5 h-5 w-px rounded-full bg-neutral-900/10"
+                      className="mx-1.5 h-5 w-px rounded-full bg-neutral-900/10 lg:mx-3 lg:my-2 lg:h-px lg:w-auto"
                     />
                   )}
                   <DockAction

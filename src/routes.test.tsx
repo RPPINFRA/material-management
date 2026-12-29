@@ -172,7 +172,8 @@ it('keeps the filters when moving between reports', async () => {
   await setIssued(south, slip!.id, slip!.items[0]!.id, 0, 4);
   await signInAsAdmin();
   const user = open('/admin');
-  await user.click(await screen.findByRole('button', { name: 'South' }));
+  await user.click(await screen.findByRole('button', { name: 'Site: All sites' }));
+  await user.click(await screen.findByRole('menuitemcheckbox', { name: 'South' }));
 
   await user.click(screen.getByRole('link', { name: 'Stock' }));
   await screen.findByRole('heading', { name: 'Stock' });

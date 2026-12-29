@@ -13,3 +13,5 @@ globalThis.ResizeObserver ??= class {
 if (!('scrollIntoView' in Element.prototype)) {
   Object.assign(Element.prototype, { scrollIntoView() {} });
 }
+
+globalThis.CSS ??= { escape: (text: string) => text } as typeof CSS;

@@ -67,8 +67,8 @@ export function BackupPage() {
           {result.message}
         </p>
       )}
-      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        <section className="grid content-start justify-items-start gap-4">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="surface grid content-start justify-items-start gap-4">
           <h2>Save a backup</h2>
           <p className="max-w-prose text-sm leading-relaxed text-neutral-600">
             Puts all sites, slips and issued quantities in one file. Anyone who has the file can
@@ -91,7 +91,7 @@ export function BackupPage() {
             </p>
           )}
         </section>
-        <section className="grid content-start justify-items-start gap-4">
+        <section className="surface grid content-start justify-items-start gap-4">
           <h2>Add a backup</h2>
           <p className="max-w-prose text-sm leading-relaxed text-neutral-600">
             Adds the slips of a backup file to this device. Nothing here is deleted, so you can add

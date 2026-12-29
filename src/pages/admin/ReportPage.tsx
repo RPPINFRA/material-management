@@ -2,8 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { DateRangeFilter } from '../../components/DateRangeFilter';
-import { FilterSortDropdown } from '../../components/opensource-ui/filter-sort-dropdown';
 import { SearchInput } from '../../components/opensource-ui/search-input';
+import { SiteFilter } from '../../components/SiteFilter';
 import { listSites, listUsers } from '../../data/accounts';
 import { listIssueChanges, listReceipts } from '../../data/receipts';
 import type { IssueChange, Site } from '../../data/types';
@@ -84,10 +84,6 @@ export function ReportPage({ title, intro, children }: ReportPageProps) {
   );
 }
 
-const SITES_IN_ROW = 3;
-const PHONE = '(max-width: 47.99rem)';
-const isPhone = () => window.matchMedia?.(PHONE).matches ?? false;
-
 interface FiltersProps {
   filter: Filter;
   sites: Site[];
@@ -95,28 +91,22 @@ interface FiltersProps {
 }
 
 function Filters({ filter, sites, onChange }: FiltersProps) {
-  const options = sites.map(({ id, name }) => ({ id, label: name }));
-  const inRow = isPhone() ? 1 : SITES_IN_ROW;
   return (
-    <search className="flex flex-wrap items-center gap-2.5">
+    <search className="on-page flex flex-wrap items-center gap-2.5">
       <SearchInput
         label="Search"
         aria-label="Search"
         placeholder="Material, supplier, bill, PO or MRL number"
-        containerClassName="min-w-60 max-w-none flex-1"
+        containerClassName="min-w-60 max-w-none flex-1 max-md:basis-full"
         value={filter.words}
         onChange={(words) => onChange({ ...filter, words })}
         onClear={() => onChange({ ...filter, words: '' })}
       />
       {sites.length > 1 && (
-        <FilterSortDropdown
-          aria-label="Sites"
-          allLabel="All sites"
-          primaryFilters={options.slice(0, inRow)}
-          moreFilters={options.slice(inRow)}
-          moreLabel="More sites"
-          value={filter.siteIds}
-          onValueChange={(siteIds) => onChange({ ...filter, siteIds })}
+        <SiteFilter
+          sites={sites}
+          chosen={filter.siteIds}
+          onChange={(siteIds) => onChange({ ...filter, siteIds })}
         />
       )}
       <DateRangeFilter

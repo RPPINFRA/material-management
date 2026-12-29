@@ -27,13 +27,13 @@ export function FirstSteps({ hasSite, hasSiteLogin }: FirstStepsProps) {
   return (
     <section className="mx-auto grid w-full max-w-xl gap-8 pt-6">
       <h1>Three steps to the first slip</h1>
-      <ol className="grid">
+      <ol className="surface grid">
         {steps.map((step, index) => {
           const isCurrent = index === current;
           return (
             <li
               key={step.title}
-              className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-t border-neutral-100 py-5"
+              className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-neutral-100 py-5 not-first:border-t"
             >
               <span
                 className={`grid size-9 place-items-center rounded-full figures text-sm ${step.done ? 'bg-emerald-50 text-emerald-700' : isCurrent ? 'bg-neutral-950 text-white' : 'bg-neutral-100 text-neutral-500'}`}

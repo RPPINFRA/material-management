@@ -181,7 +181,7 @@ function SlipLines({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] font-medium">{item.material}</span>
               {missing > 0 && (
-                <span className="text-xs font-medium text-rose-700">
+                <span className="text-xs font-medium text-red-600">
                   {formatQty(missing)} {item.unit} less than billed
                 </span>
               )}

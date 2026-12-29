@@ -560,7 +560,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
           className={cn(
             'relative overflow-hidden rounded-[20px] transition-[background-color,box-shadow] duration-250',
             showError
-              ? 'bg-red-50/90 shadow-[0_6px_20px_-10px_rgba(239,68,68,0.18)]'
+              ? 'bg-red-50/90 shadow-[0_6px_20px_-10px_rgba(229,9,20,0.18)]'
               : dragging
                 ? 'bg-white shadow-[0_18px_40px_-14px_rgba(15,23,42,0.14),0_4px_12px_-3px_rgba(15,23,42,0.05)]'
                 : showSingleImage
@@ -644,7 +644,7 @@ export const FileUploadFieldInput = forwardRef<HTMLInputElement, FileUploadField
                     className={cn(
                       'relative z-10 flex size-11 items-center justify-center rounded-[13px] bg-white transition-[shadow,color] duration-250',
                       showError
-                        ? 'text-red-500 shadow-[0_8px_18px_-6px_rgba(239,68,68,0.22)]'
+                        ? 'text-red-500 shadow-[0_8px_18px_-6px_rgba(229,9,20,0.22)]'
                         : isPadActive
                           ? 'text-neutral-950 shadow-[0_12px_24px_-8px_rgba(15,23,42,0.16),0_2px_6px_-1px_rgba(15,23,42,0.06)]'
                           : 'text-neutral-700 shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.05)]',

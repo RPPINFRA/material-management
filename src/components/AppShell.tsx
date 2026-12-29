@@ -49,8 +49,8 @@ export function AppShell({ profile }: { profile: Profile }) {
           ...SETTINGS.map((item) => ({ ...item, href: item.id })),
         ];
   return (
-    <div className="min-h-dvh bg-page">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-[calc(14px+env(safe-area-inset-top))] md:px-6">
+    <div className="min-h-dvh">
+      <header className="mx-auto flex max-w-[88rem] items-center justify-between gap-3 px-4 pt-[calc(14px+env(safe-area-inset-top))] md:px-6">
         <Link to="/" className="flex items-center gap-2.5 text-inherit no-underline">
           <BrandMark />
           <BrandName />
@@ -75,10 +75,10 @@ export function AppShell({ profile }: { profile: Profile }) {
           ]}
         />
       </header>
-      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-8 pb-36 md:px-6">
+      <main className="mx-auto grid max-w-[88rem] grid-cols-[minmax(0,1fr)] gap-5 px-4 pt-7 pb-36 md:px-6 lg:pb-16 lg:pl-[16.5rem]">
         <Outlet />
       </main>
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-30">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(14px+env(safe-area-inset-bottom))] z-30 lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-[max(1.5rem,calc((100vw-88rem)/2+1.5rem))] lg:-translate-y-1/2">
         <AppDock dockClassName="pointer-events-auto" items={items} activeId={pathname} />
       </div>
     </div>

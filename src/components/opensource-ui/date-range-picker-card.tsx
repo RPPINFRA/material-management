@@ -821,7 +821,7 @@ export const DateRangePickerCard = forwardRef<HTMLDivElement, DateRangePickerCar
                           (isPreviewing && (isEndpointStart || isEndpointEnd));
 
                         const rangeBandTone = isPreviewInvalid
-                          ? 'bg-rose-50'
+                          ? 'bg-red-50'
                           : isPreviewing
                             ? 'bg-neutral-100/70'
                             : 'bg-neutral-100';
