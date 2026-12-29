@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { addUser } from './data/accounts';
 import { db, setMeta } from './data/db';
-import { getDraft, saveReceipt } from './data/receipts';
+import { getDraft, listReceipts, saveReceipt, setIssued } from './data/receipts';
 import { routes } from './routes';
 import firstVersionBackup from './test/first-version-backup.json';
 import { clearDatabase, createSiteProfile, newItem, newReceipt } from './test/helpers';
@@ -141,6 +141,38 @@ it('changes an issued quantity and refuses too much', async () => {
   await user.type(input, '11{Enter}');
   expect(await screen.findByRole('alert')).toHaveTextContent('between 0 and 10');
   expect(input).toHaveValue(4);
+});
+
+it('leads a new administrator to the first slip', async () => {
+  await signInAsAdmin();
+  open('/admin');
+  await screen.findByRole('link', { name: 'Add a site' });
+  await createSiteProfile('North');
+  await screen.findByRole('link', { name: 'Add a login for the site' });
+});
+
+it('keeps the filters when moving between reports', async () => {
+  const north = await createSiteProfile('North');
+  const south = await createSiteProfile('South');
+  await saveReceipt(north, newReceipt({ mrlNo: '1' }));
+  await saveReceipt(south, newReceipt({ mrlNo: '1', items: [newItem({ material: 'Valve' })] }));
+  const [slip] = await listReceipts(south.site.id);
+  await setIssued(south, slip!.id, slip!.items[0]!.id, 0, 4);
+  await signInAsAdmin();
+  const user = open('/admin');
+  await user.selectOptions(await screen.findByLabelText('Site'), 'South');
+
+  await user.click(screen.getByRole('link', { name: 'Stock' }));
+  await screen.findByRole('heading', { name: 'Stock' });
+  expect(screen.getByRole('rowheader', { name: 'Valve' })).toBeInTheDocument();
+  expect(screen.queryByText('MS Pipe 50 x 3 mm')).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('link', { name: 'Slips' }));
+  await screen.findByRole('button', { name: 'Download for Excel' });
+  expect(screen.getAllByRole('row')).toHaveLength(2);
+
+  await user.click(screen.getByRole('link', { name: 'Issue history' }));
+  await screen.findByRole('cell', { name: '+4 Nos' });
 });
 
 it('sums all sites on the dashboard and filters them', async () => {

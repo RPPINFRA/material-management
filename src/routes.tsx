@@ -2,8 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Navigate, Outlet, ScrollRestoration, type RouteObject } from 'react-router';
 import { getProfile, hasUsers, signOut } from './data/accounts';
 import type { Profile } from './data/types';
-import { AccountsPage } from './pages/AccountsPage';
-import { DashboardPage } from './pages/DashboardPage';
+import { AccountsPage } from './pages/admin/AccountsPage';
+import { AdminNav } from './pages/admin/AdminNav';
+import { IssuesPage } from './pages/admin/IssuesPage';
+import { OverviewPage } from './pages/admin/OverviewPage';
+import { SlipsPage } from './pages/admin/SlipsPage';
+import { StockPage } from './pages/admin/StockPage';
 import { ErrorPage, NotFoundPage } from './pages/MessagePages';
 import { NewSlipPage } from './pages/NewSlipPage';
 import { SetUpPage, SignInPage } from './pages/SignInPages';
@@ -48,6 +52,7 @@ function SignedInLayout({ role }: { role: Profile['role'] }) {
           Sign out
         </button>
       </header>
+      {role === 'admin' && <AdminNav />}
       <main className="edge grid gap-4 py-7">
         <Outlet />
       </main>
@@ -76,12 +81,17 @@ export const routes: RouteObject[] = [
         path: 'admin',
         element: <SignedInLayout role="admin" />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { index: true, element: <OverviewPage /> },
+          { path: 'stock', element: <StockPage /> },
+          { path: 'slips', element: <SlipsPage /> },
+          { path: 'issues', element: <IssuesPage /> },
           { path: 'accounts', element: <AccountsPage /> },
           {
             // Loaded on demand, because checking backup files needs a large library.
             path: 'backup',
-            lazy: async () => ({ Component: (await import('./pages/BackupPage')).BackupPage }),
+            lazy: async () => ({
+              Component: (await import('./pages/admin/BackupPage')).BackupPage,
+            }),
           },
         ],
       },

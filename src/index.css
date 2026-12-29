@@ -16,6 +16,8 @@
   --color-link: light-dark(#0b55c8, #7db0ff);
   --color-bad: light-dark(#b3201a, #ff8d85);
   --color-good: light-dark(#14663a, #7fd6a4);
+  --color-received: light-dark(#0b55c8, #4b8bf5);
+  --color-issued: #d9730d;
   --color-note: light-dark(#fff4c2, #3a3208);
 }
 

@@ -24,8 +24,11 @@ class AppDatabase extends Dexie {
   declare meta: Table<{ key: string; value: string }, string>;
 
   constructor() {
-    // The older app on the same origin uses "mrl-local", so this name must stay different.
-    super('material-received-list');
+    // The older app on the same origin uses "mrl-local", so this name must stay different. The demo
+    // has a database of its own, so sample slips never mix with real ones.
+    super(
+      import.meta.env.MODE === 'demo' ? 'material-received-list-demo' : 'material-received-list',
+    );
     this.version(1).stores({
       sites: 'id, &nameKey',
       users: 'key, siteId',

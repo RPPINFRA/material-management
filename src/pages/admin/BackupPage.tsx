@@ -1,20 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { addBackup, countNewSlips, makeBackup } from '../data/backup';
-import { parseBackup, type Backup } from '../data/backupFormat';
-import { getBackupStatus, markBackedUp } from '../data/backupStatus';
-import { messageOf } from '../data/errors';
-import { countSlips, formatDateTime } from '../lib/format';
-
-function download(name: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
+import { addBackup, countNewSlips, makeBackup } from '../../data/backup';
+import { parseBackup, type Backup } from '../../data/backupFormat';
+import { getBackupStatus, markBackedUp } from '../../data/backupStatus';
+import { messageOf } from '../../data/errors';
+import { download } from '../../lib/download';
+import { countSlips, formatDateTime } from '../../lib/format';
 
 const fileName = (madeAt: string) => `mrl-backup-${madeAt.slice(0, 16).replaceAll(':', '')}.json`;
 
@@ -41,7 +32,7 @@ export function BackupPage() {
     run(async () => {
       const { file, madeAt, slips } = await makeBackup();
       const name = fileName(madeAt);
-      download(name, file);
+      download(name, file, 'application/json');
       await markBackedUp(madeAt);
       return `Saved ${name} with ${countSlips(slips)}. Look for it in your downloads and copy it to another device.`;
     }, 'The backup could not be made. Close the app and open it again.');
@@ -63,10 +54,7 @@ export function BackupPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>Backups</h1>
-        <Link to="/admin">Back to the dashboard</Link>
-      </div>
+      <h1>Backups</h1>
       {result && (
         <p
           role={result.ok ? 'status' : 'alert'}

@@ -33,3 +33,22 @@ export const formatMrlNo = (mrlNo: string) => (/^mrl/i.test(mrlNo) ? mrlNo : `MR
 
 export const countSlips = (count: number) =>
   `${formatQty(count)} ${count === 1 ? 'slip' : 'slips'}`;
+
+const shortMoney = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
+
+/** For chart axes: 1,50,000 rupees as "1.5 lakh". */
+export function formatShortPaise(paise: number): string {
+  const rupees = paise / 100;
+  if (rupees >= 1e7) return `${shortMoney.format(rupees / 1e7)} crore`;
+  if (rupees >= 1e5) return `${shortMoney.format(rupees / 1e5)} lakh`;
+  return shortMoney.format(rupees);
+}
+
+const monthName = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'UTC',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** "2026-12" as "Dec 2026" */
+export const formatMonth = (month: string) => monthName.format(new Date(`${month}-01T00:00:00Z`));

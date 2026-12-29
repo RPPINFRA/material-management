@@ -191,6 +191,9 @@ export async function setIssued(
   });
 }
 
+/** Every change of an issued quantity, for all sites. */
+export const listIssueChanges = () => db.issueLog.toArray();
+
 export const getDraft = async (userKey: string) => (await db.drafts.get(userKey))?.form;
 export const saveDraft = (userKey: string, form: unknown) => db.drafts.put({ userKey, form });
 export const deleteDraft = (userKey: string) => db.drafts.delete(userKey);

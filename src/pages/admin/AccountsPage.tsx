@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
-import { Link } from 'react-router';
-import { Field } from '../components/Field';
+import { Field } from '../../components/Field';
 import {
   addSite,
   addUser,
@@ -9,10 +8,10 @@ import {
   listSites,
   listUsers,
   removeUser,
-} from '../data/accounts';
-import { messageOf, UserError } from '../data/errors';
-import type { Site, User } from '../data/types';
-import { useSession } from '../session';
+} from '../../data/accounts';
+import { messageOf, UserError } from '../../data/errors';
+import type { Site, User } from '../../data/types';
+import { useSession } from '../../session';
 
 const ADMINISTRATOR = 'administrator';
 
@@ -26,10 +25,7 @@ export function AccountsPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>Sites and logins</h1>
-        <Link to="/admin">Back to the dashboard</Link>
-      </div>
+      <h1>Sites and logins</h1>
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section className="grid gap-4">
           <h2>Sites</h2>
