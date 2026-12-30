@@ -6,6 +6,15 @@ interface Draft {
   form: unknown;
 }
 
+export type BackupEvery = 'hour' | 'day' | 'week';
+
+export interface BackupPlan {
+  key: 'backup';
+  folder: FileSystemDirectoryHandle;
+  every: BackupEvery;
+  savedAt: string;
+}
+
 interface MetaValues {
   session: string;
   changedAt: string;
@@ -19,6 +28,7 @@ class AppDatabase extends Dexie {
   declare materials: EntityTable<Material, 'key'>;
   declare issueLog: EntityTable<IssueChange, 'id'>;
   declare drafts: EntityTable<Draft, 'userKey'>;
+  declare folders: EntityTable<BackupPlan, 'key'>;
   declare meta: Table<{ key: string; value: string }, string>;
 
   constructor() {
@@ -34,22 +44,26 @@ class AppDatabase extends Dexie {
       drafts: 'userKey',
       meta: 'key',
     });
-    this.version(2).upgrade(async (transaction) => {
-      await transaction
-        .table<Receipt>('receipts')
-        .toCollection()
-        .modify((receipt) => {
-          receipt.cancelled = false;
-          receipt.history = [];
-        });
-      await transaction
-        .table<Material>('materials')
-        .toCollection()
-        .modify((material) => {
-          material.limits = {};
-          material.limitsAt = '';
-        });
-    });
+    this.version(2)
+      .stores({ folders: 'key' })
+      .upgrade(async (transaction) => {
+        await transaction
+          .table<Receipt>('receipts')
+          .toCollection()
+          .modify((receipt) => {
+            receipt.cancelled = false;
+            receipt.history = [];
+            receipt.invoiceNo = '';
+            receipt.invoiceDate = '';
+          });
+        await transaction
+          .table<Material>('materials')
+          .toCollection()
+          .modify((material) => {
+            material.limits = {};
+            material.limitsAt = '';
+          });
+      });
   }
 }
 

@@ -5,6 +5,7 @@ import type { Profile } from '../data/types';
 import { setTheme, useTheme } from '../theme';
 import { requestTour } from '../tour/progress';
 import { useIsWide } from '../useIsWide';
+import { AutoBackup } from './AutoBackup';
 import { BrandMark, BrandName } from './Brand';
 import {
   AddIcon,
@@ -78,6 +79,7 @@ export function AppShell({ profile }: { profile: Profile }) {
   ];
   return (
     <div className="min-h-dvh">
+      {profile.role === 'admin' && <AutoBackup />}
       <header
         className={`${SHELL} relative z-[45] grid-cols-[1fr_auto] items-center gap-3 pt-[calc(14px+env(safe-area-inset-top))]`}
       >

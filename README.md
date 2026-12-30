@@ -32,7 +32,7 @@ site and a login for it, sign out, and sign in with the site login to enter slip
 npm run demo
 ```
 
-Open the address it prints. It shows three invented sites with 72 slips and a new user, Ravi, whose site has none, and a bar at the bottom
+Open the address it prints. It shows four sample sites with 72 slips and a new user, Ravi, whose site has none, and a bar at the bottom
 switches between the administrator and the site logins. The demo has its own database, so it never
 touches real slips, and it is not part of the published site.
 
@@ -138,6 +138,13 @@ A shared database with real sign-in would be a separate project. `src/data` is t
   the Stock page. The limit counts the stock of all sites together.
 - **Backup files are now format 3**, because of the corrections. Older files can still be added.
   Devices with an older version of the app must update before they can read the new files.
+- **A subsite is part of the site's name**, such as `BHEL (Varanasi)`. Sites with the same name before
+  the brackets are shown and filtered as one, and each keeps its own login and MRL numbers.
+- **Amounts include GST** everywhere except where material and GST are listed apart, so that the
+  Overview, the Stock page and the Excel report agree.
+- **Automatic backups** use the browser's folder access, which Chrome and Edge offer on computers.
+  They run while an administrator has the app open, and only when something has changed. Other
+  browsers can save a backup by hand.
 - **The tour** opens by itself the first time an added site login signs in on a device, because these
   are the people who enter slips. An administrator can open their own tour from the profile menu. It
   uses its own sample figures and never writes to the slips.

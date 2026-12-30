@@ -223,6 +223,13 @@ const SLIP_COLUMNS: Column<Line>[] = [
     kind: 'date',
     read: (line) => dateSerial(line.receipt.billDate),
   },
+  { title: 'Invoice number', width: 16, read: (line) => line.receipt.invoiceNo },
+  {
+    title: 'Invoice date',
+    width: 13,
+    kind: 'date',
+    read: (line) => dateSerial(line.receipt.invoiceDate),
+  },
   { title: 'PO number', width: 14, read: (line) => line.receipt.poNo },
   { title: 'PO date', width: 13, kind: 'date', read: (line) => dateSerial(line.receipt.poDate) },
   { title: 'Supplier GST number', width: 21, read: (line) => line.receipt.supplierGst },
@@ -413,11 +420,11 @@ function summarySheet(
   add([], 10);
 
   const cards = [
-    ['Material received', totals.value, BLUE, WHITE],
+    ['Material received', totals.total, BLUE, WHITE],
     ['Issued', totals.issuedValue, YELLOW, '3A2300'],
     ['Still in stock', totals.stockValue, GREEN, WHITE],
-    ['GST', totals.gst, 'E2E8F0', SLATE],
-    ['Total bill with GST', totals.total, SLATE, WHITE],
+    ['Material before GST', totals.value, 'E2E8F0', SLATE],
+    ['GST', totals.gst, SLATE, WHITE],
   ] as const;
   add(
     cards.map(([label, , fill, color]) => ({ value: label, style: { fill, color, indent: 1 } })),
@@ -487,11 +494,11 @@ function summarySheet(
     read: (group) => group.totals.slips,
   };
   table<Group>(
-    'Sites, without GST',
+    'Sites',
     [
       name('Site'),
       slips,
-      money('Received ₹', (group) => group.totals.value),
+      money('Received ₹', (group) => group.totals.total),
       money('Issued ₹', (group) => group.totals.issuedValue),
       money('In stock ₹', (group) => group.totals.stockValue),
     ],
@@ -510,7 +517,7 @@ function summarySheet(
   );
   const months = sumByMonth(lines, changes);
   const [first, last] = table(
-    'Value by month, without GST',
+    'Value by month',
     [
       {
         title: 'Month',
@@ -533,7 +540,7 @@ function summarySheet(
     isPortrait: true,
     logo,
     chart: {
-      title: 'Value by month, without GST',
+      title: 'Value by month',
       from: [1, chartTop],
       to: [6, chartTop + CHART_ROWS],
       labels: { at: `B${first}:B${last}`, values: months.map(({ month }) => formatMonth(month)) },

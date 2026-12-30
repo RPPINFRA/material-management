@@ -5,7 +5,12 @@ import { hashPassword } from '../lib/password';
 import { createSampleData } from './sampleData';
 
 const DEMO_PASSWORD = 'demo-only';
-const NEW_SITE: Site = { id: 'site-new', name: 'Lake Side', nameKey: 'lake side', place: 'Salem' };
+const NEW_SITE: Site = {
+  id: 'site-new',
+  name: 'NWS (Phase 2)',
+  nameKey: 'nws (phase 2)',
+  place: '',
+};
 
 export async function fillWithSampleData(): Promise<void> {
   const sample = createSampleData(new Date());

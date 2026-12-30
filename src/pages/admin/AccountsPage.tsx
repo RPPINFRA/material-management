@@ -13,9 +13,11 @@ import {
 } from '../../data/accounts';
 import { messageOf, UserError } from '../../data/errors';
 import type { Site, User } from '../../data/types';
+import { groupByMainSite, joinSiteName } from '../../lib/siteName';
 import { useSession } from '../../session';
 
 const ADMINISTRATOR = 'administrator';
+const TOUR_TARGETS: Record<string, string> = { 'Add site': 'add-site', 'Add login': 'add-login' };
 
 export function AccountsPage() {
   const data = useLiveQuery(async () => {
@@ -36,7 +38,7 @@ export function AccountsPage() {
             legend="Add a site"
             action="Add site"
             onSubmit={async (text) => {
-              const site = await addSite(text('name'), text('place'));
+              const site = await addSite(joinSiteName(text('name'), text('sub')), text('place'));
               return `${site.name} added. Now add a login for it.`;
             }}
           >
@@ -47,8 +49,15 @@ export function AccountsPage() {
                   name="name"
                   required
                   maxLength={60}
+                  list="main-sites"
                   error={errorFor('name')}
                 />
+                <datalist id="main-sites">
+                  {groupByMainSite(sites).map(({ main }) => (
+                    <option key={main} value={main} />
+                  ))}
+                </datalist>
+                <Field label="Subsite, if the site has several" name="sub" maxLength={60} />
                 <Field label="Place" name="place" maxLength={200} />
               </>
             )}
@@ -148,7 +157,7 @@ function AccountForm({ legend, action, onSubmit, children }: AccountFormProps) {
 
   return (
     <form
-      {...(action === 'Add site' && { 'data-tour': 'add-site' })}
+      {...(TOUR_TARGETS[action] && { 'data-tour': TOUR_TARGETS[action] })}
       onSubmit={(event) => void submit(event)}
     >
       <fieldset
@@ -184,12 +193,24 @@ function SiteList({ sites }: { sites: Site[] }) {
           </tr>
         </thead>
         <tbody>
-          {sites.map((site) => (
-            <tr key={site.id}>
-              <td className="font-medium">{site.name}</td>
-              <td>{site.place}</td>
-            </tr>
-          ))}
+          {groupByMainSite(sites).flatMap(({ main, sites: group }) => [
+            ...(group.length > 1
+              ? [
+                  <tr key={main}>
+                    <td className="font-semibold">{main}</td>
+                    <td className="text-neutral-500">{group.length} subsites</td>
+                  </tr>,
+                ]
+              : []),
+            ...group.map(({ site, sub }) => (
+              <tr key={site.id}>
+                <td className={group.length > 1 ? 'pl-7!' : 'font-semibold'}>
+                  {group.length > 1 ? sub || 'Main site' : site.name}
+                </td>
+                <td>{site.place}</td>
+              </tr>
+            )),
+          ])}
         </tbody>
       </table>
     </div>

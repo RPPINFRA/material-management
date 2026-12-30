@@ -13,6 +13,8 @@ export type SlipForm = Record<
   | 'place'
   | 'billNo'
   | 'billDate'
+  | 'invoiceNo'
+  | 'invoiceDate'
   | 'poNo'
   | 'poDate'
   | 'supplier'
@@ -42,6 +44,8 @@ export const emptySlip = (place: string): SlipForm => ({
   place,
   billNo: '',
   billDate: '',
+  invoiceNo: '',
+  invoiceDate: '',
   poNo: '',
   poDate: '',
   supplier: '',
@@ -58,6 +62,8 @@ export const toSlipForm = (receipt: Receipt): SlipForm => ({
   place: receipt.place,
   billNo: receipt.billNo,
   billDate: receipt.billDate,
+  invoiceNo: receipt.invoiceNo,
+  invoiceDate: receipt.invoiceDate,
   poNo: receipt.poNo,
   poDate: receipt.poDate,
   supplier: receipt.supplier,
@@ -85,6 +91,7 @@ const toNumber = (text: string) => (text.trim() === '' ? NaN : Number(text));
 export const toNewReceipt = (form: SlipForm): NewReceipt => ({
   ...form,
   billNo: form.billNo.trim(),
+  invoiceNo: form.invoiceNo.trim(),
   poNo: form.poNo.trim(),
   supplier: form.supplier.trim(),
   supplierGst: cleanGstNo(form.supplierGst),

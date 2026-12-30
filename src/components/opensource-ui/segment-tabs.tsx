@@ -4,7 +4,7 @@ import { cn } from './cn';
 
 interface SegmentTabsProps<T extends string> {
   label: string;
-  options: { value: T; count: number }[];
+  options: { value: T; count?: number }[];
   value: T;
   onChange: (value: T) => void;
 }
@@ -43,7 +43,9 @@ export function SegmentTabs<T extends string>({
               />
             )}
             <span className="relative">{option.value}</span>
-            <span className="relative figures text-fine text-neutral-500">{option.count}</span>
+            {option.count !== undefined && (
+              <span className="relative figures text-fine text-neutral-500">{option.count}</span>
+            )}
           </button>
         );
       })}

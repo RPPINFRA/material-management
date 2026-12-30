@@ -53,17 +53,19 @@ it('shows the tour to an added user once, and to an administrator only on reques
   fireEvent.change(await screen.findByRole('slider', { name: /^Pipes you counted/ }), {
     target: { value: '90' },
   });
-  expect(await screen.findByText(/^10 missing, worth ₹14,500/)).toBeInTheDocument();
+  expect(await screen.findByText(/^10 missing, worth ₹17,110/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Skip' }));
   await waitFor(() => expect(tour).not.toBeInTheDocument());
   expect([hasSeen('story', 'north'), hasSeen('guide', 'north')]).toEqual([true, true]);
   expect(hasSeen('story', 'ravi')).toBe(false);
 
   await signInAsAdmin();
-  await screen.findByRole('heading', { name: 'Three steps to the first slip' });
+  await screen.findByRole('heading', { name: 'Your first site is three steps away' });
   expect(screen.queryByRole('dialog', { name: 'App tour' })).not.toBeInTheDocument();
   act(() => requestTour());
-  expect(await screen.findByRole('dialog', { name: 'App tour' })).toHaveTextContent('All sites');
+  expect(await screen.findByRole('dialog', { name: 'App tour' })).toHaveTextContent(
+    'your whole company on one wall',
+  );
   act(() => markSeen('office', 'story', 'guide'));
 });
 
@@ -139,7 +141,7 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
     await user.type(input, text);
   };
   await screen.findByRole('heading', { name: 'Add received material' });
-  await type('MRL number, type the first one', 'MRL/001');
+  await type('MRL number', 'MRL/001');
   await type('Bill number', 'B7');
   await type('Purchase order number', 'P7');
   await type('Supplier name', 'Pipe Traders');
@@ -159,6 +161,8 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
   await type('Custom GST %', '5.5');
   expect(screen.getByText('TOTAL ₹').parentElement).toHaveTextContent('2,235.00');
   await type('Bill date', '5 jan 2026');
+  await type('Invoice number', 'INV 9');
+  await type('Invoice date', '6.1.26');
   await type('Purchase order date', '31.02.2026');
   await user.tab();
   expect(await screen.findByRole('alert')).toHaveTextContent('Type a date like 29.12.2026.');
@@ -179,6 +183,8 @@ it('saves a slip with two materials, points at mistakes and keeps a draft', asyn
   expect(await db.drafts.count()).toBe(0);
   expect((await db.receipts.toArray())[0]).toMatchObject({
     billDate: '2026-01-05',
+    invoiceNo: 'INV 9',
+    invoiceDate: '2026-01-06',
     poDate: '2026-02-01',
     items: [
       { unit: 'mts', gst: 18 },
@@ -323,9 +329,9 @@ it('adds a backup file after showing what is in it', async () => {
     type: 'application/json',
   });
   await user.upload(await screen.findByLabelText('Backup file', { selector: 'input' }), file);
-  await screen.findByText(/2 slips will be new on this device/);
+  await screen.findByText(/2 slips will be new here/);
   expect(await db.receipts.count()).toBe(0);
-  await user.click(screen.getByRole('button', { name: 'Add to this device' }));
+  await user.click(screen.getByRole('button', { name: 'Restore these slips' }));
   await screen.findByText(/Added 2 slips/);
   expect(await db.receipts.count()).toBe(2);
 });

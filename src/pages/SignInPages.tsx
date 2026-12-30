@@ -79,13 +79,6 @@ function EntrancePage(props: EntrancePageProps) {
           </button>
         </form>
         <InstallButton />
-        <p className="text-xs text-neutral-500">
-          College project demo. Interface built with{' '}
-          <a className="link" href="https://opensourceui.in" rel="noreferrer">
-            OpenSourceUI
-          </a>
-          .
-        </p>
       </main>
       <PrintingSlip />
     </div>
@@ -98,7 +91,7 @@ export function SignInPage() {
   return (
     <EntrancePage
       title="Sign in"
-      intro="Slips and stock for every site, with or without internet."
+      intro="Slips and stock for every site"
       action="Sign in"
       busyAction="Signing in…"
       passwordAutoComplete="current-password"
@@ -113,7 +106,7 @@ export function SetUpPage() {
   return (
     <EntrancePage
       title="Set up this device"
-      intro="Create the administrator login. You can then add sites and their logins, or add a backup file from another device. Keep the password safe, because it cannot be recovered."
+      intro="Create the administrator login. You can then add your sites and a login for each one. Keep the password safe, because it cannot be recovered."
       action="Create administrator"
       busyAction="Creating…"
       passwordAutoComplete="new-password"

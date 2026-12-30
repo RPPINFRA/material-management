@@ -196,12 +196,7 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
           </legend>
           <div className={`${FIELDS} clear-both`}>
             <div data-tour="mrl">
-              <Field
-                label={suggested || original ? 'MRL number' : 'MRL number, type the first one'}
-                required
-                maxLength={40}
-                {...slipField('mrlNo')}
-              />
+              <Field label="MRL number" required maxLength={40} {...slipField('mrlNo')} />
             </div>
             <Field label="Received date" type="date" required {...slipField('receivedDate')} />
             <Field label="Place" maxLength={200} {...slipField('place')} />
@@ -209,6 +204,8 @@ export function SlipEditor({ profile, start, suggested, original }: SlipEditorPr
               <Field label="Bill number" required maxLength={60} {...slipField('billNo')} />
             </div>
             <Field label="Bill date" type="date" {...slipField('billDate')} />
+            <Field label="Invoice number" maxLength={60} {...slipField('invoiceNo')} />
+            <Field label="Invoice date" type="date" {...slipField('invoiceDate')} />
             <Field label="Purchase order number" required maxLength={60} {...slipField('poNo')} />
             <Field label="Purchase order date" type="date" {...slipField('poDate')} />
             <Field label="Supplier name" required maxLength={200} {...slipField('supplier')} />

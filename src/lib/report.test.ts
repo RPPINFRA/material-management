@@ -11,6 +11,7 @@ import {
   sumByMaterial,
   sumByMonth,
   sumBySupplier,
+  sumLines,
   toCancelledLines,
   toLines,
 } from './report';
@@ -150,4 +151,18 @@ it('calls a material low by its own limit, counted over all sites', () => {
   expect(statusWith({}).sort()).toEqual(['Rod Low', 'Valve Low']);
   expect(statusWith({ nos: 11 }).sort()).toEqual(['Rod Low', 'Valve In stock']);
   expect(statusWith({ nos: 12 }).sort()).toEqual(['Rod Low', 'Valve Low']);
+});
+
+it('counts GST in what is received, issued and left, to the paisa', () => {
+  const lines = toLines(
+    [
+      slip('1', 'North', {}, { gst: 18, rate: 33.33, received: 7, issued: 3 }),
+      slip('2', 'North', { registered: false }, { gst: 18, rate: 10, received: 5, issued: 5 }),
+    ],
+    sites,
+  );
+  const { total, issuedValue, stockValue, slips, slipsWithoutGst } = sumLines(lines);
+  expect(total).toBe(27_531 + 5_000);
+  expect(issuedValue + stockValue).toBe(total);
+  expect([slips, slipsWithoutGst]).toEqual([2, 1]);
 });

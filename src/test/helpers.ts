@@ -31,6 +31,8 @@ export const newReceipt = (changes: Partial<NewReceipt> = {}): NewReceipt => ({
   place: '',
   billNo: `B${++bills}`,
   billDate: '',
+  invoiceNo: '',
+  invoiceDate: '',
   poNo: 'P1',
   poDate: '',
   supplier: 'Pipe Traders',

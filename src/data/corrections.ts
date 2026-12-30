@@ -14,6 +14,8 @@ const SLIP_FIELDS = [
   ['place', 'Place', plain],
   ['billNo', 'Bill number', plain],
   ['billDate', 'Bill date', formatDate],
+  ['invoiceNo', 'Invoice number', plain],
+  ['invoiceDate', 'Invoice date', formatDate],
   ['poNo', 'Purchase order number', plain],
   ['poDate', 'Purchase order date', formatDate],
   ['supplier', 'Supplier name', plain],

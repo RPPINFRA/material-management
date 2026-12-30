@@ -27,23 +27,29 @@ export const toCancelledLines = (receipts: Receipt[], sites: Site[]) =>
     sites,
   );
 
+function worthInPaise(receipt: Receipt, item: Item, quantity: number): number {
+  const value = valueInPaise(quantity, item.rate);
+  return value + (receipt.registered ? gstInPaise(value, item.gst) : 0);
+}
+
 function linesOf(receipts: Receipt[], sites: Site[]): Line[] {
   const siteNames = new Map(sites.map((site) => [site.id, site.name]));
   return receipts.flatMap((receipt) =>
     receipt.items.map((item) => {
       const stock = roundQty(item.received - item.issued);
       const value = valueInPaise(item.received, item.rate);
-      const gst = receipt.registered ? gstInPaise(value, item.gst) : 0;
+      const total = worthInPaise(receipt, item, item.received);
+      const issuedValue = worthInPaise(receipt, item, item.issued);
       return {
         receipt,
         item,
         siteName: siteNames.get(receipt.siteId) ?? '',
         stock,
         value,
-        gst,
-        total: value + gst,
-        issuedValue: valueInPaise(item.issued, item.rate),
-        stockValue: valueInPaise(stock, item.rate),
+        gst: total - value,
+        total,
+        issuedValue,
+        stockValue: total - issuedValue,
       };
     }),
   );
@@ -71,6 +77,7 @@ export function filterLines(lines: Line[], { words, siteIds, from, to }: Filter)
       siteName,
       receipt.poNo,
       receipt.billNo,
+      receipt.invoiceNo,
       receipt.supplier,
       receipt.supplierGst,
       item.material,
@@ -93,7 +100,12 @@ export function sumLines(lines: Line[]) {
     totals.issuedValue += line.issuedValue;
     totals.stockValue += line.stockValue;
   }
-  return { ...totals, slips: new Set(lines.map((line) => line.receipt.id)).size };
+  const countSlips = (some: Line[]) => new Set(some.map(({ receipt }) => receipt.id)).size;
+  return {
+    ...totals,
+    slips: countSlips(lines),
+    slipsWithoutGst: countSlips(lines.filter(({ receipt }) => !receipt.registered)),
+  };
 }
 
 export function sumBySite(lines: Line[]) {
@@ -146,7 +158,7 @@ export function findShortages(lines: Line[]) {
     .filter(({ item }) => item.received < item.billQty)
     .map((line) => {
       const missing = roundQty(line.item.billQty - line.item.received);
-      return { line, missing, value: valueInPaise(missing, line.item.rate) };
+      return { line, missing, value: worthInPaise(line.receipt, line.item, missing) };
     })
     .sort((a, b) => b.value - a.value);
 }
@@ -175,10 +187,11 @@ export function sumByMonth(lines: Line[], changes: IssueChange[]) {
     months.set(month, totals);
     return totals;
   };
-  for (const { receipt, value } of lines) at(receipt.receivedDate.slice(0, 7)).received += value;
+  for (const { receipt, total } of lines) at(receipt.receivedDate.slice(0, 7)).received += total;
   for (const { change, line } of joinChanges(lines, changes)) {
     at(today(new Date(change.at)).slice(0, 7)).issued +=
-      valueInPaise(change.newQty, line.item.rate) - valueInPaise(change.oldQty, line.item.rate);
+      worthInPaise(line.receipt, line.item, change.newQty) -
+      worthInPaise(line.receipt, line.item, change.oldQty);
   }
   const used = [...months.keys()].sort();
   const last = used.at(-1);

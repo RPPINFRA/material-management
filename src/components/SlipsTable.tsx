@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Fragment, useCallback, useState, type ReactNode } from 'react';
-import { formatDate, formatMrlNo, formatPaise, formatQty } from '../lib/format';
+import { formatDate, formatMrlNo, formatPaise, formatQty, formatRate } from '../lib/format';
 import { sumLines, type Line, type Slip } from '../lib/report';
 import { Card } from './Card';
 import { ChevronIcon } from './icons';
@@ -151,7 +151,7 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued, actions }: Sl
           </button>
         </td>
         <td>
-          <span className="block figures text-xs font-medium">{name}</span>
+          <span className="block figures text-sm font-semibold">{name}</span>
           <span className="block text-xs text-neutral-500">{formatDate(receipt.receivedDate)}</span>
         </td>
         <td className="font-medium whitespace-normal! max-md:hidden">{receipt.supplier}</td>
@@ -166,7 +166,7 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued, actions }: Sl
       </tr>
       <AnimatePresence initial={false}>
         {isOpen && (
-          <tr className="bg-neutral-50/60">
+          <tr className="bg-neutral-100/80">
             <td colSpan={showSite ? 6 : 5} className="p-0! whitespace-normal!">
               <motion.div
                 initial={isStill ? false : { height: 0, opacity: 0 }}
@@ -175,14 +175,16 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued, actions }: Sl
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="grid gap-6 px-3 py-4 md:grid-cols-[1fr_auto] md:px-4">
+                <div className="grid gap-6 px-3 py-4 px-3 lg:grid-cols-[minmax(0,1fr)_auto] md:px-5">
                   <div className="grid min-w-0 content-start gap-5">
                     <SlipLines lines={slip.lines} renderIssued={renderIssued} />
                     <SlipFacts slip={slip} />
                     <SlipHistory history={receipt.history} />
-                    <div className="flex flex-wrap items-center gap-2">{actions}</div>
+                    <div className="slip-actions flex flex-wrap items-center gap-2.5">
+                      {actions}
+                    </div>
                   </div>
-                  <SlipReceipt slip={slip} className="mx-auto w-72" />
+                  <SlipReceipt slip={slip} className="mx-auto w-80" />
                 </div>
               </motion.div>
             </td>
@@ -193,14 +195,18 @@ function SlipRow({ slip, showSite, isOpen, onToggle, renderIssued, actions }: Sl
   );
 }
 
+const dated = (number: string, date: string) =>
+  [number, date && formatDate(date)].filter(Boolean).join(', dated ');
+
 function SlipFacts({ slip: { receipt, lines } }: { slip: Slip }) {
   const facts = [
+    ['Bill', dated(receipt.billNo, receipt.billDate)],
+    ['Invoice', dated(receipt.invoiceNo, receipt.invoiceDate)],
+    ['Purchase order', dated(receipt.poNo, receipt.poDate)],
+    ['Supplier GST number', receipt.registered ? receipt.supplierGst : 'Not registered for GST'],
     ['Place', receipt.place],
     ['Transport', receipt.transport],
     ['Unloading site', receipt.unloading],
-    ['Bill date', formatDate(receipt.billDate)],
-    ['Purchase order date', formatDate(receipt.poDate)],
-    ['Supplier GST number', receipt.supplierGst],
     ...lines.flatMap(({ item }) => {
       const suffix = lines.length > 1 ? `, ${item.material}` : '';
       return [
@@ -210,56 +216,61 @@ function SlipFacts({ slip: { receipt, lines } }: { slip: Slip }) {
     }),
   ].filter(([, value]) => value);
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-1 text-xs xl:grid-cols-3">
+    <dl className="slip-panel grid gap-x-10 px-5 py-2 xl:grid-cols-2">
       {facts.map(([label, value]) => (
-        <div key={label} className="min-w-0">
-          <dt className="text-neutral-500">{label}</dt>
-          <dd className="mt-0.5 font-medium break-words">{value}</dd>
+        <div
+          key={label}
+          className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-4 border-b border-neutral-200 py-2.5 text-[0.95rem] last:border-0"
+        >
+          <dt className="text-neutral-600">{label}</dt>
+          <dd className="font-semibold break-words text-neutral-950">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function SlipLines({
-  lines,
-  renderIssued,
-}: {
+interface SlipLinesProps {
   lines: Line[];
   renderIssued: ((line: Line) => ReactNode) | undefined;
-}) {
+}
+
+function SlipLines({ lines, renderIssued }: SlipLinesProps) {
   return (
-    <ul className="grid content-start gap-2">
+    <ul className="grid content-start gap-3">
       {lines.map((line) => {
-        const { item, stock } = line;
+        const { item, stock, total } = line;
         const missing = item.billQty - item.received;
+        const figures: [string, ReactNode][] = [
+          ['Billed', formatQty(item.billQty)],
+          ['Received', formatQty(item.received)],
+          ['Issued', renderIssued ? renderIssued(line) : formatQty(item.issued)],
+          ['Stock', formatQty(stock)],
+          ['Rate ₹', formatRate(item.rate)],
+          ['Total ₹', formatPaise(total)],
+        ];
         return (
-          <li key={item.id} className="rounded-[12px] bg-white p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-body font-medium">{item.material}</span>
+          <li key={item.id} className="slip-panel p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <span className="text-lg font-semibold tracking-tight text-neutral-950">
+                {item.material}{' '}
+                <span className="text-base font-normal text-neutral-600">in {item.unit}</span>
+              </span>
               {missing > 0 && (
-                <span className="flag text-xs font-semibold">
-                  {formatQty(missing)} {item.unit} less than billed
+                <span className="rounded-full bg-alarm px-3 py-1 text-sm font-semibold text-[#fff]">
+                  {formatQty(missing)} {item.unit} short
                 </span>
               )}
             </div>
-            <dl className="mt-3 grid grid-cols-3 gap-3 text-xs">
-              <div>
-                <dt className="text-neutral-500">Received</dt>
-                <dd className="mt-1 figures text-body">
-                  {formatQty(item.received)} {item.unit}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-neutral-500">Issued</dt>
-                <dd className="mt-1 figures text-body">
-                  {renderIssued ? renderIssued(line) : formatQty(item.issued)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-neutral-500">Stock</dt>
-                <dd className="mt-1 figures text-body font-semibold">{formatQty(stock)}</dd>
-              </div>
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 2xl:grid-cols-6">
+              {figures.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-sm text-neutral-600">{label}</dt>
+                  <dd className="mt-1 text-lg leading-tight font-semibold text-neutral-950 tabular-nums">
+                    {value}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </li>
         );

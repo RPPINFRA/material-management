@@ -43,18 +43,20 @@ export function ThermalReceiptCard({
       >
         <TornEdge side="top" />
         <div className="text-center">
-          <p className="text-body font-bold tracking-[0.14em] uppercase">{title}</p>
-          {subtitle && <p className="mt-1 text-xs leading-snug text-neutral-600">{subtitle}</p>}
-          {meta && <p className="mt-2 text-fine text-neutral-500">{meta}</p>}
+          <p className="text-base leading-snug font-bold tracking-[0.08em] uppercase">{title}</p>
+          {subtitle && (
+            <p className="mt-1 text-sm leading-snug font-medium text-neutral-800">{subtitle}</p>
+          )}
+          {meta && <p className="mt-1.5 text-xs text-neutral-600">{meta}</p>}
         </div>
         <Divider />
-        <div className="space-y-2 text-xs">
+        <div className="space-y-2.5 text-sm font-medium">
           {items.map((item) => (
             <div key={item.key} className="flex justify-between gap-3">
               <span className="min-w-0">
                 <span className="block break-words">{item.name}</span>
                 {item.detail && (
-                  <span className="block text-fine text-neutral-500">{item.detail}</span>
+                  <span className="block text-xs font-normal text-neutral-600">{item.detail}</span>
                 )}
               </span>
               <span className="shrink-0 tabular-nums">{item.price}</span>
@@ -62,13 +64,13 @@ export function ThermalReceiptCard({
           ))}
         </div>
         <Divider />
-        <dl className="space-y-1 text-xs">
+        <dl className="space-y-1.5 text-sm">
           {totals.map(({ label, value, isStrong }) => (
             <div
               key={label}
               className={cn(
                 'flex justify-between gap-3',
-                isStrong ? 'pt-1.5 text-sm font-bold' : 'text-neutral-600',
+                isStrong ? 'pt-2 text-lg font-bold' : 'text-neutral-700',
               )}
             >
               <dt>{label}</dt>
@@ -77,7 +79,7 @@ export function ThermalReceiptCard({
           ))}
         </dl>
         {footer && (
-          <p className="mt-5 text-center text-fine leading-snug text-neutral-500">{footer}</p>
+          <p className="mt-5 text-center text-xs leading-snug text-neutral-600">{footer}</p>
         )}
         <TornEdge side="bottom" />
       </div>
@@ -86,7 +88,7 @@ export function ThermalReceiptCard({
 }
 
 function Divider() {
-  return <div className="my-4 border-t border-dashed border-neutral-300" />;
+  return <div className="my-4 border-t border-dashed border-neutral-400" />;
 }
 
 function TornEdge({ side }: { side: 'top' | 'bottom' }) {

@@ -44,6 +44,8 @@ const currentFormat = z.object({
       place: text,
       billNo: filled,
       billDate: optionalDate,
+      invoiceNo: text.default(''),
+      invoiceDate: optionalDate.default(''),
       poNo: filled,
       poDate: optionalDate,
       supplier: filled,

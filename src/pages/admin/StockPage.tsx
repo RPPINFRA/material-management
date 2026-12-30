@@ -61,7 +61,7 @@ function StockTable({ lines, allLines, materials: known }: ReportData) {
       note={
         <>
           {formatQty(materials.length)} materials, stock worth{' '}
-          <span className="figures text-neutral-700">₹{formatPaise(value)}</span> without GST
+          <span className="figures text-neutral-700">₹{formatPaise(value)}</span>
         </>
       }
       action={

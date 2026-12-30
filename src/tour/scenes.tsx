@@ -9,7 +9,7 @@ import {
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { SiteIcon, SlipIcon, StockIcon, SupplierIcon } from '../components/icons';
 import { ThermalReceiptCard } from '../components/opensource-ui/thermal-receipt-card';
-import { formatPaise, formatWholeRupees } from '../lib/format';
+import { formatPaise } from '../lib/format';
 import { gstInPaise, valueInPaise } from '../lib/money';
 
 export const BILLED = 100;
@@ -120,7 +120,7 @@ export function Delivery({ received }: { received: number }) {
             className="max-w-none"
             title="MRL/001/26-27"
             subtitle="Sample Pipe Traders"
-            meta="North Yard"
+            meta="BHEL (Varanasi)"
             items={[
               {
                 key: 'pipe',
@@ -212,117 +212,88 @@ export function Yard({ received, issued }: { received: number; issued: number })
   );
 }
 
-export const TOUR_SITES = [
-  { id: 'north', name: 'North Yard', slips: 23, value: 28_40_218_00, x: -34, rotate: -13 },
-  { id: 'pump', name: 'Pump House', slips: 24, value: 29_86_918_00, x: 0, rotate: 2 },
-  { id: 'river', name: 'River Bridge', slips: 24, value: 29_78_490_00, x: 34, rotate: 13 },
-];
-
-export function AllSites({ chosen }: { chosen: string[] }) {
-  const sites = TOUR_SITES.filter(({ id }) => chosen.includes(id));
-  const value = useCountUp(sites.reduce((sum, site) => sum + site.value, 0));
-  const gst = gstInPaise(Math.round(value), GST);
-  return (
-    <div className="tour-fit relative w-64 pt-20 sm:w-72 sm:pt-28">
-      <AnimatePresence>
-        {TOUR_SITES.filter(({ id }) => chosen.includes(id)).map((site) => (
-          <motion.div
-            key={site.id}
-            aria-hidden="true"
-            className="absolute inset-x-6 top-0 h-56 rounded-md bg-[#faf8f2] p-4 text-center text-[#2a2a2a] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.5)]"
-            style={{ transformOrigin: '50% 130%' }}
-            initial={{ y: 260, rotate: 0, opacity: 0 }}
-            animate={{ y: 0, x: `${site.x}%`, rotate: site.rotate, opacity: 1 }}
-            exit={{ y: 260, rotate: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 170, damping: 20 }}
-          >
-            <span className="block text-sm font-bold">{site.name}</span>
-            <span className="block text-xs text-[#6b6b6b]">{site.slips} slips</span>
-          </motion.div>
-        ))}
-      </AnimatePresence>
-      <ThermalReceiptCard
-        className="relative"
-        title="Total bill"
-        subtitle="RPP Infra Projects Limited"
-        items={TOUR_SITES.map((site) => ({
-          key: site.id,
-          name: site.name,
-          price: chosen.includes(site.id) ? formatWholeRupees(site.value) : '0',
-        }))}
-        totals={[
-          { label: 'Material', value: formatWholeRupees(value) },
-          { label: 'GST', value: formatWholeRupees(gst) },
-          { label: 'TOTAL ₹', value: formatWholeRupees(value + gst), isStrong: true },
-        ]}
-      />
-    </div>
-  );
-}
-
 interface Finding {
   query: string;
   results: { title: string; note: string; icon: ReactNode }[];
 }
 
-export const FINDINGS: [Finding, ...Finding[]] = [
+const FINDINGS: [Finding, ...Finding[]] = [
   {
     query: 'cement',
     results: [
       { title: 'Cement OPC 53', note: '4 MT in stock', icon: <StockIcon /> },
-      { title: 'Example Cement Agency', note: '1 slip', icon: <SupplierIcon /> },
-      { title: 'MRL/008/26-27', note: 'North Yard, 06.07.2026', icon: <SlipIcon /> },
+      { title: 'Example Cement Agency', note: '3 slips', icon: <SupplierIcon /> },
+      { title: 'MRL/008/26-27', note: 'NWS, 06.07.2026', icon: <SlipIcon /> },
     ],
   },
   {
-    query: 'bridge',
+    query: 'bhel',
     results: [
-      { title: 'River Bridge', note: 'Erode', icon: <SiteIcon /> },
-      { title: 'MRL/024/26-27', note: 'River Bridge, 25.12.2026', icon: <SlipIcon /> },
-      { title: 'MRL/023/26-27', note: 'River Bridge, 14.12.2026', icon: <SlipIcon /> },
+      { title: 'BHEL (Varanasi)', note: '18 slips', icon: <SiteIcon /> },
+      { title: 'BHEL (Kodarma)', note: '18 slips', icon: <SiteIcon /> },
+      { title: 'MRL/018/26-27', note: 'BHEL (Varanasi)', icon: <SlipIcon /> },
     ],
   },
   {
-    query: 'bill 2047',
+    query: 'invoice 4147',
     results: [
-      { title: 'MRL/024/26-27', note: 'Test Hardware Stores', icon: <SlipIcon /> },
-      { title: 'Binding wire', note: '69 Kg on this bill', icon: <StockIcon /> },
+      { title: 'MRL/012/26-27', note: 'Demo Pipes and Fittings', icon: <SlipIcon /> },
+      { title: 'GI Pipe 25 mm', note: '76 mts on this invoice', icon: <StockIcon /> },
     ],
   },
 ];
+const TYPE_MS = 80;
+const ERASE_MS = 32;
+const HOLD_MS = 2300;
 
-export function Finder({ finding }: { finding: Finding }) {
+export function Finder() {
   const isStill = Boolean(useReducedMotion());
-  const [typed, setTyped] = useState(isStill ? finding.query.length : 0);
-  const isDone = typed >= finding.query.length;
+  const [state, setState] = useState({ index: 0, typed: 0, isErasing: false });
+  const finding = FINDINGS[state.index % FINDINGS.length] ?? FINDINGS[0];
+  const typed = isStill ? finding.query.length : state.typed;
+  const isDone = typed >= finding.query.length && !state.isErasing;
+
   useEffect(() => {
-    if (isDone) return;
-    const timer = setTimeout(() => setTyped(typed + 1), typed === 0 ? 420 : 75);
+    const { index, isErasing } = state;
+    const next = () => {
+      if (isStill || (isErasing && typed === 0)) {
+        return setState({ index: index + 1, typed: 0, isErasing: false });
+      }
+      if (isErasing) return setState({ index, typed: typed - 1, isErasing });
+      return setState(
+        isDone ? { index, typed, isErasing: true } : { index, typed: typed + 1, isErasing },
+      );
+    };
+    const wait = isDone ? HOLD_MS : isErasing ? ERASE_MS : typed === 0 ? 420 : TYPE_MS;
+    const timer = setTimeout(next, wait);
     return () => clearTimeout(timer);
-  }, [typed, isDone]);
+  }, [isDone, isStill, state, typed]);
+
   return (
     <div className="grid w-full max-w-md gap-3 text-neutral-900">
-      <div className="flex h-14 items-center rounded-full bg-white px-6 text-lg shadow-[0_30px_60px_-24px_rgba(0,20,60,0.6)]">
+      <div className="flex h-16 items-center rounded-full bg-white px-7 text-xl shadow-[0_30px_60px_-24px_rgba(0,20,60,0.6)]">
         {finding.query.slice(0, typed)}
         <span className="tour-caret" />
       </div>
-      <div className="min-h-56">
-        <AnimatePresence>
+      <div className="min-h-60">
+        <AnimatePresence mode="wait">
           {isDone && (
             <motion.ul
+              key={finding.query}
               initial={isStill ? false : { opacity: 0, y: -14, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
               transition={SPRING}
               className="grid gap-1 rounded-[26px] bg-white p-2.5 shadow-[0_40px_80px_-30px_rgba(0,20,60,0.65)]"
             >
               {finding.results.map(({ title, note, icon }, index) => (
                 <li
                   key={title}
-                  className={`flex items-center gap-3 rounded-[16px] px-4 py-3.5 ${index === 0 ? 'bg-neutral-100' : ''}`}
+                  className={`flex items-center gap-3 rounded-[16px] px-4 py-4 ${index === 0 ? 'bg-neutral-100' : ''}`}
                 >
                   {icon}
-                  <span className="flex-1 truncate font-medium">{title}</span>
-                  <span className="truncate text-sm text-neutral-500">{note}</span>
+                  <span className="flex-1 truncate font-semibold">{title}</span>
+                  <span className="truncate text-sm text-neutral-600">{note}</span>
                 </li>
               ))}
             </motion.ul>
@@ -333,60 +304,81 @@ export function Finder({ finding }: { finding: Finding }) {
   );
 }
 
-export function Handover({ isSent }: { isSent: boolean }) {
+const PAPER_FACTS = [
+  ['Supplier', 'Demo Pipes and Fittings'],
+  ['Site', 'BHEL (Varanasi)'],
+  ['Bill', '2047, 28.12.2026'],
+  ['Invoice', 'INV-4147, 28.12.2026'],
+];
+const SIGNATURE = 'M4 30c10-26 18-26 16-6s8 6 16-8 12-8 10 4 10 2 18-8 14 6 26 0 14-8 24-4';
+
+export function PaperSlip({ isPrinting }: { isPrinting: boolean }) {
   const isStill = Boolean(useReducedMotion());
-  const rows = [
-    { name: 'Pump House', isHere: true },
-    { name: 'River Bridge', isHere: true },
-    { name: 'North Yard', isHere: isSent },
-  ];
+  const isOut = isPrinting || isStill;
   return (
-    <div className="relative grid w-full max-w-xl grid-cols-[0.55fr_1fr] items-end gap-[14%]">
-      <div className="grid aspect-[0.52] content-start gap-3 rounded-[1.8rem] border-[5px] border-[#0b0f17] bg-white p-3 pt-6 text-neutral-900 shadow-[0_40px_80px_-30px_#000]">
-        <span className="text-xs text-neutral-500">Site</span>
-        <span className="text-base leading-tight font-semibold sm:text-lg">North Yard</span>
-        <span className="mesh mesh-received block rounded-2xl p-3 text-sm font-medium">
-          23 slips
-        </span>
+    <div className="tour-fit w-[22rem] sm:w-[26rem]">
+      <div className="relative z-10 h-9 rounded-full bg-[#05070c] shadow-[0_24px_40px_-14px_#000]">
+        <span className="absolute inset-x-6 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#2b3444]" />
       </div>
-      <div>
-        <div className="grid aspect-[1.5] content-start gap-2 rounded-t-2xl border-[6px] border-b-0 border-[#0b0f17] bg-white p-3 text-neutral-900 sm:p-5">
-          <span className="text-xs text-neutral-500">Office</span>
-          {rows.map(({ name, isHere }) => (
-            <span
-              key={name}
-              className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors delay-700 duration-500 sm:text-sm ${isHere ? 'bg-emerald-50 text-emerald-800' : 'bg-neutral-100 text-neutral-400'}`}
-            >
-              {name}
-              <span className="tabular-nums">{isHere ? '✓' : 'waiting'}</span>
+      <div className="-mt-4 h-[31rem] overflow-hidden px-5">
+        <motion.div
+          className="h-[29.5rem] bg-[#fff] p-7 pt-9 text-[#1e293b] shadow-[0_40px_70px_-30px_#000]"
+          initial={isStill ? false : { y: '-86%' }}
+          animate={{ y: isOut ? 0 : '-86%' }}
+          transition={{ duration: 1.7, ease: [0.3, 0.05, 0.25, 1] }}
+        >
+          <p className="flex items-end justify-between border-b-2 border-[#1e293b] pb-3">
+            <span>
+              <span className="block text-base font-bold">RPP Infra Projects Limited</span>
+              <span className="text-xs text-[#556274]">Material received list</span>
             </span>
-          ))}
-        </div>
-        <div className="-mx-[6%] h-3 rounded-b-xl bg-[#2b3444]" />
+            <span className="text-sm font-bold">MRL/012/26-27</span>
+          </p>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 py-4">
+            {PAPER_FACTS.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-[#556274]">{label}</dt>
+                <dd className="text-sm font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="flex justify-between bg-[#1e293b] px-3 py-2 text-xs font-semibold text-[#fff]">
+            <span>Material</span>
+            <span>Total ₹</span>
+          </p>
+          <p className="flex justify-between border-b border-[#dfe6ef] px-3 py-2.5 text-sm">
+            <span>GI Pipe 25 mm, 76 mts</span>
+            <span className="tabular-nums">81,835.51</span>
+          </p>
+          <p className="flex justify-between px-3 py-3 text-base font-bold">
+            <span>Total</span>
+            <span className="tabular-nums">81,835.51</span>
+          </p>
+          <div className="mt-9 grid grid-cols-2 gap-8 text-xs text-[#556274]">
+            {['Received by', 'Checked by'].map((label, index) => (
+              <span key={label} className="relative border-t border-[#1e293b] pt-1.5">
+                <svg
+                  viewBox="0 0 120 40"
+                  className="absolute -top-10 left-1 w-28"
+                  aria-hidden="true"
+                >
+                  <motion.path
+                    d={SIGNATURE}
+                    fill="none"
+                    stroke="#0050c8"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    initial={isStill ? false : { pathLength: 0, opacity: 0 }}
+                    animate={isOut ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+                    transition={{ duration: 0.9, delay: 1.7 + index * 0.6 }}
+                  />
+                </svg>
+                {label}
+              </span>
+            ))}
+          </div>
+        </motion.div>
       </div>
-      <motion.div
-        aria-hidden="true"
-        className="absolute bottom-[34%] left-[8%] grid h-16 w-14 content-end rounded-xl bg-[#ffc21f] p-1.5 sm:h-24 sm:w-20 sm:p-2.5 text-[#3a2000] shadow-[0_24px_40px_-14px_#000]"
-        initial={false}
-        animate={
-          isSent
-            ? isStill
-              ? { opacity: 0 }
-              : {
-                  left: ['8%', '34%', '66%'],
-                  y: [0, -150, 0],
-                  rotate: [0, 14, 0],
-                  scale: [1, 1.12, 0.35],
-                  opacity: [1, 1, 0],
-                }
-            : { left: '8%', y: 0, rotate: -6, scale: 1, opacity: 1 }
-        }
-        transition={{ duration: isSent && !isStill ? 1.05 : 0.4, ease: 'easeInOut' }}
-      >
-        <span className="text-[0.62rem] leading-tight font-semibold sm:text-xs">
-          North Yard backup
-        </span>
-      </motion.div>
     </div>
   );
 }

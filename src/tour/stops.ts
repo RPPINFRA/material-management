@@ -21,59 +21,61 @@ const PROFILE: Stop = {
 
 const ADMIN_STOPS: Stop[] = [
   {
+    path: '/admin/accounts',
+    target: 'add-site',
+    title: 'First, your sites',
+    text: 'Type a site such as BHEL. If it has several places, add each one as a subsite, such as Varanasi or Kodarma.',
+  },
+  {
+    path: '/admin/accounts',
+    target: 'add-login',
+    title: 'Then, your people',
+    text: 'Each login opens one site. On their first day, the app shows them how to enter a slip.',
+  },
+  {
     path: '/admin',
     target: 'filters',
-    title: 'Start your day here',
-    text: 'The Overview adds up every site. Choose sites or dates, and every report follows your choice.',
+    title: 'Your morning look',
+    text: 'Choose a whole site, one subsite or a few dates. Every report follows your choice.',
     fallback: {
       target: 'dock:/admin',
-      text: 'This is the Overview. Your totals appear here after the first slip.',
+      text: 'The Overview. It fills itself as soon as the first slip is saved.',
     },
   },
   {
     path: '/admin/stock',
     target: 'limit',
-    title: 'Never run out',
-    text: 'Type a quantity here. The app marks the material as low when its stock falls under it.',
+    title: 'Set your own limits',
+    text: 'Type a quantity here. When the stock of all sites falls under it, the material is marked as low.',
     fallback: {
       target: 'dock:/admin/stock',
-      text: 'Stock shows what is left of every material, and which ones are running low.',
+      text: 'Stock shows what is left of every material. You can set a limit for each one here.',
     },
   },
   {
     path: '/admin/slips',
     target: 'excel',
-    title: 'Hand in a finished report',
-    text: 'Download every slip as an Excel report with totals and a chart. Open a slip to print it or save it as a PDF.',
+    title: 'The report is one press away',
+    text: 'This makes the Excel report from the slips you see. Open a slip to print it or save it as a PDF.',
     fallback: {
       target: 'dock:/admin/slips',
-      text: 'Every slip is listed here. Print one, or download them all as an Excel report.',
+      text: 'Every slip of every site. Print one, or turn them all into an Excel report.',
     },
   },
   {
     path: '/admin/issues',
     target: 'dock:/admin/issues',
-    title: 'See who changed what',
-    text: 'History keeps every issue, correction and cancelled slip, with a name and a time.',
-  },
-  {
-    path: '/admin/accounts',
-    target: 'add-site',
-    title: 'Add your sites and people',
-    text: 'Add a site first, then a login for the people who enter its slips.',
-    fallback: {
-      target: 'dock:/admin/accounts',
-      text: 'Add a site first, then a login for the people who enter its slips.',
-    },
+    title: 'Who changed what',
+    text: 'Every issue, correction and cancelled slip, with the name and the time.',
   },
   {
     path: '/admin/backup',
     target: 'backup',
-    title: 'Save a backup every week',
-    text: 'The slips are only on this device. The backup file keeps them safe and brings other sites here.',
+    title: 'Backups that run by themselves',
+    text: 'Choose a folder on this computer and how often. The app saves a copy there while it is open.',
     fallback: {
       target: 'dock:/admin/backup',
-      text: 'The slips are only on this device. A backup file keeps them safe.',
+      text: 'Choose a folder on this computer, and the app saves copies there by itself.',
     },
   },
 ];

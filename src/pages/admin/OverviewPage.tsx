@@ -1,5 +1,4 @@
-import { useId } from 'react';
-import { BackupNotice } from '../../components/BackupNotice';
+import { Fragment } from 'react';
 import { Card } from '../../components/Card';
 import { MonthChart } from '../../components/MonthChart';
 import { ThermalReceiptCard } from '../../components/opensource-ui/thermal-receipt-card';
@@ -18,6 +17,7 @@ import {
   sumLines,
   type Line,
 } from '../../lib/report';
+import { groupByMainSite } from '../../lib/siteName';
 import { ReportPage } from './ReportPage';
 
 const TOP = 5;
@@ -25,13 +25,13 @@ const TOP_SUPPLIERS = 4;
 
 export function OverviewPage() {
   return (
-    <ReportPage title="Overview" intro={<BackupNotice />}>
+    <ReportPage title="Overview">
       {({ lines, changes }) => (
         <>
           <div className="grid items-start gap-x-5 gap-y-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_19rem]">
             <div className="grid min-w-0 gap-5">
               <Flow lines={lines} />
-              <Card title="Value by month" note="Without GST">
+              <Card title="Value by month">
                 <MonthChart months={sumByMonth(lines, changes)} />
               </Card>
             </div>
@@ -51,8 +51,8 @@ export function OverviewPage() {
 }
 
 function Flow({ lines }: { lines: Line[] }) {
-  const { value, issuedValue, stockValue, slips } = sumLines(lines);
-  const issuedPercent = value ? Math.round((issuedValue / value) * 100) : 0;
+  const { total, issuedValue, stockValue, slips } = sumLines(lines);
+  const issuedPercent = total ? Math.round((issuedValue / total) * 100) : 0;
   const parts = [
     { label: 'issued', paise: issuedValue, percent: issuedPercent, look: 'mesh-issued' },
     {
@@ -68,7 +68,7 @@ function Flow({ lines }: { lines: Line[] }) {
         <p className="text-sm font-medium">{countSlips(slips)}</p>
         <p>
           <span className="block text-[clamp(2.4rem,6vw,4.4rem)] leading-none font-semibold tracking-[-0.03em]">
-            ₹{formatWholeRupees(value)}
+            ₹{formatWholeRupees(total)}
           </span>
           <span className="mt-2.5 block text-lg">of material received</span>
         </p>
@@ -154,33 +154,64 @@ function Shortages({ lines }: { lines: Line[] }) {
   );
 }
 
-function SiteTable({ lines }: { lines: Line[] }) {
-  const id = useId();
+type Totals = ReturnType<typeof sumLines>;
+
+function SiteFigures({ totals }: { totals: Totals }) {
   return (
-    <Card title="Sites" note="Without GST">
+    <>
+      <td className="num">{formatQty(totals.slips)}</td>
+      <td className="num">{formatQty(totals.slipsWithoutGst)}</td>
+      <td className="num">{formatWholeRupees(totals.total)}</td>
+      <td className="num">{formatWholeRupees(totals.issuedValue)}</td>
+      <td className="num font-semibold!">{formatWholeRupees(totals.stockValue)}</td>
+    </>
+  );
+}
+
+function SiteTable({ lines }: { lines: Line[] }) {
+  return (
+    <Card title="Sites">
       <div className="overflow-x-auto">
-        <table className="table" id={id}>
+        <table className="table">
           <thead>
             <tr>
               <th>Site</th>
               <th className="text-right">Slips</th>
+              <th className="text-right">Without GST</th>
               <th className="text-right">Received ₹</th>
               <th className="text-right">Issued ₹</th>
               <th className="text-right">Stock ₹</th>
             </tr>
           </thead>
           <tbody>
-            {sumBySite(lines).map(({ siteId, name, totals }) => (
-              <tr key={siteId}>
-                <th scope="row" className="font-medium!">
-                  {name}
-                </th>
-                <td className="num">{formatQty(totals.slips)}</td>
-                <td className="num">{formatWholeRupees(totals.value)}</td>
-                <td className="num">{formatWholeRupees(totals.issuedValue)}</td>
-                <td className="num font-semibold!">{formatWholeRupees(totals.stockValue)}</td>
-              </tr>
-            ))}
+            {groupByMainSite(sumBySite(lines)).map(({ main, sites }) => {
+              const ids = sites.map(({ site }) => site.siteId);
+              const isSplit = sites.length > 1;
+              return (
+                <Fragment key={main}>
+                  {isSplit && (
+                    <tr>
+                      <th scope="row" className="font-semibold!">
+                        {main}
+                      </th>
+                      <SiteFigures
+                        totals={sumLines(
+                          lines.filter(({ receipt }) => ids.includes(receipt.siteId)),
+                        )}
+                      />
+                    </tr>
+                  )}
+                  {sites.map(({ site, sub }) => (
+                    <tr key={site.siteId} className={isSplit ? 'text-neutral-600' : ''}>
+                      <th scope="row" className={isSplit ? 'pl-7!' : 'font-semibold!'}>
+                        {isSplit ? sub || 'Main site' : site.name}
+                      </th>
+                      <SiteFigures totals={site.totals} />
+                    </tr>
+                  ))}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -190,7 +221,7 @@ function SiteTable({ lines }: { lines: Line[] }) {
 
 function TopSuppliers({ lines }: { lines: Line[] }) {
   return (
-    <Card title="Largest suppliers" note="With GST">
+    <Card title="Largest supplier">
       <table className="table">
         <thead>
           <tr>

@@ -31,12 +31,11 @@ export interface ReportData {
 
 interface ReportPageProps {
   title?: string;
-  intro?: ReactNode;
   showsCancelled?: boolean;
   children: (data: ReportData) => ReactNode;
 }
 
-export function ReportPage({ title, intro, showsCancelled = false, children }: ReportPageProps) {
+export function ReportPage({ title, showsCancelled = false, children }: ReportPageProps) {
   const [params, setParams] = useSearchParams();
   const data = useLiveQuery(async () => {
     const [sites, users, receipts, changes, materials] = await Promise.all([
@@ -87,7 +86,6 @@ export function ReportPage({ title, intro, showsCancelled = false, children }: R
   }
   return (
     <>
-      {intro}
       {title && <h1>{title}</h1>}
       <Filters filter={filter} sites={sites} onChange={setFilter} />
       {found.length > 0 || (showsCancelled && cancelled.length > 0) ? (

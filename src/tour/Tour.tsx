@@ -7,6 +7,7 @@ import { listSites } from '../data/accounts';
 import { listReceipts } from '../data/receipts';
 import type { Profile } from '../data/types';
 import { useSession } from '../session';
+import { AdminStory } from './AdminStory';
 import { Guide } from './Guide';
 import { hasSeen, markSeen, requestTour, useTourRequest, type TourPart } from './progress';
 import { Story } from './Story';
@@ -68,8 +69,11 @@ function ProfileTour({ profile }: { profile: Profile }) {
 
   return createPortal(
     <AnimatePresence mode="wait">
-      {part === 'story' && (
+      {part === 'story' && profile.role === 'site' && (
         <Story key="story" profile={profile} onFinish={finishStory} onSkip={skip} />
+      )}
+      {part === 'story' && profile.role === 'admin' && (
+        <AdminStory key="admin" profile={profile} onFinish={finishStory} onSkip={skip} />
       )}
       {part === 'guide' && counts && (
         <Guide

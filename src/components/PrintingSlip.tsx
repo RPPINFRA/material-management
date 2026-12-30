@@ -19,8 +19,8 @@ export function PrintingSlip() {
           >
             <ThermalReceiptCard
               className="max-w-none"
-              title="Material received"
-              subtitle="Sample slip"
+              title="RPP Infra Projects Limited"
+              subtitle="Material Received"
               meta="MRL/001/26-27"
               items={[
                 {

@@ -34,6 +34,8 @@ export interface Receipt {
   place: string;
   billNo: string;
   billDate: string;
+  invoiceNo: string;
+  invoiceDate: string;
   poNo: string;
   poDate: string;
   supplier: string;

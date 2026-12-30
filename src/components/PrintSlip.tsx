@@ -36,6 +36,7 @@ export function PrintSlip({ slip, onDone }: { slip: Slip; onDone: () => void }) 
     ['Site', siteName],
     ['Place', receipt.place],
     ['Bill', [receipt.billNo, formatDate(receipt.billDate)].filter(Boolean).join(', ')],
+    ['Invoice', [receipt.invoiceNo, formatDate(receipt.invoiceDate)].filter(Boolean).join(', ')],
     ['Purchase order', [receipt.poNo, formatDate(receipt.poDate)].filter(Boolean).join(', ')],
     ['Transport', receipt.transport],
     ['Unloading site', receipt.unloading],

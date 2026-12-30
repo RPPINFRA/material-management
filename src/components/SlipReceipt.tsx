@@ -20,7 +20,13 @@ export function SlipReceipt({ slip, className }: { slip: Slip; className?: strin
         { label: 'GST', value: formatPaise(totals.gst) },
         { label: 'TOTAL ₹', value: formatPaise(totals.total), isStrong: true },
       ]}
-      footer={`Bill ${receipt.billNo}, PO ${receipt.poNo}`}
+      footer={[
+        `Bill ${receipt.billNo}`,
+        receipt.invoiceNo && `Invoice ${receipt.invoiceNo}`,
+        `PO ${receipt.poNo}`,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       {...(className !== undefined && { className })}
     />
   );

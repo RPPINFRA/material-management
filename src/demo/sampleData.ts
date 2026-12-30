@@ -3,9 +3,10 @@ import { materialKey } from '../lib/materialKey';
 import { roundQty } from '../lib/money';
 
 const SITES = [
-  ['North Yard', 'Salem'],
-  ['River Bridge', 'Erode'],
-  ['Pump House', 'Karur'],
+  ['BHEL (Varanasi)', 'Varanasi'],
+  ['BHEL (Kodarma)', 'Kodarma'],
+  ['NWS', ''],
+  ['AWS', ''],
 ] as const;
 const SUPPLIERS = [
   ['Sample Steel Traders', '33AAAAA0001A1Z8'],
@@ -26,8 +27,8 @@ const MATERIALS = [
   ['Welding rod 3.15 mm', 'Kg', 128, 125, 3],
 ] as const;
 const LIMITED = 'Welding rod 3.15 mm';
-const SLIPS_PER_SITE = 24;
-const DAYS_BETWEEN_SLIPS = 11;
+const SLIPS_PER_SITE = 18;
+const DAYS_BETWEEN_SLIPS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function createRandom(seed: number) {
@@ -148,6 +149,8 @@ export function createSampleData(now: Date) {
         place: site.place,
         billNo: `${2000 + receipts.length}`,
         billDate: receivedDate,
+        invoiceNo: `INV-${4100 + receipts.length}`,
+        invoiceDate: receivedDate,
         poNo: `${500 + Math.floor(receipts.length / 2)}`,
         poDate: '',
         supplier,
